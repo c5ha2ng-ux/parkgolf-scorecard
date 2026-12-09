@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>파크골프 채점표</title>
+<style>
+  :root {
+    --bg: #F3F5F0;
+    --surface: #FFFFFF;
+    --paper: #FAF8F2;
+    --ink: #16241B;
+    --muted: #5A6B60;
+    --border: #DCE3DA;
+    --green: #1B5E3A;
+    --green-dark: #124228;
+    --green-soft: #E6F2EB;
+    --gold: #C88A14;
+    --gold-soft: #FEF4DC;
+    --red: #C83E3B;
+    --red-soft: #FDECEC;
+    --blue: #1D63B8;
+    --shadow: 0 2px 10px rgba(18, 42, 26, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1712;
+      --surface: #18231C;
+      --paper: #1D2A22;
+      --ink: #EDF3EE;
+      --muted: #98AA9E;
+      --border: #2B3B31;
+      --green: #2F8F5B;
+      --green-dark: #237046;
+      --green-soft: #1B3626;
+      --gold: #F0B43B;
+      --gold-soft: #332710;
+      --red: #F06C69;
+      --red-soft: #381B1B;
+      --blue: #5EA2F5;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px 20px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--green);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+  .brand-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .btn {
+    border: 0;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+  .btn-danger { background: var(--red-soft); color: var(--red); }
+  .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+
+  /* Tabs */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    z-index: 40;
+  }
+  .nav-btn {
+    flex: 1;
+    max-width: 220px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 6px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav-btn.active {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .nav-ico { font-size: 17px; line-height: 1.1; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .paper-card {
+    background: var(--paper);
+  }
+
+  /* Course pills */
+  .course-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    min-width: 0;
+  }
+  .course-strip::-webkit-scrollbar { display: none; }
+  .course-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .course-pill.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .course-pill.done {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-soft);
+  }
+  .course-pill.active.done {
+    background: var(--green);
+    color: #fff;
+  }
+
+  /* Hole stepper */
+  .hole-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hole-dots {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .hole-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .hole-dot.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .hole-dot.filled {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .hole-dot.active.filled {
+    background: var(--green);
+    color: #fff;
+  }
+
+  /* Voice box */
+  .voice-box {
+    background: var(--green-soft);
+    border: 1.5px solid var(--green);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .voice-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .voice-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .pulse-dot.listening {
+    background: var(--red);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(200, 62, 59, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(200, 62, 59, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(200, 62, 59, 0); }
+  }
+  .voice-transcript {
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-height: 36px;
+    margin-bottom: 8px;
+  }
+  .dictate-row {
+    display: flex;
+    gap: 6px;
+  }
+  .dictate-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .voice-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Players grid */
+  .players-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .player-slot {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .player-slot.active {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .player-slot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .player-name {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-total {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .player-score-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .player-score-big.empty {
+    color: var(--muted);
+    opacity: 0.45;
+  }
+
+  /* Keypad */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .key-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 13px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .key-btn:active { background: var(--green-soft); border-color: var(--green); }
+
+  /* Scorecard table */
+  .table-wrap {
+    overflow-x: auto;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  table.sc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .sc-table th, .sc-table td {
+    padding: 7px 5px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .sc-table th:last-child, .sc-table td:last-child { border-right: 0; }
+  .sc-table tr:last-child td { border-bottom: 0; }
+  .sc-table thead th {
+    background: var(--green-soft);
+    color: var(--green);
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 700;
+  }
+  .sc-table td.name-col {
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 700;
+    text-align: left;
+    padding-left: 10px;
+    background: var(--surface);
+    position: sticky;
+    left: 0;
+  }
+  .sc-table td.sum-col {
+    font-weight: 800;
+    color: var(--green);
+    background: var(--green-soft);
+  }
+
+  /* Records list */
+  .record-item {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .record-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .record-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .record-date {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .chip.best {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 14, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+  }
+  .modal h2 {
+    margin: 0 0 6px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 20px;
+  }
+  .modal p.sub {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .field {
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #16241B;
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 120;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">⛳</div>
+      <div>
+        <h1 class="brand-title">파크골프 채점표</h1>
+        <div class="brand-sub" id="topSub">6개 코스 · 9홀 · 최대 4인</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-ghost btn-sm" id="btnNewRound">새 라운딩</button>
+      <button class="btn btn-primary btn-sm" id="btnSaveRound">저장하기</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: SCORING -->
+  <section id="tabScore">
+    <div class="course-strip" id="courseStrip"></div>
+
+    <div class="card paper-card">
+      <div class="hole-bar">
+        <button class="btn btn-ghost btn-sm" id="btnPrevHole">◀</button>
+        <div class="hole-dots" id="holeDots"></div>
+        <button class="btn btn-ghost btn-sm" id="btnNextHole">▶</button>
+      </div>
+
+      <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;">
+        <div style="font-size:18px; font-weight:800;" id="holeHeading">A코스 1홀</div>
+        <div style="font-size:12.5px; color:var(--muted);" id="holeProgress">0 / 54홀 기록</div>
+      </div>
+
+      <!-- Voice recognition & dictation -->
+      <div class="voice-box">
+        <div class="voice-head">
+          <div class="voice-status">
+            <span class="pulse-dot" id="voiceDot"></span>
+            <span id="voiceStatusText">음성 대기</span>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnToggleVoice">🎙️ 음성 켜기</button>
+        </div>
+        <div class="voice-transcript" id="voiceLog">예: "3 3" 또는 "3 2 3"처럼 숫자만 말하면 기록 후 바로 다음 홀로 넘어가요.</div>
+        <div class="dictate-row">
+          <input type="text" class="dictate-input" id="dictateInput" placeholder='음성/받아쓰기: "3 2 3"' autocomplete="off">
+          <button class="btn btn-primary btn-sm" id="btnApplyDictate">기록</button>
+        </div>
+        <div class="voice-hint" id="voiceCompatNote"></div>
+      </div>
+
+      <!-- Player slots for current hole -->
+      <div class="players-grid" id="playersGrid"></div>
+
+      <!-- Quick keypad -->
+      <div class="keypad" id="keypad">
+        <button class="key-btn" data-val="1">1</button>
+        <button class="key-btn" data-val="2">2</button>
+        <button class="key-btn" data-val="3">3</button>
+        <button class="key-btn" data-val="4">4</button>
+        <button class="key-btn" data-val="5">5</button>
+        <button class="key-btn" data-val="6">6</button>
+        <button class="key-btn" data-val="7">7</button>
+        <button class="key-btn" data-val="8">8</button>
+        <button class="key-btn" data-val="9">9</button>
+        <button class="key-btn" data-val="10">10</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost" style="flex:1;" id="btnClearSlot">현재 칸 지우기</button>
+        <button class="btn btn-primary" style="flex:1.5;" id="btnCommitHole">홀 기록 끝 · 다음 홀 ▶</button>
+      </div>
+    </div>
+
+    <!-- Current course table -->
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <strong id="courseTableTitle">A코스 점수표</strong>
+        <span style="font-size:12px; color:var(--muted);">셀을 눌러 수정 가능</span>
+      </div>
+      <div class="table-wrap" id="currentCourseTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: SAVED ROUNDS (MAX 10) -->
+  <section id="tabHistory" class="hidden">
+    <div class="card">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <strong style="font-size:16px;">저장된 구장 기록 (최대 10개)</strong>
+        <span style="font-size:12px; color:var(--muted);" id="historyCount">0 / 10</span>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LOWEST SCORE HALL OF FAME -->
+  <section id="tabBest" class="hidden">
+    <div class="card" style="border-color: var(--gold); background: var(--gold-soft);">
+      <div style="font-size:16px; font-weight:800; color: var(--gold); margin-bottom:4px;">🏆 최저타 기념 구장 목록</div>
+      <div style="font-size:13px; color: var(--ink);">가장 적은 타수가 나온 구장의 영광스러운 기록을 따로 보관해 기념합니다.</div>
+    </div>
+    <div id="bestList"></div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="score">
+    <span class="nav-ico">⛳</span>
+    <span>채점하기</span>
+  </button>
+  <button class="nav-btn" data-tab="history">
+    <span class="nav-ico">📋</span>
+    <span>기록 (10)</span>
+  </button>
+  <button class="nav-btn" data-tab="best">
+    <span class="nav-ico">🏆</span>
+    <span>최저타 기념</span>
+  </button>
+</nav>
+
+<!-- Modal 1: Player Setup -->
+<div class="modal-backdrop" id="setupModal">
+  <div class="modal">
+    <h2>선수 이름 입력 (최대 4인)</h2>
+    <p class="sub">참가할 선수 이름을 입력하고 <strong>오케이</strong>를 누르세요. 비워 둔 칸은 제외됩니다.</p>
+    <div class="field"><label>선수 1</label><input id="pName0" placeholder="예: 서창용" maxlength="14"></div>
+    <div class="field"><label>선수 2</label><input id="pName1" placeholder="예: 김철수 (없으면 비움)" maxlength="14"></div>
+    <div class="field"><label>선수 3</label><input id="pName2" placeholder="선택 입력" maxlength="14"></div>
+    <div class="field"><label>선수 4</label><input id="pName3" placeholder="선택 입력" maxlength="14"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-ghost" style="flex:1;" id="btnSetupVoice">🎙️ "오케이" 말하기</button>
+      <button class="btn btn-primary" style="flex:1.5;" id="btnSetupOk">오케이</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Save Round (Course/Park Name) -->
+<div class="modal-backdrop" id="saveModal">
+  <div class="modal">
+    <h2>라운딩 저장하기</h2>
+    <p class="sub">구장 이름을 입력하면 기록이 저장됩니다. (10개가 차면 가장 오래된 기록 1개가 자동 삭제됩니다)</p>
+    <div class="field">
+      <label>구장 이름</label>
+      <input id="venueInput" placeholder="예: 수성파크골프장" maxlength="30">
+    </div>
+    <div id="savePreviewSummary" style="font-size:13px; color:var(--muted); margin-bottom:12px;"></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;" id="btnCancelSave">취소</button>
+      <button class="btn btn-primary" style="flex:1.4;" id="btnConfirmSave">저장 완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Round Detail Viewer -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal" style="max-width:680px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+      <h2 id="detailTitle" style="margin:0;">구장 기록</h2>
+      <button class="btn btn-ghost btn-sm" id="btnCloseDetail">닫기</button>
+    </div>
+    <p class="sub" id="detailMeta"></p>
+    <div id="detailTables"></div>
+    <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+      <button class="btn btn-danger btn-sm" id="btnDeleteDetail">이 기록 삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const COURSES = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const HOLES_PER_COURSE = 9;
+  const MAX_ROUNDS = 10;
+
+  const K_ACTIVE = 'pg_active_round_v1';
+  const K_ROUND_IDS = 'pg_round_ids_v1';
+  const K_ROUND_PREFIX = 'pg_round_item_v1_';
+  const K_BEST_IDS = 'pg_best_ids_v1';
+  const K_BEST_PREFIX = 'pg_best_item_v1_';
+
+  // State
+  let active = loadJSON(K_ACTIVE, null);
+  let selectedCourse = 0; // 0..5
+  let selectedHole = 0;   // 0..8
+  let selectedPlayer = 0; // 0..players.length-1
+  let recognition = null;
+  let isListening = false;
+  let setupRecognition = null;
+  let viewingRecord = null; // { kind: 'round'|'best', id }
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 2300);
+  }
+
+  function makeEmptyScores(playerCount) {
+    // scores[courseIdx][holeIdx][playerIdx] = number | null
+    return COURSES.map(() =>
+      Array.from({ length: HOLES_PER_COURSE }, () =>
+        Array.from({ length: playerCount }, () => null)
+      )
+    );
+  }
+
+  function initNewRound(players) {
+    active = {
+      id: 'r_' + Date.now(),
+      startedAt: new Date().toISOString(),
+      players,
+      scores: makeEmptyScores(players.length)
+    };
+    selectedCourse = 0;
+    selectedHole = 0;
+    selectedPlayer = 0;
+    saveJSON(K_ACTIVE, active);
+    renderAll();
+  }
+
+  // Korean spoken number / score parser (numbers only, e.g. "3 3 끝", "3 2 3 끝")
+  function parseSpokenText(raw) {
+    let text = (raw || '').trim();
+    if (!text) return { numbers: [], hasEnd: false };
+    const hasEnd = /(끝|완료|다음|넘어|오케이|ok)/i.test(text);
+
+    const wordMap = {
+      '한': '1', '하나': '1', '일': '1',
+      '두': '2', '둘': '2', '이': '2',
+      '세': '3', '셋': '3', '삼': '3',
+      '네': '4', '넷': '4', '사': '4',
+      '다섯': '5', '오': '5',
+      '여섯': '6', '육': '6',
+      '일곱': '7', '칠': '7',
+      '여덟': '8', '팔': '8',
+      '아홉': '9', '구': '9',
+      '열': '10', '십': '10',
+      '홀인원': '1'
+    };
+
+    // Strip optional "타" and ending words, normalize Korean number words
+    let norm = text
+      .replace(/(끝|완료|다음|넘어|오케이|ok)/gi, ' ')
+      .replace(/홀인원/g, ' 1 ')
+      .replace(/타/g, ' ')
+      .replace(/(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네|일|이|삼|사|오|육|칠|팔|구|십)/g, m => ` ${wordMap[m]} `);
+
+    const numbers = [];
+    const tokens = norm.trim().split(/[\s,./]+/).filter(Boolean);
+    for (const tok of tokens) {
+      if (/^[1-9]{2,4}$/.test(tok) && (parseInt(tok, 10) > 15 || (tokens.length === 1 && active && tok.length <= active.players.length))) {
+        for (const ch of tok) {
+          numbers.push(parseInt(ch, 10));
+        }
+      } else {
+        for (const m of tok.matchAll(/\d{1,2}/g)) {
+          const n = parseInt(m[0], 10);
+          if (n >= 1 && n <= 15) numbers.push(n);
+        }
+      }
+    }
+    return { numbers, hasEnd };
+  }
+
+  function applyVoiceCommand(rawText, fromDictate = false) {
+    if (!active) return;
+    const { numbers, hasEnd } = parseSpokenText(rawText);
+    const logEl = document.getElementById('voiceLog');
+    logEl.textContent = `인식됨: "${rawText}"`;
+
+    if (numbers.length === 0 && !hasEnd) {
+      if (fromDictate) showToast('숫자(예: 3 2 3)를 인식하지 못했어요.');
+      return;
+    }
+
+    if (numbers.length > 0) {
+      const limit = Math.min(numbers.length, active.players.length);
+      for (let i = 0; i < limit; i++) {
+        active.scores[selectedCourse][selectedHole][i] = numbers[i];
+      }
+      saveJSON(K_ACTIVE, active);
+      const summary = numbers.slice(0, limit).map((n, i) => `${active.players[i]} ${n}타`).join(' · ');
+      const holeLabel = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
+      advanceHole();
+      logEl.textContent = `기록 완료: ${holeLabel} (${summary}) → 다음 홀`;
+      showToast(`${holeLabel} 기록 · 다음 홀로 이동`);
+      return;
+    }
+
+    if (hasEnd) {
+      advanceHole();
+      showToast(`${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀로 이동`);
+    } else {
+      renderAll();
+    }
+  }
+
+  function advanceHole() {
+    if (selectedHole < HOLES_PER_COURSE - 1) {
+      selectedHole += 1;
+    } else if (selectedCourse < COURSES.length - 1) {
+      selectedCourse += 1;
+      selectedHole = 0;
+    } else {
+      showToast('6개 코스 54홀을 모두 마쳤습니다! 저장해 주세요.');
+    }
+    selectedPlayer = 0;
+    renderAll();
+  }
+
+  function calcCourseTotals(round, cIdx) {
+    return round.players.map((_, pIdx) => {
+      let sum = 0;
+      let count = 0;
+      for (let h = 0; h < HOLES_PER_COURSE; h++) {
+        const v = round.scores[cIdx][h][pIdx];
+        if (typeof v === 'number') { sum += v; count++; }
+      }
+      return { sum, count };
+    });
+  }
+
+  function calcGrandTotals(round) {
+    return round.players.map((name, pIdx) => {
+      let sum = 0;
+      let holes = 0;
+      for (let c = 0; c < COURSES.length; c++) {
+        for (let h = 0; h < HOLES_PER_COURSE; h++) {
+          const v = round.scores[c][h][pIdx];
+          if (typeof v === 'number') { sum += v; holes++; }
+        }
+      }
+      return { name, sum, holes };
+    });
+  }
+
+  function countFilledHoles(round) {
+    let filled = 0;
+    for (let c = 0; c < COURSES.length; c++) {
+      for (let h = 0; h < HOLES_PER_COURSE; h++) {
+        if (round.scores[c][h].some(v => typeof v === 'number')) filled++;
+      }
+    }
+    return filled;
+  }
+
+  // Rendering
+  function renderAll() {
+    if (!active) return;
+    document.getElementById('topSub').textContent = `${active.players.join(' · ')} (${active.players.length}인)`;
+
+    // Course pills
+    const strip = document.getElementById('courseStrip');
+    strip.innerHTML = COURSES.map((c, idx) => {
+      const done = active.scores[idx].every(row => row.some(v => typeof v === 'number'));
+      return `<button class="course-pill ${idx === selectedCourse ? 'active' : ''} ${done ? 'done' : ''}" data-c="${idx}">${c}코스</button>`;
+    }).join('');
+    strip.querySelectorAll('.course-pill').forEach(btn => {
+      btn.onclick = () => { selectedCourse = +btn.dataset.c; selectedHole = 0; selectedPlayer = 0; renderAll(); };
+    });
+
+    // Hole dots
+    const dots = document.getElementById('holeDots');
+    dots.innerHTML = Array.from({ length: HOLES_PER_COURSE }, (_, h) => {
+      const filled = active.scores[selectedCourse][h].some(v => typeof v === 'number');
+      return `<button class="hole-dot ${h === selectedHole ? 'active' : ''} ${filled ? 'filled' : ''}" data-h="${h}">${h + 1}</button>`;
+    }).join('');
+    dots.querySelectorAll('.hole-dot').forEach(btn => {
+      btn.onclick = () => { selectedHole = +btn.dataset.h; selectedPlayer = 0; renderAll(); };
+    });
+
+    document.getElementById('holeHeading').textContent = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
+    document.getElementById('holeProgress').textContent = `${countFilledHoles(active)} / 54홀 기록`;
+
+    // Players grid
+    const totals = calcGrandTotals(active);
+    const grid = document.getElementById('playersGrid');
+    grid.innerHTML = active.players.map((name, i) => {
+      const v = active.scores[selectedCourse][selectedHole][i];
+      return `
+        <div class="player-slot ${i === selectedPlayer ? 'active' : ''}" data-p="${i}">
+          <div class="player-slot-top">
+            <span class="player-name">${escapeHTML(name)}</span>
+            <span class="player-total">누적 ${totals[i].sum}타</span>
+          </div>
+          <div class="player-score-big ${v == null ? 'empty' : ''}">${v == null ? '-' : v + '타'}</div>
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('.player-slot').forEach(el => {
+      el.onclick = () => { selectedPlayer = +el.dataset.p; renderAll(); };
+    });
+
+    // Current course table
+    document.getElementById('courseTableTitle').textContent = `${COURSES[selectedCourse]}코스 점수표`;
+    document.getElementById('currentCourseTableWrap').innerHTML = buildCourseTableHTML(active, selectedCourse, true);
+    document.getElementById('currentCourseTableWrap').querySelectorAll('td[data-h][data-p]').forEach(td => {
+      td.onclick = () => {
+        selectedHole = +td.dataset.h;
+        selectedPlayer = +td.dataset.p;
+        renderAll();
+      };
+    });
+
+    renderSavedLists();
+  }
+
+  function buildCourseTableHTML(round, cIdx, interactive = false) {
+    const totals = calcCourseTotals(round, cIdx);
+    const head = `<tr><th>선수</th>${Array.from({ length: 9 }, (_, i) => `<th>${i + 1}H</th>`).join('')}<th>합계</th></tr>`;
+    const rows = round.players.map((name, pIdx) => {
+      const cells = Array.from({ length: 9 }, (_, h) => {
+        const v = round.scores[cIdx][h][pIdx];
+        const attrs = interactive ? `data-h="${h}" data-p="${pIdx}" style="cursor:pointer;"` : '';
+        return `<td ${attrs}>${v == null ? '·' : v}</td>`;
+      }).join('');
+      return `<tr><td class="name-col">${escapeHTML(name)}</td>${cells}<td class="sum-col">${totals[pIdx].sum}</td></tr>`;
+    }).join('');
+    return `<table class="sc-table"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function renderSavedLists() {
+    const ids = loadJSON(K_ROUND_IDS, []);
+    document.getElementById('historyCount').textContent = `${ids.length} / ${MAX_ROUNDS}`;
+    const histEl = document.getElementById('historyList');
+    if (ids.length === 0) {
+      histEl.innerHTML = `<div style="text-align:center; padding:26px 10px; color:var(--muted); font-size:14px;">아직 저장된 라운딩이 없어요.<br>상단 <strong>저장하기</strong>로 구장 기록을 남겨 보세요.</div>`;
+    } else {
+      histEl.innerHTML = ids.map(id => {
+        const r = loadJSON(K_ROUND_PREFIX + id, null);
+        if (!r) return '';
+        const totals = calcGrandTotals(r);
+        const minSum = Math.min(...totals.filter(t => t.holes > 0).map(t => t.sum));
+        return `
+          <div class="record-item" data-kind="round" data-id="${id}">
+            <div class="record-top">
+              <div class="record-title">⛳ ${escapeHTML(r.venue)}</div>
+              <div class="record-date">${formatDate(r.savedAt)} · ${r.filledHoles}홀</div>
+            </div>
+            <div class="chips">
+              ${totals.map(t => `<span class="chip ${t.holes > 0 && t.sum === minSum ? 'best' : ''}">${escapeHTML(t.name)} ${t.sum}타</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const bestIds = loadJSON(K_BEST_IDS, []);
+    const bestEl = document.getElementById('bestList');
+    if (bestIds.length === 0) {
+      bestEl.innerHTML = `<div class="card" style="text-align:center; padding:26px 10px; color:var(--muted); font-size:14px;">기록을 저장하면 가장 적은 타수가 나온 구장이 여기에 기념 저장됩니다.</div>`;
+    } else {
+      bestEl.innerHTML = bestIds.map(id => {
+        const b = loadJSON(K_BEST_PREFIX + id, null);
+        if (!b) return '';
+        return `
+          <div class="record-item" data-kind="best" data-id="${id}" style="border-color: var(--gold);">
+            <div class="record-top">
+              <div class="record-title">🏆 ${escapeHTML(b.venue)} · 최저 ${b.bestScore}타</div>
+              <div class="record-date">${formatDate(b.savedAt)}</div>
+            </div>
+            <div class="chips">
+              <span class="chip best">최저타: ${escapeHTML(b.bestPlayer)} (${b.bestScore}타 · ${b.filledHoles}홀)</span>
+              ${b.players.map((n, i) => `<span class="chip">${escapeHTML(n)} ${b.totals[i]}타</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.record-item').forEach(el => {
+      el.onclick = () => openDetailModal(el.dataset.kind, el.dataset.id);
+    });
+  }
+
+  function openDetailModal(kind, id) {
+    const item = loadJSON((kind === 'best' ? K_BEST_PREFIX : K_ROUND_PREFIX) + id, null);
+    if (!item) return;
+    viewingRecord = { kind, id };
+    document.getElementById('detailTitle').textContent = (kind === 'best' ? '🏆 ' : '⛳ ') + item.venue;
+    document.getElementById('detailMeta').textContent = `${formatDate(item.savedAt)} · ${item.players.join(', ')} (${item.filledHoles}홀 기록)`;
+    const playedCourses = COURSES
+      .map((c, idx) => ({ c, idx }))
+      .filter(({ idx }) => item.scores[idx] && item.scores[idx].some(row => row.some(v => typeof v === 'number')));
+    document.getElementById('detailTables').innerHTML = playedCourses.map(({ c, idx }) => `
+      <div style="margin-bottom:10px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${c}코스</div>
+        <div class="table-wrap">${buildCourseTableHTML(item, idx, false)}</div>
+      </div>
+    `).join('');
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  // Save Round & Update Lowest Score Memorial
+  function saveRoundWithVenue(venue) {
+    const cleanVenue = venue.trim() || '이름 없는 구장';
+    const totals = calcGrandTotals(active);
+    const filledHoles = countFilledHoles(active);
+    if (filledHoles === 0) {
+      showToast('기록된 홀이 하나 이상 있어야 저장할 수 있어요.');
+      return;
+    }
+
+    const roundId = 'r_' + Date.now();
+    const record = {
+      id: roundId,
+      venue: cleanVenue,
+      savedAt: new Date().toISOString(),
+      players: [...active.players],
+      scores: active.scores,
+      filledHoles,
+      totals: totals.map(t => t.sum)
+    };
+
+    // Keep max 10 rounds; remove oldest if full
+    let ids = loadJSON(K_ROUND_IDS, []);
+    ids.unshift(roundId);
+    while (ids.length > MAX_ROUNDS) {
+      const oldestId = ids.pop();
+      localStorage.removeItem(K_ROUND_PREFIX + oldestId);
+    }
+    saveJSON(K_ROUND_PREFIX + roundId, record);
+    saveJSON(K_ROUND_IDS, ids);
+
+    // Check lowest score memorial (per venue & overall best)
+    const validTotals = totals.filter(t => t.holes > 0);
+    if (validTotals.length > 0) {
+      let bestEntry = validTotals[0];
+      for (const t of validTotals) {
+        if (t.sum < bestEntry.sum) bestEntry = t;
+      }
+      let bestIds = loadJSON(K_BEST_IDS, []);
+      const existingSameVenueIdx = bestIds.findIndex(bid => {
+        const b = loadJSON(K_BEST_PREFIX + bid, null);
+        return b && b.venue === cleanVenue;
+      });
+
+      const newBestObj = {
+        ...record,
+        id: 'b_' + Date.now(),
+        bestScore: bestEntry.sum,
+        bestPlayer: bestEntry.name
+      };
+
+      if (existingSameVenueIdx >= 0) {
+        const oldBid = bestIds[existingSameVenueIdx];
+        const oldB = loadJSON(K_BEST_PREFIX + oldBid, null);
+        if (!oldB || bestEntry.sum <= oldB.bestScore) {
+          localStorage.removeItem(K_BEST_PREFIX + oldBid);
+          bestIds.splice(existingSameVenueIdx, 1);
+          bestIds.unshift(newBestObj.id);
+          saveJSON(K_BEST_PREFIX + newBestObj.id, newBestObj);
+        }
+      } else {
+        bestIds.unshift(newBestObj.id);
+        saveJSON(K_BEST_PREFIX + newBestObj.id, newBestObj);
+      }
+      // Sort memorial list by lowest score ascending
+      bestIds.sort((a, b) => {
+        const ba = loadJSON(K_BEST_PREFIX + a, { bestScore: 9999 });
+        const bb = loadJSON(K_BEST_PREFIX + b, { bestScore: 9999 });
+        return ba.bestScore - bb.bestScore;
+      });
+      saveJSON(K_BEST_IDS, bestIds);
+    }
+
+    document.getElementById('saveModal').classList.remove('open');
+    showToast(`"${cleanVenue}" 기록이 저장됐어요!`);
+    renderAll();
+  }
+
+  // Web Speech API setup
+  function initSpeechAPI() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const compat = document.getElementById('voiceCompatNote');
+    if (!SR) {
+      compat.textContent = '이 화면에서는 연속 마이크가 제한돼 있어요. 위 입력창을 누르고 키보드 마이크(받아쓰기)나 아래 숫자 버튼을 써 주세요.';
+      document.getElementById('btnToggleVoice').textContent = '🎙️ 받아쓰기 안내';
+      return;
+    }
+    compat.textContent = '음성이 켜져 있을 때 "3 3"처럼 숫자만 말씀하시면 자동 기록 후 바로 다음 홀로 넘어갑니다.';
+  }
+
+  function startListening() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      document.getElementById('dictateInput').focus();
+      showToast('입력창의 키보드 마이크 버튼으로 말씀해 보세요!');
+      return;
+    }
+    if (isListening) return;
+    try {
+      recognition = new SR();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('voiceDot').classList.add('listening');
+        document.getElementById('voiceStatusText').textContent = '음성 인식 중...';
+        document.getElementById('btnToggleVoice').textContent = '⏹ 음성 끄기';
+      };
+      recognition.onresult = (e) => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) {
+            applyVoiceCommand(e.results[i][0].transcript, false);
+          }
+        }
+      };
+      recognition.onerror = () => {
+        stopListening();
+        document.getElementById('voiceCompatNote').textContent = '마이크 권한이 차단된 환경이에요. 위 입력창의 키보드 마이크(받아쓰기) 또는 숫자 버튼을 이용해 주세요.';
+      };
+      recognition.onend = () => {
+        if (isListening) {
+          try { recognition.start(); } catch { stopListening(); }
+        }
+      };
+      recognition.start();
+    } catch {
+      stopListening();
+      document.getElementById('dictateInput').focus();
+    }
+  }
+
+  function stopListening() {
+    isListening = false;
+    if (recognition) {
+      try { recognition.onend = null; recognition.stop(); } catch {}
+      recognition = null;
+    }
+    document.getElementById('voiceDot').classList.remove('listening');
+    document.getElementById('voiceStatusText').textContent = '음성 꺼짐';
+    document.getElementById('btnToggleVoice').textContent = '🎙️ 음성 켜기';
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // Event bindings
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = btn.dataset.tab;
+      document.getElementById('tabScore').classList.toggle('hidden', t !== 'score');
+      document.getElementById('tabHistory').classList.toggle('hidden', t !== 'history');
+      document.getElementById('tabBest').classList.toggle('hidden', t !== 'best');
+      renderSavedLists();
+    };
+  });
+
+  document.getElementById('btnPrevHole').onclick = () => {
+    if (selectedHole > 0) selectedHole--;
+    else if (selectedCourse > 0) { selectedCourse--; selectedHole = 8; }
+    selectedPlayer = 0;
+    renderAll();
+  };
+  document.getElementById('btnNextHole').onclick = () => advanceHole();
+  document.getElementById('btnCommitHole').onclick = () => advanceHole();
+
+  function recordSingleScoreAndStep(val) {
+    if (!active) return;
+    active.scores[selectedCourse][selectedHole][selectedPlayer] = val;
+    saveJSON(K_ACTIVE, active);
+    if (selectedPlayer < active.players.length - 1) {
+      selectedPlayer++;
+      renderAll();
+    } else {
+      const holeLabel = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
+      advanceHole();
+      showToast(`${holeLabel} 완료 · 다음 홀로 이동`);
+    }
+  }
+
+  document.getElementById('keypad').querySelectorAll('.key-btn').forEach(btn => {
+    btn.onclick = () => recordSingleScoreAndStep(+btn.dataset.val);
+  });
+
+  // Physical / external keyboard 1~8 support when no input is focused
+  document.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (/^[1-9]$/.test(e.key)) {
+      e.preventDefault();
+      recordSingleScoreAndStep(+e.key);
+    }
+  });
+
+  document.getElementById('btnClearSlot').onclick = () => {
+    if (!active) return;
+    active.scores[selectedCourse][selectedHole][selectedPlayer] = null;
+    saveJSON(K_ACTIVE, active);
+    renderAll();
+  };
+
+  document.getElementById('btnToggleVoice').onclick = () => {
+    if (isListening) stopListening();
+    else startListening();
+  };
+
+  document.getElementById('btnApplyDictate').onclick = () => {
+    const inp = document.getElementById('dictateInput');
+    const val = inp.value.trim();
+    if (!val) return;
+    inp.value = '';
+    applyVoiceCommand(val, true);
+  };
+  document.getElementById('dictateInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('btnApplyDictate').click();
+    }
+  });
+
+  // Setup modal
+  function openSetupModal() {
+    const defaults = active ? active.players : ['서창용'];
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('pName' + i).value = defaults[i] || '';
+    }
+    document.getElementById('setupModal').classList.add('open');
+  }
+  function confirmSetup() {
+    const names = [0, 1, 2, 3]
+      .map(i => document.getElementById('pName' + i).value.trim())
+      .filter(Boolean);
+    if (names.length === 0) names.push('선수 1');
+    if (setupRecognition) { try { setupRecognition.stop(); } catch {} setupRecognition = null; }
+    document.getElementById('setupModal').classList.remove('open');
+    initNewRound(names);
+    showToast(`${names.length}명 라운딩을 시작합니다!`);
+  }
+  document.getElementById('btnSetupOk').onclick = confirmSetup;
+  document.getElementById('btnNewRound').onclick = openSetupModal;
+
+  document.getElementById('btnSetupVoice').onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('이 화면에서는 바로 "오케이" 버튼을 눌러 주세요!');
+      return;
+    }
+    try {
+      setupRecognition = new SR();
+      setupRecognition.lang = 'ko-KR';
+      setupRecognition.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        if (/오케이|ok|확인|시작/i.test(txt)) confirmSetup();
+      };
+      setupRecognition.start();
+      showToast('"오케이"라고 말씀해 주세요.');
+    } catch {
+      showToast('바로 "오케이" 버튼을 눌러 주세요!');
+    }
+  };
+
+  // Save modal
+  document.getElementById('btnSaveRound').onclick = () => {
+    if (!active) return;
+    const totals = calcGrandTotals(active);
+    document.getElementById('savePreviewSummary').textContent =
+      `${countFilledHoles(active)}홀 기록됨 · ` + totals.map(t => `${t.name} ${t.sum}타`).join(', ');
+    document.getElementById('venueInput').value = '';
+    document.getElementById('saveModal').classList.add('open');
+  };
+  document.getElementById('btnCancelSave').onclick = () => document.getElementById('saveModal').classList.remove('open');
+  document.getElementById('btnConfirmSave').onclick = () => saveRoundWithVenue(document.getElementById('venueInput').value);
+
+  // Detail modal
+  document.getElementById('btnCloseDetail').onclick = () => document.getElementById('detailModal').classList.remove('open');
+  document.getElementById('btnDeleteDetail').onclick = () => {
+    if (!viewingRecord) return;
+    const { kind, id } = viewingRecord;
+    const listKey = kind === 'best' ? K_BEST_IDS : K_ROUND_IDS;
+    const prefix = kind === 'best' ? K_BEST_PREFIX : K_ROUND_PREFIX;
+    const ids = loadJSON(listKey, []).filter(x => x !== id);
+    saveJSON(listKey, ids);
+    localStorage.removeItem(prefix + id);
+    document.getElementById('detailModal').classList.remove('open');
+    showToast('기록을 삭제했어요.');
+    renderSavedLists();
+  };
+
+  // Boot
+  initSpeechAPI();
+  if (!active || !active.players || active.players.length === 0) {
+    initNewRound(['서창용']);
+    openSetupModal();
+  } else {
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
