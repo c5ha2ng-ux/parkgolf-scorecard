@@ -677,8 +677,8 @@
   <div class="modal">
     <h2>선수 이름 입력 (최대 4인)</h2>
     <p class="sub">참가할 선수 이름을 입력하고 <strong>오케이</strong>를 누르세요. 비워 둔 칸은 제외됩니다.</p>
-    <div class="field"><label>선수 1</label><input id="pName0" placeholder="예: 서창용" maxlength="14"></div>
-    <div class="field"><label>선수 2</label><input id="pName1" placeholder="예: 김철수 (없으면 비움)" maxlength="14"></div>
+    <div class="field"><label>선수 1</label><input id="pName0" placeholder="이름 입력 (예: 선수 1)" maxlength="14"></div>
+    <div class="field"><label>선수 2</label><input id="pName1" placeholder="선택 입력" maxlength="14"></div>
     <div class="field"><label>선수 3</label><input id="pName2" placeholder="선택 입력" maxlength="14"></div>
     <div class="field"><label>선수 4</label><input id="pName3" placeholder="선택 입력" maxlength="14"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
@@ -1287,8 +1287,8 @@
   });
 
   // Setup modal
-  function openSetupModal() {
-    const defaults = active ? active.players : ['서창용'];
+  function openSetupModal(clearFirst) {
+    const defaults = clearFirst === true ? [] : (active ? active.players : []);
     for (let i = 0; i < 4; i++) {
       document.getElementById('pName' + i).value = defaults[i] || '';
     }
@@ -1357,8 +1357,8 @@
   // Boot
   initSpeechAPI();
   if (!active || !active.players || active.players.length === 0) {
-    initNewRound(['서창용']);
-    openSetupModal();
+    initNewRound(['선수 1']);
+    openSetupModal(true);
   } else {
     renderAll();
   }
