@@ -1273,12 +1273,19 @@
   };
 
   let autoInputTimer = null;
+  let autoCommitLockUntil = 0;
   function commitDictateInput(fromAuto = false) {
     if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
     const inp = document.getElementById('dictateInput');
     const val = inp.value.trim();
     if (!val) return;
     inp.value = '';
+    if (fromAuto) {
+      autoCommitLockUntil = Date.now() + 1100;
+      setTimeout(() => {
+        if (Date.now() < autoCommitLockUntil) inp.value = '';
+      }, 120);
+    }
     applyVoiceCommand(val, !fromAuto);
   }
 
@@ -1286,22 +1293,18 @@
 
   document.getElementById('dictateInput').addEventListener('input', (e) => {
     if (!active) return;
+    const inp = e.target;
     if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
-    if (e.isComposing) return;
-    const raw = e.target.value;
-    const { numbers, hasEnd } = parseSpokenText(raw);
-    const needed = active.players.length;
-    if (hasEnd && numbers.length > 0) {
-      commitDictateInput(true);
+    if (Date.now() < autoCommitLockUntil) {
+      inp.value = '';
       return;
     }
-    if (numbers.length >= needed) {
-      // If user just typed trailing '1' (could be typing '10'), wait briefly before auto-committing
-      if (/1$/.test(raw.trim()) && numbers[numbers.length - 1] === 1) {
-        autoInputTimer = setTimeout(() => commitDictateInput(true), 450);
-      } else {
-        commitDictateInput(true);
-      }
+    if (e.isComposing) return;
+    const raw = inp.value;
+    const { numbers, hasEnd } = parseSpokenText(raw);
+    const needed = active.players.length;
+    if ((hasEnd && numbers.length > 0) || numbers.length >= needed) {
+      autoInputTimer = setTimeout(() => commitDictateInput(true), 600);
     }
   });
 
