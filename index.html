@@ -369,6 +369,12 @@
     color: var(--muted);
     opacity: 0.45;
   }
+  .player-score-big.edited {
+    color: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    .player-score-big.edited { color: #f87171; }
+  }
 
   /* Keypad */
   .keypad {
@@ -432,6 +438,13 @@
     font-weight: 800;
     color: var(--green);
     background: var(--green-soft);
+  }
+  .sc-table td.edited-score {
+    color: #dc2626;
+    font-weight: 800;
+  }
+  @media (prefers-color-scheme: dark) {
+    .sc-table td.edited-score { color: #f87171; }
   }
 
   /* Records list */
@@ -770,12 +783,40 @@
     );
   }
 
+  function makeEmptyEdited(playerCount) {
+    return COURSES.map(() =>
+      Array.from({ length: HOLES_PER_COURSE }, () =>
+        Array.from({ length: playerCount }, () => false)
+      )
+    );
+  }
+
+  function ensureEditedMatrix(round) {
+    if (!round) return;
+    if (!round.edited) round.edited = makeEmptyEdited(round.players.length);
+  }
+
+  function isCellEdited(round, c, h, p) {
+    return Boolean(round && round.edited && round.edited[c] && round.edited[c][h] && round.edited[c][h][p]);
+  }
+
+  function setScoreWithEditFlag(c, h, p, newVal) {
+    if (!active) return;
+    ensureEditedMatrix(active);
+    const prev = active.scores[c][h][p];
+    if (typeof prev === 'number' && newVal !== null && prev !== newVal) {
+      active.edited[c][h][p] = true;
+    }
+    active.scores[c][h][p] = newVal;
+  }
+
   function initNewRound(players) {
     active = {
       id: 'r_' + Date.now(),
       startedAt: new Date().toISOString(),
       players,
-      scores: makeEmptyScores(players.length)
+      scores: makeEmptyScores(players.length),
+      edited: makeEmptyEdited(players.length)
     };
     selectedCourse = 0;
     selectedHole = 0;
@@ -842,7 +883,7 @@
     if (numbers.length > 0) {
       const limit = Math.min(numbers.length, active.players.length);
       for (let i = 0; i < limit; i++) {
-        active.scores[selectedCourse][selectedHole][i] = numbers[i];
+        setScoreWithEditFlag(selectedCourse, selectedHole, i, numbers[i]);
       }
       saveJSON(K_ACTIVE, active);
       const summary = numbers.slice(0, limit).map((n, i) => `${active.players[i]} ${n}타`).join(' · ');
@@ -943,13 +984,14 @@
     const grid = document.getElementById('playersGrid');
     grid.innerHTML = active.players.map((name, i) => {
       const v = active.scores[selectedCourse][selectedHole][i];
+      const ed = v != null && isCellEdited(active, selectedCourse, selectedHole, i);
       return `
         <div class="player-slot ${i === selectedPlayer ? 'active' : ''}" data-p="${i}">
           <div class="player-slot-top">
             <span class="player-name">${escapeHTML(name)}</span>
             <span class="player-total">누적 ${totals[i].sum}타</span>
           </div>
-          <div class="player-score-big ${v == null ? 'empty' : ''}">${v == null ? '-' : v + '타'}</div>
+          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed ? 'edited' : ''}">${v == null ? '-' : v + '타'}</div>
         </div>
       `;
     }).join('');
@@ -977,8 +1019,10 @@
     const rows = round.players.map((name, pIdx) => {
       const cells = Array.from({ length: 9 }, (_, h) => {
         const v = round.scores[cIdx][h][pIdx];
+        const ed = v != null && isCellEdited(round, cIdx, h, pIdx);
         const attrs = interactive ? `data-h="${h}" data-p="${pIdx}" style="cursor:pointer;"` : '';
-        return `<td ${attrs}>${v == null ? '·' : v}</td>`;
+        const cls = ed ? ' class="edited-score"' : '';
+        return `<td${cls} ${attrs}>${v == null ? '·' : v}</td>`;
       }).join('');
       return `<tr><td class="name-col">${escapeHTML(name)}</td>${cells}<td class="sum-col">${totals[pIdx].sum}</td></tr>`;
     }).join('');
@@ -1074,6 +1118,7 @@
       savedAt: new Date().toISOString(),
       players: [...active.players],
       scores: active.scores,
+      edited: active.edited || makeEmptyEdited(active.players.length),
       filledHoles,
       totals: totals.map(t => t.sum)
     };
@@ -1237,7 +1282,7 @@
 
   function recordSingleScoreAndStep(val) {
     if (!active) return;
-    active.scores[selectedCourse][selectedHole][selectedPlayer] = val;
+    setScoreWithEditFlag(selectedCourse, selectedHole, selectedPlayer, val);
     saveJSON(K_ACTIVE, active);
     if (selectedPlayer < active.players.length - 1) {
       selectedPlayer++;
@@ -1266,6 +1311,10 @@
 
   document.getElementById('btnClearSlot').onclick = () => {
     if (!active) return;
+    ensureEditedMatrix(active);
+    if (typeof active.scores[selectedCourse][selectedHole][selectedPlayer] === 'number') {
+      active.edited[selectedCourse][selectedHole][selectedPlayer] = true;
+    }
     active.scores[selectedCourse][selectedHole][selectedPlayer] = null;
     saveJSON(K_ACTIVE, active);
     renderAll();
