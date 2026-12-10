@@ -1166,9 +1166,13 @@
         document.getElementById('voiceStatusText').textContent = '음성 인식 중...';
         document.getElementById('btnToggleVoice').textContent = '⏹ 음성 끄기';
       };
+      let lastSpeechCommitAt = 0;
       recognition.onresult = (e) => {
         for (let i = e.resultIndex; i < e.results.length; i++) {
           if (e.results[i].isFinal) {
+            const now = Date.now();
+            if (now - lastSpeechCommitAt < 800) continue;
+            lastSpeechCommitAt = now;
             applyVoiceCommand(e.results[i][0].transcript, false);
           }
         }
@@ -1279,33 +1283,43 @@
     const inp = document.getElementById('dictateInput');
     const val = inp.value.trim();
     if (!val) return;
+    autoCommitLockUntil = Date.now() + 800;
+    // Blur + briefly disable so iOS dictation flushes its buffer and cannot re-insert into the next hole
+    inp.blur();
+    inp.disabled = true;
     inp.value = '';
-    if (fromAuto) {
-      autoCommitLockUntil = Date.now() + 1100;
-      setTimeout(() => {
-        if (Date.now() < autoCommitLockUntil) inp.value = '';
-      }, 120);
-    }
+    setTimeout(() => {
+      inp.value = '';
+      inp.disabled = false;
+    }, 300);
     applyVoiceCommand(val, !fromAuto);
   }
 
   document.getElementById('btnApplyDictate').onclick = () => commitDictateInput(false);
 
-  document.getElementById('dictateInput').addEventListener('input', (e) => {
+  function scheduleDictateAutoCommit() {
     if (!active) return;
-    const inp = e.target;
+    const inp = document.getElementById('dictateInput');
     if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
-    if (Date.now() < autoCommitLockUntil) {
+    if (inp.disabled || Date.now() < autoCommitLockUntil) {
       inp.value = '';
       return;
     }
-    if (e.isComposing) return;
     const raw = inp.value;
     const { numbers, hasEnd } = parseSpokenText(raw);
     const needed = active.players.length;
     if ((hasEnd && numbers.length > 0) || numbers.length >= needed) {
-      autoInputTimer = setTimeout(() => commitDictateInput(true), 600);
+      autoInputTimer = setTimeout(() => commitDictateInput(true), 500);
     }
+  }
+
+  document.getElementById('dictateInput').addEventListener('input', (e) => {
+    if (e.isComposing) return;
+    scheduleDictateAutoCommit();
+  });
+
+  document.getElementById('dictateInput').addEventListener('compositionend', () => {
+    scheduleDictateAutoCommit();
   });
 
   document.getElementById('dictateInput').addEventListener('keydown', (e) => {
