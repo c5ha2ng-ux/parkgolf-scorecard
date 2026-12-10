@@ -595,9 +595,9 @@
           </div>
           <button class="btn btn-primary btn-sm" id="btnToggleVoice">🎙️ 음성 켜기</button>
         </div>
-        <div class="voice-transcript" id="voiceLog">예: "3 3" 또는 "3 2 3"처럼 숫자만 말하면 기록 후 바로 다음 홀로 넘어가요.</div>
+        <div class="voice-transcript" id="voiceLog">참여 인원수만큼 숫자를 입력하면 버튼 없이 바로 기록돼요.</div>
         <div class="dictate-row">
-          <input type="text" class="dictate-input" id="dictateInput" placeholder='음성/받아쓰기: "3 2 3"' autocomplete="off">
+          <input type="text" class="dictate-input" id="dictateInput" placeholder='숫자만 입력 (예: 1명→"3", 2명→"3 2")' autocomplete="off">
           <button class="btn btn-primary btn-sm" id="btnApplyDictate">기록</button>
         </div>
         <div class="voice-hint" id="voiceCompatNote"></div>
@@ -1272,17 +1272,43 @@
     else startListening();
   };
 
-  document.getElementById('btnApplyDictate').onclick = () => {
+  let autoInputTimer = null;
+  function commitDictateInput(fromAuto = false) {
+    if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
     const inp = document.getElementById('dictateInput');
     const val = inp.value.trim();
     if (!val) return;
     inp.value = '';
-    applyVoiceCommand(val, true);
-  };
+    applyVoiceCommand(val, !fromAuto);
+  }
+
+  document.getElementById('btnApplyDictate').onclick = () => commitDictateInput(false);
+
+  document.getElementById('dictateInput').addEventListener('input', (e) => {
+    if (!active) return;
+    if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
+    if (e.isComposing) return;
+    const raw = e.target.value;
+    const { numbers, hasEnd } = parseSpokenText(raw);
+    const needed = active.players.length;
+    if (hasEnd && numbers.length > 0) {
+      commitDictateInput(true);
+      return;
+    }
+    if (numbers.length >= needed) {
+      // If user just typed trailing '1' (could be typing '10'), wait briefly before auto-committing
+      if (/1$/.test(raw.trim()) && numbers[numbers.length - 1] === 1) {
+        autoInputTimer = setTimeout(() => commitDictateInput(true), 450);
+      } else {
+        commitDictateInput(true);
+      }
+    }
+  });
+
   document.getElementById('dictateInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      document.getElementById('btnApplyDictate').click();
+      commitDictateInput(false);
     }
   });
 
