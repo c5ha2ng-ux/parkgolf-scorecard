@@ -301,18 +301,32 @@
   }
   .dictate-row {
     display: flex;
-    gap: 6px;
+    align-items: stretch;
+    gap: 8px;
   }
   .dictate-input {
     flex: 1;
     min-width: 0;
-    border: 1px solid var(--border);
+    min-height: 58px;
+    border: 1.5px solid var(--border);
     background: var(--surface);
     color: var(--ink);
-    border-radius: 10px;
-    padding: 9px 11px;
+    border-radius: 12px;
+    padding: 14px 16px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .dictate-input::placeholder {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+  .dictate-apply-btn {
+    min-height: 58px;
+    padding: 0 20px;
+    font-size: 16px;
+    border-radius: 12px;
+    flex-shrink: 0;
   }
   .voice-hint {
     margin-top: 6px;
@@ -610,8 +624,8 @@
         </div>
         <div class="voice-transcript" id="voiceLog">참여 인원수만큼 숫자를 입력하면 버튼 없이 바로 기록돼요.</div>
         <div class="dictate-row">
-          <input type="text" class="dictate-input" id="dictateInput" placeholder='숫자만 입력 (예: 1명→"3", 2명→"3 2")' autocomplete="off">
-          <button class="btn btn-primary btn-sm" id="btnApplyDictate">기록</button>
+          <input type="text" class="dictate-input" id="dictateInput" placeholder='숫자 입력 (예: 1명→"3", 2명→"3 2")' autocomplete="off">
+          <button class="btn btn-primary dictate-apply-btn" id="btnApplyDictate">기록</button>
         </div>
         <div class="voice-hint" id="voiceCompatNote"></div>
       </div>
