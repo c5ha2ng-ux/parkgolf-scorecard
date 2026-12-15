@@ -2625,7 +2625,8 @@
   };
 
   let autoInputTimer = null;
-  let autoCommitLockUntil = 0;
+  let autoCommitLockUntil = 0;      // 기록 직후 받아쓰기·조합 엔진의 잔여 입력을 삼키는 구간
+  let lastCommitText = '';          // 방금 기록으로 넘긴 문자열 (잔여 입력 판별용)
 
   // 숫자 입력칸으로 기록한 직후에는 커서를 입력칸에 다시 둔다.
   // 화면 키패드·선수 카드·홀/코스 탭·규칙 창처럼 입력칸을 쓰지 않는 조작에서는 포커스를 가져가지 않는다.
@@ -2655,38 +2656,79 @@
     setTimeout(() => focusDictateInput(token), 100);
   }
 
+  function squashText(text) { return (text || '').replace(/\s+/g, ''); }
+
+  // 기록 직후 iOS 받아쓰기·한글 조합 엔진이 직전 문자열을 다시 밀어 넣는 input 이벤트를 조용히 삼킨다.
+  // 사용자가 직접 새 숫자를 치면(직전 문자열과 다른 값) 잠금을 곧바로 풀고 정상 입력으로 넘긴다.
+  function swallowDictateEcho() {
+    if (Date.now() >= autoCommitLockUntil) return false;
+    const inp = document.getElementById('dictateInput');
+    if (!inp) return false;
+    const now = inp.value;
+    if (!now) return false;
+    const a = squashText(now);
+    const b = squashText(lastCommitText);
+    if (b && a.endsWith(b)) {
+      inp.value = '';
+      try { inp.setSelectionRange(0, 0); } catch (e) {}
+      return true;
+    }
+    autoCommitLockUntil = 0;   // 새로 친 숫자다 → 바로 받는다
+    return false;
+  }
+
   function commitDictateInput(fromAuto = false) {
     if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
     const inp = document.getElementById('dictateInput');
     const val = inp.value.trim();
     if (!val) return;
-    autoCommitLockUntil = Date.now() + 800;
+    // iOS(WKWebView·Safari)는 blur()·disabled=true 하는 순간 가상 키보드를 내리고,
+    // 사용자 탭이 아닌 타이머 안의 focus() 로는 다시 올려 주지 않는다.
+    // 그래서 여기서는 포커스·disabled 를 건드리지 않는다. 값만 비우고, 남은 받아쓰기 버퍼가
+    // 되밀어 넣는 입력은 위 swallowDictateEcho() 가 autoCommitLockUntil 구간에서 삼킨다.
+    lastCommitText = val;
+    autoCommitLockUntil = Date.now() + 700;
     const refocusToken = ++dictateRefocusToken;
-    // Blur + briefly disable so iOS dictation flushes its buffer and cannot re-insert into the next hole
-    inp.blur();
-    inp.disabled = true;
     inp.value = '';
-    setTimeout(() => {
-      inp.value = '';
-      inp.disabled = false;
-      // 받아쓰기 버퍼는 위 300ms 비활성으로 이미 끊겼다. 여기서 잠금까지 길게 두면
-      // 다시 커서가 들어온 뒤 곧바로 친 숫자까지 지워지므로, 짧은 여유만 남기고 푼다.
-      autoCommitLockUntil = Date.now() + 120;
-      refocusDictateInput(refocusToken);
-    }, 300);
+    try { inp.setSelectionRange(0, 0); } catch (e) {}
+    if (document.activeElement !== inp) refocusDictateInput(refocusToken);   // 포커스가 빠졌을 때만 되돌린다
     applyVoiceCommand(val, !fromAuto);
+    if (document.activeElement !== inp) refocusDictateInput(refocusToken);
   }
 
   // '기록' 버튼을 눌러도 입력칸 포커스(가상 키보드)가 빠지지 않게 한다.
-  (function keepDictateFocusOnRecordButton() {
+  // touchstart·pointerdown·mousedown 의 기본동작(포커스 이동·키보드 내림)을 모두 막고,
+  // 실제 기록은 마우스에서는 click, 터치에서는 touchend 에서 한 번만 실행한다.
+  (function bindRecordButton() {
     const btn = document.getElementById('btnApplyDictate');
     if (!btn) return;
-    ['pointerdown', 'mousedown'].forEach(evt => {
-      btn.addEventListener(evt, (e) => { e.preventDefault(); });
+    let touchHandled = false;
+    let lastRunAt = 0;
+    function runApply() {
+      const now = Date.now();
+      if (now - lastRunAt < 200) return;      // 한 번의 탭에서 click·touchend 가 겹쳐도 한 번만
+      lastRunAt = now;
+      commitDictateInput(false);
+    }
+    const stopDefault = (e) => { e.preventDefault(); };
+    btn.addEventListener('pointerdown', stopDefault, { passive: false });
+    btn.addEventListener('mousedown', stopDefault);
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();                     // iOS: 포커스 이동·키보드 내림·중복 click 모두 막는다
+      touchHandled = true;
+    }, { passive: false });
+    btn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      if (!touchHandled) return;
+      touchHandled = false;
+      runApply();
+    }, { passive: false });
+    btn.addEventListener('touchcancel', () => { touchHandled = false; });
+    btn.addEventListener('click', () => {
+      if (touchHandled) { touchHandled = false; return; }
+      runApply();
     });
   })();
-
-  document.getElementById('btnApplyDictate').onclick = () => commitDictateInput(false);
 
   // 입력칸 밖을 눌러 다른 조작을 하면 예약된 커서 복귀는 취소한다 (가상 키보드가 저절로 올라오지 않게).
   document.addEventListener('pointerdown', (e) => {
@@ -2699,11 +2741,10 @@
   function scheduleDictateAutoCommit() {
     if (!active) return;
     const inp = document.getElementById('dictateInput');
+    if (!inp) return;
     if (autoInputTimer) { clearTimeout(autoInputTimer); autoInputTimer = null; }
-    if (inp.disabled || Date.now() < autoCommitLockUntil) {
-      inp.value = '';
-      return;
-    }
+    if (swallowDictateEcho()) return;
+    if (Date.now() < autoCommitLockUntil) return;   // 기록 직후 잔여 입력 구간: 값은 그대로 두고 기록만 미룬다
     const raw = inp.value;
     const { numbers, hasEnd } = parseSpokenText(raw);
     const needed = active.players.length;
