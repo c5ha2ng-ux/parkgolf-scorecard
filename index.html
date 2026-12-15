@@ -251,6 +251,74 @@
     color: #fff;
   }
 
+  /* ===== 다음 홀 전환 임팩트 ===== */
+  #holeHeading {
+    display: inline-block;
+    padding: 2px 10px 3px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    box-shadow: inset 0 0 0 1px rgba(27, 94, 58, 0.16);
+    transform-origin: 50% 55%;
+    will-change: transform;
+  }
+  #holeHeading.bump { animation: holeBump 0.35s cubic-bezier(0.22, 1.35, 0.36, 1); }
+  @keyframes holeBump {
+    0%   { transform: scale(1);    box-shadow: inset 0 0 0 1px rgba(27, 94, 58, 0.16); }
+    30%  { transform: scale(1.2);  box-shadow: 0 0 0 3px rgba(200, 138, 20, 0.6), 0 0 26px rgba(47, 143, 91, 0.5); }
+    64%  { transform: scale(0.96); box-shadow: 0 0 0 8px rgba(200, 138, 20, 0.12), 0 0 16px rgba(47, 143, 91, 0.22); }
+    100% { transform: scale(1);    box-shadow: inset 0 0 0 1px rgba(27, 94, 58, 0.16); }
+  }
+  .hole-dot.bump { animation: dotBump 0.35s cubic-bezier(0.22, 1.35, 0.36, 1); }
+  @keyframes dotBump {
+    0%   { transform: scale(1); }
+    38%  { transform: scale(1.38); box-shadow: 0 0 0 3px rgba(240, 180, 59, 0.5); }
+    100% { transform: scale(1); }
+  }
+
+  .hole-flash {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 95;
+    opacity: 0;
+  }
+  .hole-flash.show { opacity: 1; }
+  .hole-flash .hf-text {
+    position: relative;
+    padding: 11px 22px 12px;
+    border-radius: 999px;
+    background: rgba(18, 44, 28, 0.9);
+    color: #fff;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+    letter-spacing: 0.02em;
+    box-shadow: 0 0 0 2px rgba(240, 180, 59, 0.95), 0 8px 24px rgba(0, 0, 0, 0.32);
+    transform: scale(0.7);
+  }
+  .hole-flash.show .hf-text { animation: hfPop 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+  @keyframes hfPop {
+    0%   { transform: scale(0.7);  opacity: 0; }
+    28%  { transform: scale(1.08); opacity: 1; }
+    55%  { transform: scale(1);    opacity: 1; }
+    100% { transform: scale(1.02); opacity: 0; }
+  }
+  .hole-flash .hf-ring {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 3px solid rgba(240, 180, 59, 0.9);
+    box-shadow: 0 0 22px rgba(47, 143, 91, 0.55);
+    opacity: 0;
+  }
+  .hole-flash.show .hf-ring { animation: hfRing 0.55s ease-out forwards; }
+  @keyframes hfRing {
+    0%   { transform: scale(0.25); opacity: 0.95; }
+    100% { transform: scale(2.7);  opacity: 0; }
+  }
+
   /* Voice box */
   .voice-box {
     background: var(--green-soft);
@@ -704,6 +772,7 @@
       </div>
     </div>
     <div style="display:flex; gap:6px;">
+      <button class="btn btn-ghost btn-sm" id="btnSfx" aria-label="다음 홀 효과음 켜기/끄기" title="다음 홀 효과음">🔔</button>
       <button class="btn btn-ghost btn-sm" id="btnNewRound">새 라운딩</button>
       <button class="btn btn-primary btn-sm" id="btnSaveRound">저장하기</button>
     </div>
@@ -857,6 +926,12 @@
       <button class="btn btn-danger btn-sm" id="btnDeleteDetail">이 기록 삭제</button>
     </div>
   </div>
+</div>
+
+<audio id="sfxNextHole" src="data:audio/mpeg;base64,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aGEgMCmqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1LEdwPIaK0KAOzrQS4WIIAdFWiqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7UsSNg8L4AvOABGAwAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq" preload="auto" playsinline style="display:none"></audio>
+<div class="hole-flash" id="holeFlash" aria-hidden="true">
+  <span class="hf-ring"></span>
+  <span class="hf-text">NEXT</span>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1028,17 +1103,119 @@
     }
   }
 
+  // ===== 다음 홀 전환 피드백: 소리 · 진동 · 화면 임팩트 =====
+  const SFX_KEY = 'pg_sfx_on_v1';
+  let sfxOn = true;
+  try { if (localStorage.getItem(SFX_KEY) === '0') sfxOn = false; } catch (e) {}
+  let sfxUnlocked = false;
+  let sfxUnlockToken = 0;
+  const sfxEl = document.getElementById('sfxNextHole');
+  if (sfxEl) sfxEl.volume = 0.85;
+
+  function paintSfxButton() {
+    const btn = document.getElementById('btnSfx');
+    if (!btn) return;
+    btn.textContent = sfxOn ? '🔔' : '🔕';
+    btn.style.opacity = sfxOn ? '1' : '0.62';
+  }
+
+  // 아이폰 웹뷰·Safari 는 사용자가 한 번 탭하기 전에는 소리를 내지 못한다.
+  // 첫 탭에서 무음으로 한 번 재생해 잠금을 풀어 두면, 인원수가 차서 자동으로 넘어갈 때도 바로 소리가 난다.
+  function unlockSfx() {
+    if (!sfxEl || sfxUnlocked) return;
+    sfxUnlocked = true;
+    const token = ++sfxUnlockToken;
+    try {
+      sfxEl.muted = true;
+      sfxEl.currentTime = 0;
+      const p = sfxEl.play();
+      const finish = () => {
+        if (token !== sfxUnlockToken) return;  // 그 사이 진짜 효과음을 재생했다
+        sfxEl.muted = false;
+        try { sfxEl.pause(); sfxEl.currentTime = 0; } catch (e) {}
+      };
+      if (p && typeof p.then === 'function') {
+        p.then(finish).catch(() => { sfxEl.muted = false; sfxUnlocked = false; });
+      } else {
+        finish();
+      }
+    } catch (e) {
+      sfxEl.muted = false;
+      sfxUnlocked = false;
+    }
+  }
+
+  function playNextHoleSound() {
+    if (!sfxOn || !sfxEl) return;
+    sfxUnlocked = true;
+    sfxUnlockToken++;  // 잠금 해제용 무음 재생이 뒤늦게 끼어들지 않게
+    sfxEl.muted = false;
+    try {
+      sfxEl.currentTime = 0;
+      const p = sfxEl.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function vibrateNextHole() {
+    if (navigator.vibrate) {
+      try { navigator.vibrate([35, 30, 55]); } catch (e) {}
+    }
+  }
+
+  let holeFlashTimer = null;
+  function flashHoleToast(text) {
+    const el = document.getElementById('holeFlash');
+    if (!el) return;
+    const label = el.querySelector('.hf-text');
+    if (label) label.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;  // 애니메이션 다시 시작
+    el.classList.add('show');
+    clearTimeout(holeFlashTimer);
+    holeFlashTimer = setTimeout(() => el.classList.remove('show'), 620);
+  }
+
+  function bumpHoleDisplay() {
+    const head = document.getElementById('holeHeading');
+    if (head) {
+      head.classList.remove('bump');
+      void head.offsetWidth;
+      head.classList.add('bump');
+      setTimeout(() => head.classList.remove('bump'), 400);
+    }
+    const dot = document.querySelector('.hole-dot.active');
+    if (dot) {
+      dot.classList.remove('bump');
+      void dot.offsetWidth;
+      dot.classList.add('bump');
+      setTimeout(() => dot.classList.remove('bump'), 400);
+    }
+  }
+
+  // 다음 홀(또는 다음 코스 1홀)로 실제 이동했을 때만 호출한다.
+  function playHoleTransition() {
+    bumpHoleDisplay();
+    flashHoleToast(`NEXT · ${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`);
+    playNextHoleSound();
+    vibrateNextHole();
+  }
+
   function advanceHole() {
+    let moved = false;
     if (selectedHole < HOLES_PER_COURSE - 1) {
       selectedHole += 1;
+      moved = true;
     } else if (selectedCourse < COURSES.length - 1) {
       selectedCourse += 1;
       selectedHole = 0;
+      moved = true;
     } else {
       showToast('6개 코스 54홀을 모두 마쳤습니다! 저장해 주세요.');
     }
     selectedPlayer = 0;
     renderAll();
+    if (moved) playHoleTransition();
   }
 
   function calcCourseTotals(round, cIdx) {
@@ -1477,8 +1654,30 @@
     selectedPlayer = 0;
     renderAll();
   };
-  document.getElementById('btnNextHole').onclick = () => advanceHole();
-  document.getElementById('btnCommitHole').onclick = () => advanceHole();
+  document.getElementById('btnNextHole').onclick = () => { unlockSfx(); advanceHole(); };
+  document.getElementById('btnCommitHole').onclick = () => { unlockSfx(); advanceHole(); };
+
+  // 첫 탭(버튼·키패드·기록 등)에서 오디오 잠금을 풀어 둔다.
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(evt => {
+    document.addEventListener(evt, unlockSfx, { capture: true, passive: true });
+  });
+
+  (function bindSfxButton() {
+    const btn = document.getElementById('btnSfx');
+    paintSfxButton();
+    if (!btn) return;
+    btn.onclick = () => {
+      sfxOn = !sfxOn;
+      try { localStorage.setItem(SFX_KEY, sfxOn ? '1' : '0'); } catch (e) {}
+      paintSfxButton();
+      if (sfxOn) {
+        playNextHoleSound();  // 이 탭 자체가 사용자 제스처라 바로 들린다
+        showToast('다음 홀 효과음 켜짐 🔔');
+      } else {
+        showToast('다음 홀 효과음 꺼짐 🔕');
+      }
+    };
+  })();
 
   function recordSingleScoreAndStep(val) {
     if (!active) return;
