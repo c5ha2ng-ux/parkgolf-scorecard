@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>PG 검수</title>
+<style>
+html,body{margin:0;padding:0;background:#e9ece7}
+#bar{font:700 12px system-ui,sans-serif;padding:6px 8px;display:flex;gap:6px;align-items:center;background:#cfd8cc;flex-wrap:wrap}
+#bar button{font:700 12px system-ui,sans-serif;padding:4px 8px;border:1px solid #7d8c7b;border-radius:6px;background:#fff;cursor:pointer}
+#f{display:block;border:0;background:#fff}
+</style>
+</head><body>
+<div id="bar">
+  <span id="lbl">—</span>
+  <button id="toTop">↑ 맨 위</button>
+  <button id="s200">↓ 200px</button>
+  <button id="sBottom">⇩ 맨 아래</button>
+</div>
+<iframe id="f"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var f = document.getElementById('f');
+  var W = q.get('w') || 390, H = q.get('h') || 844;
+  f.style.width = W + 'px';
+  f.style.height = H + 'px';
+  document.getElementById('lbl').textContent = W + 'x' + H + ' ' + (q.get('src') || 'app.html');
+  f.src = (q.get('src') || 'app.html') + '?v=' + (q.get('v') || '1');
+  function w() { return f.contentWindow; }
+  document.getElementById('toTop').onclick = function () { w().scrollTo(0, 0); };
+  document.getElementById('s200').onclick = function () { w().scrollTo(0, 200); };
+  document.getElementById('sBottom').onclick = function () { w().scrollTo(0, 99999); };
+</script>
+</body></html>

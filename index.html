@@ -1415,7 +1415,7 @@
   }
   .toast.show { opacity: 1; }
 
-  /* 아래 코스 점수표 안내 — 부드럽게 오르내리고, 아래로 내려가면 사라진다 */
+  /* 아래 코스 점수표 안내 — 화살표가 아래로 톡톡 내려가고, 아래로 내려가면 사라진다 */
   .scroll-cue {
     display: flex;
     align-items: center;
@@ -1424,7 +1424,7 @@
     width: fit-content;
     max-width: 100%;
     margin: 4px auto 0;
-    padding: 2px 11px 2px 9px;
+    padding: 1px 11px 1px 8px;
     border: 1px solid var(--green-line);
     border-radius: 999px;
     background: var(--green-soft);
@@ -1444,24 +1444,42 @@
   .scroll-cue:focus { outline: none; }
   .scroll-cue:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .scroll-cue.off { opacity: 0; pointer-events: none; transform: translateY(5px); }
-  .scroll-cue .cue-arrow {
+  /* 화살표 2단 — 0.25초 시차로 위에서 아래로 톡톡 떨어지며 깜박인다.
+     버튼(안내 칩) 높이가 들썩여 아래 탭바를 밀지 않도록, 움직임은 이 상자 안에서만 일어난다. */
+  .scroll-cue .cue-arrows {
+    position: relative;
     display: inline-block;
-    font-size: 14px;
-    line-height: 1;
-    transform-origin: 50% 30%;
-    animation: cueDrop 1.25s cubic-bezier(0.4, 0, 0.5, 1) infinite;
+    flex: 0 0 13px;
+    width: 13px;
+    height: 16px;
+    overflow: hidden;
   }
-  /* 아래 방향으로 톡톡 깜빡이며 내려간다 (fade + translateY down) */
+  .scroll-cue .cue-arrow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 13px;
+    height: 8px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: cueDrop 1.15s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+    will-change: transform, opacity;
+  }
+  .scroll-cue .cue-arrow-2 {
+    top: 8px;
+    animation-delay: 0.25s;
+  }
+  /* 화살표 하나가 위에서 나타나 아래로 내려가며 흐려진다 (동작 줄이기 설정에서도 계속 움직임) */
   @keyframes cueDrop {
-    0%   { transform: translateY(-1px); opacity: 0; }
-    18%  { transform: translateY(1px);  opacity: 1; }
-    36%  { transform: translateY(1px);  opacity: 0.28; }
-    54%  { transform: translateY(3px);  opacity: 1; }
-    82%  { transform: translateY(6px);  opacity: 0; }
-    100% { transform: translateY(-1px); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .scroll-cue .cue-arrow { animation: none; }
+    0%   { transform: translateY(-7px); opacity: 0; }
+    10%  { transform: translateY(-3px); opacity: 0.5; }
+    35%  { transform: translateY(0);    opacity: 1; }
+    70%  { transform: translateY(3px);  opacity: 0.85; }
+    100% { transform: translateY(9px);  opacity: 0; }
   }
   @media (prefers-color-scheme: dark) {
     .scroll-cue {
@@ -1593,7 +1611,10 @@
         <button class="btn btn-primary" style="flex:1.5;" id="btnCommitHole">홀 기록 끝 · 다음 홀 ▶</button>
       </div>
       <button type="button" class="scroll-cue" id="scrollCue" aria-label="아래로 내려 코스 점수표 확인">
-        <span class="cue-arrow" aria-hidden="true">⌄</span>
+        <span class="cue-arrows" aria-hidden="true">
+          <svg class="cue-arrow" viewBox="0 0 13 8" width="13" height="8" focusable="false"><path d="M1.6 1.6 L6.5 6.2 L11.4 1.6"/></svg>
+          <svg class="cue-arrow cue-arrow-2" viewBox="0 0 13 8" width="13" height="8" focusable="false"><path d="M1.6 1.6 L6.5 6.2 L11.4 1.6"/></svg>
+        </span>
         <span>아래로 내려 점수표 확인</span>
       </button>
     </div>
@@ -2505,8 +2526,9 @@
   })();
 
   // ── 아래로 내려 코스 점수표를 확인하라는 안내 ──
-  // 첫 화면(390×720)에서는 키패드·버튼을 가리지 않게 카드 안 맨 아래에 놓고,
-  // 스크롤을 내리거나 점수표가 화면에 들어오면 조용히 사라진다.
+  // 첫 화면에서는 키패드·버튼을 가리지 않게 카드 안 맨 아래에 놓고,
+  // 40px 넘게 스크롤하거나 점수표가 화면 절반 이상 올라오면 조용히 사라진다.
+  // (아이폰 세로 화면은 높아서 예전 0.86 기준에서는 처음부터 꺼져 화살표가 보이지 않았다)
   (function bindScrollCue() {
     const cue = document.getElementById('scrollCue');
     const tableCard = document.getElementById('courseTableCard');
@@ -2521,18 +2543,46 @@
       let tableInView = false;
       if (tableCard) {
         const r = tableCard.getBoundingClientRect();
-        tableInView = r.top < window.innerHeight * 0.86 && r.bottom > 0;
+        tableInView = r.top < window.innerHeight * 0.48 && r.bottom > 0;
       }
-      cue.classList.toggle('off', window.scrollY > 24 || tableInView);
+      cue.classList.toggle('off', window.scrollY > 40 || tableInView);
     }
     function queue() {
       if (pending) return;
       pending = true;
       requestAnimationFrame(paint);
     }
-    cue.addEventListener('click', () => {
+    function currentY() {
+      return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    }
+    // 눌렀을 때 — iOS WebView에서 scrollIntoView·smooth가 먹지 않는 경우까지 처리
+    cue.addEventListener('click', (e) => {
+      e.preventDefault();
       cue.classList.add('off');
-      if (tableCard) tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!tableCard) return;
+      const targetY = Math.max(0, Math.round(tableCard.getBoundingClientRect().top + currentY() - 8));
+      let requested = false;
+      try {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+        requested = true;
+      } catch (err) { requested = false; }
+      if (!requested) {
+        try {
+          tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          requested = true;
+        } catch (err2) {
+          try { tableCard.scrollIntoView(true); requested = true; } catch (err3) {}
+        }
+      }
+      // 부드러운 스크롤이 실제로 시작되지 않은 WebView면 450ms 뒤 확인해 곧바로 옮긴다
+      setTimeout(() => {
+        if (Math.abs(currentY() - targetY) > 16) {
+          document.documentElement.scrollTop = targetY;
+          document.body.scrollTop = targetY;
+          try { window.scrollTo(0, targetY); } catch (err) {}
+        }
+        queue();
+      }, 450);
     });
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
