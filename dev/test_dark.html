@@ -1256,7 +1256,22 @@
   const a = mk(3, 0);
   const active = { id:'r_test', startedAt:new Date().toISOString(), players, scores:a.scores, edited:a.edited };
   localStorage.setItem('pg_active_round_v1', JSON.stringify(active));
-  const r = mk(0, 3);
+  function mkAll(holes){
+    const scores=[], edited=[];
+    for (let c=0;c<6;c++){
+      const cs=[], ce=[];
+      for (let h=0;h<9;h++){
+        const row=[], erow=[];
+        for (let p=0;p<players.length;p++){
+          row.push(h<holes ? 3+((c+h+p)%3) : null); erow.push(false);
+        }
+        cs.push(row); ce.push(erow);
+      }
+      scores.push(cs); edited.push(ce);
+    }
+    return {scores:scores, edited:edited};
+  }
+  const r = mkAll(2);
   const round = { id:'r_1', venue:'수성파크골프장', savedAt:new Date().toISOString(), players, scores:r.scores, edited:r.edited, filledHoles:18 };
   localStorage.setItem('pg_round_ids_v1', JSON.stringify(['r_1']));
   localStorage.setItem('pg_round_item_v1_r_1', JSON.stringify(round));
