@@ -2561,6 +2561,7 @@
       cue.classList.add('off');
       if (!tableCard) return;
       const targetY = Math.max(0, Math.round(tableCard.getBoundingClientRect().top + currentY() - 8));
+      const startY = currentY();
       let requested = false;
       try {
         window.scrollTo({ top: targetY, behavior: 'smooth' });
@@ -2574,9 +2575,10 @@
           try { tableCard.scrollIntoView(true); requested = true; } catch (err3) {}
         }
       }
-      // 부드러운 스크롤이 실제로 시작되지 않은 WebView면 450ms 뒤 확인해 곧바로 옮긴다
+      // 부드러운 스크롤이 시작조차 되지 않은 WebView면 450ms 뒤 확인해 곧바로 옮긴다
+      // (이미 움직이고 있으면 건드리지 않는다 — 진행 중인 스크롤을 끊지 않게)
       setTimeout(() => {
-        if (Math.abs(currentY() - targetY) > 16) {
+        if (Math.abs(currentY() - startY) < 4) {
           document.documentElement.scrollTop = targetY;
           document.body.scrollTop = targetY;
           try { window.scrollTo(0, targetY); } catch (err) {}
