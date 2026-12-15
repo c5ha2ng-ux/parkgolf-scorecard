@@ -1148,7 +1148,7 @@
   const K_BEST_PREFIX = 'pg_best_item_v1_';
 
   // State
-  let active = window.__devRound || loadJSON(K_ACTIVE, null);
+  let active = window.__devRound || null;
   let selectedCourse = 0; // 0..5
   let selectedHole = 0;   // 0..8
   let selectedPlayer = 0; // 0..players.length-1

@@ -2110,7 +2110,7 @@
 
     // 이 기기에서 보던 진행 중 라운딩이 있으면 먼저 그린다 (입력 지연 없음)
     const cached = readActiveCache();
-    if (cached && Array.isArray(cached.players) && cached.players.length) active = cached;
+    /* dev: sessionStorage 캐시 무시 */
     if (window.__devRound) active = window.__devRound;
     if (active) renderAll();
 
