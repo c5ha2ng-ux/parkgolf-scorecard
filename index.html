@@ -526,6 +526,97 @@
     color: var(--gold);
   }
 
+  /* 코스별 합산 (저장 카드) */
+  .course-totals {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--border);
+    display: grid;
+    gap: 3px;
+  }
+  .course-total-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .course-total-label {
+    flex-shrink: 0;
+    width: 44px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .course-total-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    min-width: 0;
+    color: var(--ink);
+  }
+  .course-total-values .ctp { white-space: nowrap; }
+  .course-total-values .ctp b {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+  }
+  .course-total-values .ctp i {
+    font-style: normal;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-left: 1px;
+  }
+
+  /* 코스별 합산 요약표 (상세 보기) */
+  .summary-block { margin-bottom: 14px; }
+  .summary-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 5px;
+  }
+  .sum-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    text-align: center;
+  }
+  .sum-table th, .sum-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sum-table thead th {
+    background: var(--green-soft);
+    color: var(--green);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    word-break: keep-all;
+  }
+  .sum-table td { white-space: nowrap; }
+  .sum-table td.sum-course {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .sum-table tr.sum-total td {
+    background: var(--green-soft);
+    color: var(--green);
+    font-weight: 800;
+    border-bottom: 0;
+  }
+  .sum-table .sub-holes {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 2px;
+  }
+  .sum-table tr.sum-total .sub-holes { color: var(--green); }
+
   /* Modal */
   .modal-backdrop {
     position: fixed;
@@ -986,6 +1077,77 @@
     return filled;
   }
 
+  // 기록된 홀이 있는 코스마다 선수별 합산을 낸다.
+  // [{ course: 'A', courseIndex: 0, holes: 9, counts: [9, 9], totals: [30, 32] }, ...]
+  function computeCourseTotals(round) {
+    const list = [];
+    if (!round || !round.scores) return list;
+    COURSES.forEach((c, cIdx) => {
+      if (!round.scores[cIdx]) return;
+      const per = calcCourseTotals(round, cIdx);
+      if (!per.some(p => p.count > 0)) return;
+      list.push({
+        course: c,
+        courseIndex: cIdx,
+        holes: per.reduce((m, p) => Math.max(m, p.count), 0),
+        counts: per.map(p => p.count),
+        totals: per.map(p => p.sum)
+      });
+    });
+    return list;
+  }
+
+  // 새로 저장한 기록은 courseTotals를 품고 있고, 그 전에 저장한 기록은 scores에서 계산해 준다.
+  function getCourseTotals(item) {
+    if (item && Array.isArray(item.courseTotals) && item.courseTotals.length > 0) return item.courseTotals;
+    return computeCourseTotals(item);
+  }
+
+  function buildCourseTotalsHTML(item) {
+    const list = getCourseTotals(item);
+    if (!list.length || !item.players) return '';
+    const rows = list.map(row => {
+      const vals = item.players.map((name, i) => {
+        const v = row.totals ? row.totals[i] : null;
+        const cnt = row.counts ? row.counts[i] : row.holes;
+        const partial = typeof cnt === 'number' && cnt > 0 && cnt < HOLES_PER_COURSE;
+        return `<span class="ctp">${escapeHTML(name)} <b>${v == null ? '·' : v}</b>${partial ? `<i>${cnt}홀</i>` : ''}</span>`;
+      }).join('');
+      return `<div class="course-total-row"><span class="course-total-label">${row.course}코스</span><span class="course-total-values">${vals}</span></div>`;
+    }).join('');
+    return `<div class="course-totals">${rows}</div>`;
+  }
+
+  function buildSummaryTableHTML(item) {
+    const list = getCourseTotals(item);
+    if (!list.length || !item.players) return '';
+    const grand = (Array.isArray(item.totals) && item.totals.length === item.players.length)
+      ? item.totals
+      : calcGrandTotals(item).map(t => t.sum);
+    const head = `<tr><th>코스</th>${item.players.map(n => `<th>${escapeHTML(n)}</th>`).join('')}</tr>`;
+    const body = list.map(row => {
+      const cells = item.players.map((_, i) => {
+        const v = row.totals ? row.totals[i] : null;
+        const cnt = row.counts ? row.counts[i] : row.holes;
+        const partial = typeof cnt === 'number' && cnt > 0 && cnt < HOLES_PER_COURSE;
+        return `<td>${v == null ? '·' : v}${partial ? `<span class="sub-holes">${cnt}홀</span>` : ''}</td>`;
+      }).join('');
+      return `<tr><td class="sum-course">${row.course}코스</td>${cells}</tr>`;
+    }).join('');
+    const totalCells = item.players.map((_, i) => `<td>${grand[i] == null ? '·' : grand[i]}</td>`).join('');
+    return `
+      <div class="summary-block">
+        <div class="summary-title">코스별 합산</div>
+        <div class="table-wrap">
+          <table class="sum-table">
+            <thead>${head}</thead>
+            <tbody>${body}<tr class="sum-total"><td class="sum-course">총 합계</td>${totalCells}</tr></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
   // Rendering
   function renderAll() {
     if (!active) return;
@@ -1085,6 +1247,7 @@
             <div class="chips">
               ${totals.map(t => `<span class="chip ${t.holes > 0 && t.sum === minSum ? 'best' : ''}">${escapeHTML(t.name)} ${t.sum}타</span>`).join('')}
             </div>
+            ${buildCourseTotalsHTML(r)}
           </div>
         `;
       }).join('');
@@ -1108,6 +1271,7 @@
               <span class="chip best">최저타: ${escapeHTML(b.bestPlayer)} (${b.bestScore}타 · ${b.filledHoles}홀)</span>
               ${b.players.map((n, i) => `<span class="chip">${escapeHTML(n)} ${b.totals[i]}타</span>`).join('')}
             </div>
+            ${buildCourseTotalsHTML(b)}
           </div>
         `;
       }).join('');
@@ -1127,7 +1291,7 @@
     const playedCourses = COURSES
       .map((c, idx) => ({ c, idx }))
       .filter(({ idx }) => item.scores[idx] && item.scores[idx].some(row => row.some(v => typeof v === 'number')));
-    document.getElementById('detailTables').innerHTML = playedCourses.map(({ c, idx }) => `
+    document.getElementById('detailTables').innerHTML = buildSummaryTableHTML(item) + playedCourses.map(({ c, idx }) => `
       <div style="margin-bottom:10px;">
         <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${c}코스</div>
         <div class="table-wrap">${buildCourseTableHTML(item, idx, false)}</div>
@@ -1155,7 +1319,8 @@
       scores: active.scores,
       edited: active.edited || makeEmptyEdited(active.players.length),
       filledHoles,
-      totals: totals.map(t => t.sum)
+      totals: totals.map(t => t.sum),
+      courseTotals: computeCourseTotals(active)
     };
 
     // Keep max 10 rounds; remove oldest if full
