@@ -20,6 +20,11 @@
     --red: #C83E3B;
     --red-soft: #FDECEC;
     --blue: #1D63B8;
+    /* 타수 수정 횟수 색 — 1회 적 · 2회 청 · 3회 황 · 4회 백 */
+    --ed1: #DC2626; --ed1-line: #F3B6B6;
+    --ed2: #1D63B8; --ed2-line: #B7CCEC;
+    --ed3: #A87400; --ed3-line: #E8CE8E;
+    --ed4-ink: #16241B; --ed4-bg: #FFFFFF; --ed4-line: #16241B;
     /* 저장된 기록 순위 — 1등 강조 파랑 */
     --rank-blue: #1D63B8; --rank-blue-soft: #E8F0FC; --rank-blue-ink: #11457C; --rank-on-blue: #FFFFFF;
     /* 코스 색 — 대한파크골프협회 규정(적·청·황·백 반복): A적 B청 C황 D백 E적 F청 */
@@ -49,6 +54,10 @@
       --red: #F06C69;
       --red-soft: #381B1B;
       --blue: #5EA2F5;
+      --ed1: #FF8A86; --ed1-line: #6E2B28;
+      --ed2: #8CBDFF; --ed2-line: #2A4A75;
+      --ed3: #FFD84D; --ed3-line: #6B5300;
+      --ed4-ink: #FFFFFF; --ed4-bg: rgba(255, 255, 255, 0.12); --ed4-line: #FFFFFF;
       --rank-blue: #4A90E2; --rank-blue-soft: #12253D; --rank-blue-ink: #C6DEFF; --rank-on-blue: #08192B;
       --c-red: #D42A3C;    --c-red-soft: #3A151A; --c-red-ink: #FF9EA6; --c-red-line: #D42A3C;
       --c-blue: #2E6FD0;   --c-blue-soft: #12253D; --c-blue-ink: #9CC5FF; --c-blue-line: #2E6FD0;
@@ -409,6 +418,31 @@
     font-weight: 900;
     letter-spacing: -0.01em;
     line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .table-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+    min-width: 0;
+  }
+  .table-head-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .table-zoom-btn { flex-shrink: 0; font-size: 11.5px; padding: 6px 9px; }
+  .table-hint {
+    margin-top: 6px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--muted);
+    text-align: center;
   }
 
   /* Hole stepper — 1~9 한 줄 세그먼트 바 (양쪽 화살표 없음) */
@@ -754,11 +788,17 @@
     color: var(--muted);
     opacity: 0.45;
   }
-  .player-score-big.edited {
-    color: #dc2626;
-  }
-  @media (prefers-color-scheme: dark) {
-    .player-score-big.edited { color: #f87171; }
+  /* 같은 타수를 고칠 때마다 1회 적 · 2회 청 · 3회 황 · 4회 백 (5회째 다시 적) */
+  .player-score-big.ed-1 { color: var(--ed1); }
+  .player-score-big.ed-2 { color: var(--ed2); }
+  .player-score-big.ed-3 { color: var(--ed3); }
+  .player-score-big.ed-4 {
+    color: var(--ed4-ink);
+    background: var(--ed4-bg);
+    box-shadow: inset 0 0 0 2px var(--ed4-line);
+    border-radius: 8px;
+    display: inline-block;
+    padding: 0 6px 1px;
   }
 
   /* Keypad */
@@ -811,6 +851,7 @@
 
   /* Scorecard table */
   .table-wrap {
+    --tz: 1;
     overflow-x: auto;
     min-width: 0;
     border: 1.5px solid var(--border);
@@ -818,21 +859,24 @@
     background: var(--paper);
     -webkit-overflow-scrolling: touch;
   }
+  /* 코스 점수표 — 390px 폭에 선수 이름 + 1~9홀 + 합계가 한눈에 들어오는 기본 크기.
+     --tz(확대 배율)를 키우면 글자·여백·표 폭이 함께 커지고, 표를 밀어 볼 수 있다. */
   table.sc-table {
-    width: 100%;
-    min-width: 620px;
+    width: calc(100% * var(--tz, 1));
     border-collapse: collapse;
+    table-layout: fixed;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 22px;
+    font-size: calc(12.5px * var(--tz, 1));
     text-align: center;
   }
   .sc-table th, .sc-table td {
-    padding: 14px 10px;
-    min-width: 48px;
+    padding: calc(5px * var(--tz, 1)) calc(2px * var(--tz, 1));
     border-bottom: 1.5px solid var(--border);
     border-right: 1.5px solid var(--border);
     white-space: nowrap;
-    line-height: 1.25;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .sc-table th:last-child, .sc-table td:last-child { border-right: 0; }
   .sc-table tr:last-child td { border-bottom: 0; }
@@ -841,18 +885,18 @@
     color: var(--cc-ink, var(--green));
     border-bottom: 2px solid var(--cc-line, var(--green));
     font-family: 'Pretendard', sans-serif;
-    font-size: 18px;
+    font-size: calc(10.5px * var(--tz, 1));
     font-weight: 800;
-    padding: 12px 8px;
+    padding: calc(4px * var(--tz, 1)) calc(1px * var(--tz, 1));
   }
   .sc-table td.name-col {
     font-family: 'Pretendard', sans-serif;
-    font-size: 20px;
+    font-size: calc(11.5px * var(--tz, 1));
     font-weight: 800;
     text-align: left;
-    padding-left: 14px;
-    padding-right: 12px;
-    min-width: 110px;
+    padding-left: calc(5px * var(--tz, 1));
+    padding-right: calc(4px * var(--tz, 1));
+    width: 13%;
     background: var(--surface);
     position: sticky;
     left: 0;
@@ -867,19 +911,23 @@
     box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
   }
   .sc-table td.sum-col {
-    font-size: 23px;
+    font-size: calc(12.5px * var(--tz, 1));
     font-weight: 800;
     color: var(--cc-ink, var(--green));
     background: var(--cc-soft, var(--green-soft));
-    min-width: 68px;
-    padding: 14px 12px;
+    padding: calc(5px * var(--tz, 1)) calc(2px * var(--tz, 1));
   }
-  .sc-table td.edited-score {
-    color: #dc2626;
+  /* 수정 횟수 색 — 1회 적 · 2회 청 · 3회 황 · 4회 백 */
+  .sc-table td.ed-1, .sc-table td.ed-2, .sc-table td.ed-3, .sc-table td.ed-4 {
     font-weight: 800;
   }
-  @media (prefers-color-scheme: dark) {
-    .sc-table td.edited-score { color: #f87171; }
+  .sc-table td.ed-1 { color: var(--ed1); }
+  .sc-table td.ed-2 { color: var(--ed2); }
+  .sc-table td.ed-3 { color: var(--ed3); }
+  .sc-table td.ed-4 {
+    color: var(--ed4-ink);
+    background: var(--ed4-bg);
+    box-shadow: inset 0 0 0 1.5px var(--ed4-line);
   }
 
   /* Records list */
@@ -1399,11 +1447,17 @@
     display: inline-block;
     font-size: 14px;
     line-height: 1;
-    animation: cueBob 1.15s ease-in-out infinite;
+    transform-origin: 50% 30%;
+    animation: cueDrop 1.25s cubic-bezier(0.4, 0, 0.5, 1) infinite;
   }
-  @keyframes cueBob {
-    0%, 100% { transform: translateY(-2px); opacity: 0.7; }
-    50% { transform: translateY(3px); opacity: 1; }
+  /* 아래 방향으로 톡톡 깜빡이며 내려간다 (fade + translateY down) */
+  @keyframes cueDrop {
+    0%   { transform: translateY(-1px); opacity: 0; }
+    18%  { transform: translateY(1px);  opacity: 1; }
+    36%  { transform: translateY(1px);  opacity: 0.28; }
+    54%  { transform: translateY(3px);  opacity: 1; }
+    82%  { transform: translateY(6px);  opacity: 0; }
+    100% { transform: translateY(-1px); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .scroll-cue .cue-arrow { animation: none; }
@@ -1459,6 +1513,11 @@
     .action-row { gap: 8px; }
     .action-row .btn { height: 52px; font-size: 15px; }
     .action-row #btnCommitHole { font-size: 16px; }
+    .sc-table { font-size: calc(20px * var(--tz, 1)); }
+    .sc-table th, .sc-table td { padding: calc(9px * var(--tz, 1)) calc(5px * var(--tz, 1)); }
+    .sc-table thead th { font-size: calc(15px * var(--tz, 1)); padding: calc(8px * var(--tz, 1)) calc(4px * var(--tz, 1)); }
+    .sc-table td.name-col { font-size: calc(17px * var(--tz, 1)); padding-left: calc(9px * var(--tz, 1)); width: 16%; }
+    .sc-table td.sum-col { font-size: calc(20px * var(--tz, 1)); padding: calc(9px * var(--tz, 1)) calc(5px * var(--tz, 1)); }
   }
 
   .hidden { display: none !important; }
@@ -1540,23 +1599,24 @@
 
     <!-- Current course table -->
     <div class="card" id="courseTableCard">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-        <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+      <div class="table-head">
+        <div class="table-head-left">
           <span class="course-badge" id="courseTableBadge">A</span>
-          <strong id="courseTableTitle" style="white-space:nowrap;">코스 점수표</strong>
+          <strong id="courseTableTitle">코스 점수표</strong>
         </div>
-        <span style="font-size:12px; color:var(--muted); white-space:nowrap;">셀을 눌러 수정 가능</span>
+        <button type="button" class="btn btn-ghost btn-sm table-zoom-btn" id="btnZoomTable" aria-pressed="false">🔍 크게 보기</button>
       </div>
       <div class="table-wrap" id="currentCourseTableWrap"></div>
+      <div class="table-hint" id="tableHint">셀을 눌러 수정 · 점수표를 두 손가락으로 벌리면 더 크게 볼 수 있어요</div>
     </div>
   </section>
 
-  <!-- TAB 2: SAVED ROUNDS (MAX 10) -->
+  <!-- TAB 2: SAVED ROUNDS (개수 제한 없음) -->
   <section id="tabHistory" class="hidden">
     <div class="card">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-        <strong style="font-size:16px;">저장된 구장 기록 (최대 10개)</strong>
-        <span style="font-size:12px; color:var(--muted);" id="historyCount">0 / 10</span>
+        <strong style="font-size:16px;">저장된 구장 기록</strong>
+        <span style="font-size:12px; color:var(--muted);" id="historyCount">0개</span>
       </div>
       <div id="historyList"></div>
     </div>
@@ -1580,7 +1640,7 @@
   </button>
   <button class="nav-btn" data-tab="history">
     <span class="nav-ico">📋</span>
-    <span>기록 (10)</span>
+    <span>기록</span>
   </button>
   <button class="nav-btn" data-tab="best">
     <span class="nav-ico">🏆</span>
@@ -1609,7 +1669,7 @@
 <div class="modal-backdrop" id="saveModal">
   <div class="modal">
     <h2>라운딩 저장하기</h2>
-    <p class="sub">구장 이름을 입력하면 기록이 저장됩니다. (10개가 차면 가장 오래된 기록 1개가 자동 삭제됩니다)</p>
+    <p class="sub">구장 이름을 입력하면 기록이 저장됩니다. 기록은 개수 제한 없이 모두 보관됩니다.</p>
     <div class="field">
       <label>구장 이름</label>
       <input id="venueInput" placeholder="예: 수성파크골프장" maxlength="30">
@@ -1673,7 +1733,6 @@
 (() => {
   const COURSES = ['A', 'B', 'C', 'D', 'E', 'F'];
   const HOLES_PER_COURSE = 9;
-  const MAX_ROUNDS = 10;
 
   const K_ACTIVE = 'pg_active_round_v1';
   const K_ROUND_IDS = 'pg_round_ids_v1';
@@ -1730,8 +1789,31 @@
     if (!round.edited) round.edited = makeEmptyEdited(round.players.length);
   }
 
-  function isCellEdited(round, c, h, p) {
-    return Boolean(round && round.edited && round.edited[c] && round.edited[c][h] && round.edited[c][h][p]);
+  // 같은 타수를 고친 횟수 → 색 (1회 적 · 2회 청 · 3회 황 · 4회 백, 5회째 다시 적)
+  function editCountAt(round, c, h, p) {
+    if (!round || !Array.isArray(round.edited)) return 0;
+    const course = round.edited[c];
+    if (!Array.isArray(course) || !Array.isArray(course[h])) return 0;
+    const v = course[h][p];
+    if (v === true) return 1;               // 예전 기록(true/false)은 1회로 본다
+    const n = typeof v === 'number' && isFinite(v) ? Math.floor(v) : 0;
+    if (n <= 0) return 0;
+    return ((n - 1) % 4) + 1;
+  }
+
+  function editColorClass(round, c, h, p) {
+    const n = editCountAt(round, c, h, p);
+    return n ? 'ed-' + n : '';
+  }
+
+  // 수정할 때마다 적 → 청 → 황 → 백 순으로 한 칸씩 넘어간다.
+  function bumpEditCount(round, c, h, p) {
+    if (!round) return 0;
+    ensureEditedMatrix(round);
+    const n = editCountAt(round, c, h, p);
+    const next = n === 0 ? 1 : (n >= 4 ? 1 : n + 1);
+    round.edited[c][h][p] = next;
+    return next;
   }
 
   function setScoreWithEditFlag(c, h, p, newVal) {
@@ -1739,7 +1821,7 @@
     ensureEditedMatrix(active);
     const prev = active.scores[c][h][p];
     if (typeof prev === 'number' && newVal !== null && prev !== newVal) {
-      active.edited[c][h][p] = true;
+      bumpEditCount(active, c, h, p);
     }
     active.scores[c][h][p] = newVal;
   }
@@ -2158,14 +2240,14 @@
     grid.dataset.count = String(active.players.length);
     grid.innerHTML = active.players.map((name, i) => {
       const v = active.scores[selectedCourse][selectedHole][i];
-      const ed = v != null && isCellEdited(active, selectedCourse, selectedHole, i);
+      const ed = v != null ? editColorClass(active, selectedCourse, selectedHole, i) : '';
       return `
         <div class="player-slot ${i === selectedPlayer ? 'active' : ''}" data-p="${i}">
           <div class="player-slot-top">
             <span class="player-name">${escapeHTML(name)}</span>
             <span class="player-total">누적 ${totals[i].sum}타</span>
           </div>
-          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed ? 'edited' : ''}">${v == null ? '-' : v + '타'}</div>
+          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed}">${v == null ? '-' : v + '타'}</div>
         </div>
       `;
     }).join('');
@@ -2195,9 +2277,9 @@
     const rows = round.players.map((name, pIdx) => {
       const cells = Array.from({ length: 9 }, (_, h) => {
         const v = round.scores[cIdx][h][pIdx];
-        const ed = v != null && isCellEdited(round, cIdx, h, pIdx);
+        const ed = v != null ? editColorClass(round, cIdx, h, pIdx) : '';
         const attrs = interactive ? `data-h="${h}" data-p="${pIdx}" style="cursor:pointer;"` : '';
-        const cls = ed ? ' class="edited-score"' : '';
+        const cls = ed ? ` class="${ed}"` : '';
         return `<td${cls} ${attrs}>${v == null ? '·' : v}</td>`;
       }).join('');
       return `<tr><td class="name-col">${escapeHTML(name)}</td>${cells}<td class="sum-col">${totals[pIdx].sum}</td></tr>`;
@@ -2207,7 +2289,7 @@
 
   function renderSavedLists() {
     const ids = loadJSON(K_ROUND_IDS, []);
-    document.getElementById('historyCount').textContent = `${ids.length} / ${MAX_ROUNDS}`;
+    document.getElementById('historyCount').textContent = `${ids.length}개`;
     const histEl = document.getElementById('historyList');
     if (ids.length === 0) {
       histEl.innerHTML = `<div style="text-align:center; padding:26px 10px; color:var(--muted); font-size:14px;">아직 저장된 라운딩이 없어요.<br>화면 맨 아래 오른쪽 <strong>저장하기</strong>로 구장 기록을 남겨 보세요.</div>`;
@@ -2302,13 +2384,9 @@
       courseTotals: computeCourseTotals(active)
     };
 
-    // Keep max 10 rounds; remove oldest if full
+    // 기록은 개수 제한 없이 모두 보관한다.
     let ids = loadJSON(K_ROUND_IDS, []);
     ids.unshift(roundId);
-    while (ids.length > MAX_ROUNDS) {
-      const oldestId = ids.pop();
-      localStorage.removeItem(K_ROUND_PREFIX + oldestId);
-    }
     saveJSON(K_ROUND_PREFIX + roundId, record);
     saveJSON(K_ROUND_IDS, ids);
 
@@ -2358,6 +2436,72 @@
     showToast(`"${cleanVenue}" 기록이 저장됐어요!`);
     renderAll();
   }
+
+  // ── 코스 점수표 확대: 두 손가락으로 벌리면 그 자리에서 커지고, '크게 보기' 로도 키운다 ──
+  (function bindTableZoom() {
+    const wrap = document.getElementById('currentCourseTableWrap');
+    const btn = document.getElementById('btnZoomTable');
+    const hint = document.getElementById('tableHint');
+    if (!wrap) return;
+    const MIN_TZ = 1, MAX_TZ = 2.6, BIG_TZ = 1.8;
+    let tz = 1;
+    let pinching = false;
+    let pinchStart = 0;
+    let pinchBase = 1;
+
+    function paint() {
+      wrap.style.setProperty('--tz', tz.toFixed(2));
+      const zoomed = tz > 1.02;
+      wrap.classList.toggle('is-zoomed', zoomed);
+      if (btn) {
+        btn.textContent = zoomed ? '🔍 원래 크기' : '🔍 크게 보기';
+        btn.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+      }
+      if (hint) {
+        hint.textContent = zoomed
+          ? `확대 ${tz.toFixed(1)}× · 두 손가락으로 조절, 표를 밀어서 이동`
+          : '셀을 눌러 수정 · 점수표를 두 손가락으로 벌리면 더 크게 볼 수 있어요';
+      }
+    }
+    function setZoom(v) {
+      tz = Math.min(MAX_TZ, Math.max(MIN_TZ, v));
+      paint();
+    }
+    function fingerGap(touches) {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy) || 1;
+    }
+
+    wrap.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinching = true;
+        pinchStart = fingerGap(e.touches);
+        pinchBase = tz;
+        e.preventDefault();
+      }
+    }, { passive: false });
+    wrap.addEventListener('touchmove', (e) => {
+      if (!pinching || e.touches.length !== 2) return;
+      setZoom(pinchBase * (fingerGap(e.touches) / pinchStart));
+      e.preventDefault();
+    }, { passive: false });
+    wrap.addEventListener('touchend', (e) => {
+      if (!pinching || e.touches.length >= 2) return;
+      pinching = false;
+      if (tz < 1.1) setZoom(1);
+    }, { passive: true });
+
+    // 마우스가 있는 화면(PC 브라우저)에서도 ctrl+휠로 같은 확대
+    wrap.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom(tz - e.deltaY * 0.0025);
+    }, { passive: false });
+
+    if (btn) btn.onclick = () => setZoom(tz > 1.02 ? 1 : BIG_TZ);
+    paint();
+  })();
 
   // ── 아래로 내려 코스 점수표를 확인하라는 안내 ──
   // 첫 화면(390×720)에서는 키패드·버튼을 가리지 않게 카드 안 맨 아래에 놓고,
@@ -2725,7 +2869,7 @@
     if (!active) return;
     ensureEditedMatrix(active);
     if (typeof active.scores[selectedCourse][selectedHole][selectedPlayer] === 'number') {
-      active.edited[selectedCourse][selectedHole][selectedPlayer] = true;
+      bumpEditCount(active, selectedCourse, selectedHole, selectedPlayer);
     }
     active.scores[selectedCourse][selectedHole][selectedPlayer] = null;
     saveJSON(K_ACTIVE, active);
