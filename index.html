@@ -207,47 +207,51 @@
     color: #fff;
   }
 
-  /* Hole stepper */
+  /* Hole stepper — 1~9 한 줄 세그먼트 바 (양쪽 화살표 없음) */
   .hole-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    width: 100%;
     margin-bottom: 12px;
   }
   .hole-dots {
-    display: flex;
-    gap: 4px;
-    flex: 1;
-    justify-content: center;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
   }
   .hole-dot {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface);
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: transparent;
     color: var(--muted);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12.5px;
-    font-weight: 700;
+    font-size: clamp(15.5px, 4.6vw, 18px);
+    font-weight: 800;
+    line-height: 1;
     cursor: pointer;
     display: grid;
     place-items: center;
+    transform-origin: 50% 50%;
   }
+  .hole-dot:first-child { border-radius: 11px 0 0 11px; }
+  .hole-dot:last-child { border-right: 0; border-radius: 0 11px 11px 0; }
   .hole-dot.active {
     background: var(--green);
-    border-color: var(--green);
+    border-right-color: rgba(255, 255, 255, 0.34);
     color: #fff;
   }
+  .hole-dot.active:last-child { border-right-color: transparent; }
   .hole-dot.filled {
     background: var(--green-soft);
-    border-color: var(--green);
     color: var(--green);
   }
   .hole-dot.active.filled {
     background: var(--green);
+    border-right-color: rgba(255, 255, 255, 0.34);
     color: #fff;
   }
 
@@ -817,9 +821,7 @@
 
     <div class="card paper-card">
       <div class="hole-bar">
-        <button class="btn btn-ghost btn-sm" id="btnPrevHole">◀</button>
-        <div class="hole-dots" id="holeDots"></div>
-        <button class="btn btn-ghost btn-sm" id="btnNextHole">▶</button>
+        <div class="hole-dots" id="holeDots" role="tablist" aria-label="홀 번호 선택"></div>
       </div>
 
       <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;">
@@ -1391,7 +1393,7 @@
     const dots = document.getElementById('holeDots');
     dots.innerHTML = Array.from({ length: HOLES_PER_COURSE }, (_, h) => {
       const filled = active.scores[selectedCourse][h].some(v => typeof v === 'number');
-      return `<button class="hole-dot ${h === selectedHole ? 'active' : ''} ${filled ? 'filled' : ''}" data-h="${h}">${h + 1}</button>`;
+      return `<button type="button" role="tab" aria-selected="${h === selectedHole}" aria-label="${h + 1}홀" class="hole-dot ${h === selectedHole ? 'active' : ''} ${filled ? 'filled' : ''}" data-h="${h}">${h + 1}</button>`;
     }).join('');
     dots.querySelectorAll('.hole-dot').forEach(btn => {
       btn.onclick = () => { selectedHole = +btn.dataset.h; selectedPlayer = 0; renderAll(); };
@@ -1695,13 +1697,6 @@
     };
   });
 
-  document.getElementById('btnPrevHole').onclick = () => {
-    if (selectedHole > 0) selectedHole--;
-    else if (selectedCourse > 0) { selectedCourse--; selectedHole = 8; }
-    selectedPlayer = 0;
-    renderAll();
-  };
-  document.getElementById('btnNextHole').onclick = () => { unlockSfx(); advanceHole(); };
   document.getElementById('btnCommitHole').onclick = () => { unlockSfx(); advanceHole(); };
 
   // 첫 탭(버튼·키패드·기록 등)에서 오디오 잠금을 풀어 둔다.
