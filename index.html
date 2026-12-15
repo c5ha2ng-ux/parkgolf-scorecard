@@ -565,7 +565,7 @@
     font-style: normal;
     font-size: 10.5px;
     color: var(--muted);
-    margin-left: 1px;
+    margin-left: 2px;
   }
 
   /* 코스별 합산 요약표 (상세 보기) */
@@ -613,7 +613,7 @@
     font-size: 10.5px;
     font-weight: 600;
     color: var(--muted);
-    margin-left: 2px;
+    margin-left: 3px;
   }
   .sum-table tr.sum-total .sub-holes { color: var(--green); }
 
@@ -1111,7 +1111,7 @@
         const v = row.totals ? row.totals[i] : null;
         const cnt = row.counts ? row.counts[i] : row.holes;
         const partial = typeof cnt === 'number' && cnt > 0 && cnt < HOLES_PER_COURSE;
-        return `<span class="ctp">${escapeHTML(name)} <b>${v == null ? '·' : v}</b>${partial ? `<i>${cnt}홀</i>` : ''}</span>`;
+        return `<span class="ctp">${escapeHTML(name)} <b>${v == null ? '·' : v}</b>${partial ? `<i>(${cnt}홀)</i>` : ''}</span>`;
       }).join('');
       return `<div class="course-total-row"><span class="course-total-label">${row.course}코스</span><span class="course-total-values">${vals}</span></div>`;
     }).join('');
@@ -1130,7 +1130,7 @@
         const v = row.totals ? row.totals[i] : null;
         const cnt = row.counts ? row.counts[i] : row.holes;
         const partial = typeof cnt === 'number' && cnt > 0 && cnt < HOLES_PER_COURSE;
-        return `<td>${v == null ? '·' : v}${partial ? `<span class="sub-holes">${cnt}홀</span>` : ''}</td>`;
+        return `<td>${v == null ? '·' : v}${partial ? `<span class="sub-holes">(${cnt}홀)</span>` : ''}</td>`;
       }).join('');
       return `<tr><td class="sum-course">${row.course}코스</td>${cells}</tr>`;
     }).join('');
