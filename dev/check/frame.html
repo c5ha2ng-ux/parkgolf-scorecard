@@ -22,7 +22,7 @@ html,body{margin:0;padding:0;background:#e9ece7}
   f.style.width = W + 'px';
   f.style.height = H + 'px';
   document.getElementById('lbl').textContent = W + 'x' + H + ' ' + (q.get('src') || 'app.html');
-  f.src = (q.get('src') || 'app.html');
+  f.src = (q.get('src') || 'app.html') + '?v=' + (q.get('v') || '1');
   function w() { return f.contentWindow; }
   document.getElementById('toTop').onclick = function () { w().scrollTo(0, 0); };
   document.getElementById('s200').onclick = function () { w().scrollTo(0, 200); };
