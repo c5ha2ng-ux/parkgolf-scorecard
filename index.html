@@ -66,9 +66,10 @@
   [data-course="A"], [data-course="E"] {
     --cc: var(--c-red); --cc-fg: #FFFFFF;
     --cc-soft: var(--c-red-soft); --cc-ink: var(--c-red-ink); --cc-line: var(--c-red-line);
-    /* 홀 번호 바(1~9) — 바탕 틴트·기록된 칸·구분선·선택 칸 강조 */
-    --cc-bar: #FBE7EA;   --cc-bar-cell: #F7CFD5;
-    --cc-bar-sep: rgba(200, 16, 46, 0.20); --cc-bar-sep-on: rgba(255, 255, 255, 0.46);
+    /* 홀 번호 바(1~9) — 바탕 틴트·기록된 칸·숫자색·밑줄·구분선·선택 칸 강조 */
+    --cc-bar: #FBE7EA;   --cc-bar-cell: #F7C2CA;
+    --cc-bar-ink: #7A0A18;      --cc-bar-ink-fill: #6B0715;   --cc-bar-line: #A50B23;
+    --cc-bar-sep: rgba(140, 8, 28, 0.26); --cc-bar-sep-on: rgba(255, 255, 255, 0.46);
     --cc-bar-ring: inset 0 0 0 0 transparent;
     --cc-bar-glow: 0 2px 8px rgba(200, 16, 46, 0.30);
     --cc-bar-w: 1.5px;
@@ -76,8 +77,9 @@
   [data-course="B"], [data-course="F"] {
     --cc: var(--c-blue); --cc-fg: #FFFFFF;
     --cc-soft: var(--c-blue-soft); --cc-ink: var(--c-blue-ink); --cc-line: var(--c-blue-line);
-    --cc-bar: #E6EEFB;   --cc-bar-cell: #CFE0F8;
-    --cc-bar-sep: rgba(15, 79, 168, 0.20); --cc-bar-sep-on: rgba(255, 255, 255, 0.46);
+    --cc-bar: #E6EEFB;   --cc-bar-cell: #C2D8F5;
+    --cc-bar-ink: #082B5C;      --cc-bar-ink-fill: #071F45;   --cc-bar-line: #0F4FA8;
+    --cc-bar-sep: rgba(11, 60, 127, 0.26); --cc-bar-sep-on: rgba(255, 255, 255, 0.46);
     --cc-bar-ring: inset 0 0 0 0 transparent;
     --cc-bar-glow: 0 2px 8px rgba(15, 79, 168, 0.30);
     --cc-bar-w: 1.5px;
@@ -85,8 +87,9 @@
   [data-course="C"] {
     --cc: var(--c-yellow); --cc-fg: #16241B;
     --cc-soft: var(--c-yellow-soft); --cc-ink: var(--c-yellow-ink); --cc-line: var(--c-yellow-line);
-    --cc-bar: #FFF6C7;   --cc-bar-cell: #FFE97A;
-    --cc-bar-sep: rgba(201, 162, 0, 0.38); --cc-bar-sep-on: rgba(22, 36, 27, 0.50);
+    --cc-bar: #FFF6C7;   --cc-bar-cell: #FFE066;
+    --cc-bar-ink: #4A3700;      --cc-bar-ink-fill: #3A2A00;   --cc-bar-line: #8A6D00;
+    --cc-bar-sep: rgba(138, 109, 0, 0.42); --cc-bar-sep-on: rgba(22, 36, 27, 0.55);
     --cc-bar-ring: inset 0 0 0 2px rgba(22, 36, 27, 0.88);
     --cc-bar-glow: 0 2px 8px rgba(201, 162, 0, 0.38);
     --cc-bar-w: 1.5px;
@@ -94,8 +97,9 @@
   [data-course="D"] {
     --cc: var(--c-white); --cc-fg: #16241B;
     --cc-soft: var(--c-white-soft); --cc-ink: var(--c-white-ink); --cc-line: var(--c-white-line);
-    --cc-bar: #EDF1EC;   --cc-bar-cell: #DBE3DA;
-    --cc-bar-sep: rgba(22, 36, 27, 0.24); --cc-bar-sep-on: rgba(22, 36, 27, 0.72);
+    --cc-bar: #EDF1EC;   --cc-bar-cell: #D3DCD2;
+    --cc-bar-ink: #131F17;      --cc-bar-ink-fill: #0F1A13;   --cc-bar-line: #16241B;
+    --cc-bar-sep: rgba(22, 36, 27, 0.28); --cc-bar-sep-on: rgba(22, 36, 27, 0.72);
     --cc-bar-ring: inset 0 0 0 2px rgba(22, 36, 27, 0.90);
     --cc-bar-glow: 0 2px 10px rgba(22, 36, 27, 0.28);
     --cc-bar-w: 2px;
@@ -103,24 +107,30 @@
   /* 다크 모드 — 홀 번호 바 색만 어두운 바탕에 맞춰 다시 잡는다 */
   @media (prefers-color-scheme: dark) {
     [data-course="A"], [data-course="E"] {
-      --cc-bar: #3A151A;  --cc-bar-cell: #5B2229;
-      --cc-bar-sep: rgba(255, 158, 166, 0.20); --cc-bar-sep-on: rgba(255, 255, 255, 0.42);
+      --cc-bar: #3A151A;  --cc-bar-cell: #6E2830;
+      --cc-bar-ink: #FFC9CE;  --cc-bar-ink-fill: #FFDDE0;  --cc-bar-line: #FF8A95;
+      --cc-bar-sep: rgba(255, 158, 166, 0.26); --cc-bar-sep-on: rgba(255, 255, 255, 0.42);
+      --cc-bar-ring: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
       --cc-bar-glow: 0 2px 10px rgba(212, 42, 60, 0.42);
     }
     [data-course="B"], [data-course="F"] {
-      --cc-bar: #12253D;  --cc-bar-cell: #1E3B66;
-      --cc-bar-sep: rgba(156, 197, 255, 0.20); --cc-bar-sep-on: rgba(255, 255, 255, 0.42);
+      --cc-bar: #12253D;  --cc-bar-cell: #234474;
+      --cc-bar-ink: #B9D5FF;  --cc-bar-ink-fill: #D6E6FF;  --cc-bar-line: #7FB2FF;
+      --cc-bar-sep: rgba(156, 197, 255, 0.26); --cc-bar-sep-on: rgba(255, 255, 255, 0.42);
+      --cc-bar-ring: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
       --cc-bar-glow: 0 2px 10px rgba(46, 111, 208, 0.42);
     }
     [data-course="C"] {
-      --cc-bar: #3A3000;  --cc-bar-cell: #5C4B00;
-      --cc-bar-sep: rgba(255, 224, 102, 0.22); --cc-bar-sep-on: rgba(22, 36, 27, 0.55);
+      --cc-bar: #3A3000;  --cc-bar-cell: #6B5700;
+      --cc-bar-ink: #FFE066;  --cc-bar-ink-fill: #FFF6C7;  --cc-bar-line: #FFD100;
+      --cc-bar-sep: rgba(255, 224, 102, 0.28); --cc-bar-sep-on: rgba(22, 36, 27, 0.55);
       --cc-bar-ring: inset 0 0 0 2px rgba(22, 36, 27, 0.85);
       --cc-bar-glow: 0 2px 10px rgba(255, 209, 0, 0.34);
     }
     [data-course="D"] {
-      --cc-bar: #263330;  --cc-bar-cell: #394B42;
-      --cc-bar-sep: rgba(199, 211, 203, 0.24); --cc-bar-sep-on: rgba(22, 36, 27, 0.72);
+      --cc-bar: #263330;  --cc-bar-cell: #46594F;
+      --cc-bar-ink: #E6EFE8;  --cc-bar-ink-fill: #F5FAF6;  --cc-bar-line: #C7D3CB;
+      --cc-bar-sep: rgba(199, 211, 203, 0.28); --cc-bar-sep-on: rgba(22, 36, 27, 0.72);
       --cc-bar-ring: inset 0 0 0 2px rgba(22, 36, 27, 0.92);
       --cc-bar-glow: 0 2px 10px rgba(0, 0, 0, 0.50);
     }
@@ -376,15 +386,17 @@
   }
   .hole-dot {
     min-width: 0;
-    height: 38px;
+    height: 42px;
     padding: 0;
     border: 0;
     border-right: 1px solid var(--cc-bar-sep, var(--border));
     background: transparent;
-    color: var(--cc-ink, var(--muted));
+    color: var(--cc-bar-ink, var(--cc-ink, var(--muted)));
     font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(14.5px, 4.2vw, 17px);
-    font-weight: 700;
+    font-size: clamp(19px, 5.4vw, 21px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
     line-height: 1;
     cursor: pointer;
     display: grid;
@@ -397,9 +409,9 @@
   /* 기록된 홀 — 진한 코스 틴트 + 아래쪽 코스 색 밑줄 */
   .hole-dot.filled {
     background: var(--cc-bar-cell, var(--green-soft));
-    color: var(--cc-ink, var(--green));
-    font-weight: 800;
-    box-shadow: inset 0 -3px 0 var(--cc-line, var(--green-line));
+    color: var(--cc-bar-ink-fill, var(--cc-ink, var(--green)));
+    font-weight: 900;
+    box-shadow: inset 0 -4px 0 var(--cc-bar-line, var(--green-line));
   }
   /* 선택된 홀 — 코스 색으로 꽉 채운다 (A·E 빨강 / B·F 파랑 / C 노랑+검정 / D 흰색+검정 테두리) */
   .hole-dot.active,
@@ -409,7 +421,8 @@
     background: var(--cc, var(--green));
     border-right-color: var(--cc-bar-sep-on, rgba(255, 255, 255, 0.34));
     color: var(--cc-fg, #fff);
-    font-weight: 800;
+    font-weight: 900;
+    text-shadow: 0 1px 0 var(--cc-bar-glow, transparent);
     box-shadow: var(--cc-bar-ring, inset 0 0 0 0 transparent), var(--cc-bar-glow, 0 0 0 0 transparent);
   }
   .hole-dot.active:last-child { border-right-color: transparent; }
@@ -449,11 +462,16 @@
     display: inline-block;
     position: relative;
     z-index: 2;
-    padding: 1px 10px 2px;
+    font-size: 17.5px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    padding: 3px 12px 4px;
     border-radius: 999px;
     background: var(--cc, var(--green-soft));
     color: var(--cc-fg, var(--green));
-    border: 1.5px solid var(--cc-line, transparent);
+    border: 2px solid var(--cc-line, transparent);
     box-shadow: 0 1px 4px rgba(18, 42, 26, 0.16);
     transform-origin: 50% 55%;
     will-change: transform;
@@ -1324,9 +1342,9 @@
     .course-strip { gap: 6px; margin-bottom: 10px; }
     .course-pill { padding: 7px 13px; font-size: 13px; }
     .hole-bar { margin-bottom: 12px; }
-    .hole-dot { height: 44px; font-size: 17px; }
+    .hole-dot { height: 48px; font-size: 22px; }
     .hole-meta { margin-bottom: 10px; }
-    .hole-heading { font-size: 18px; }
+    .hole-heading { font-size: 20px; }
     .hole-progress { font-size: 12.5px; }
     .voice-box { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
     .voice-head { margin-bottom: 8px; }
