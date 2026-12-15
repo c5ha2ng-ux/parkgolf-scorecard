@@ -2288,7 +2288,9 @@
 
     const label = ruleQuery.trim()
       ? `“${escapeHTML(ruleQuery.trim())}” 검색 결과 <b>${rows.length}건</b> · 전체 ${RULES.length}조항`
-      : `${ruleCat === '전체' ? '전체' : escapeHTML(ruleCat)} <b>${rows.length}건</b> · 전체 ${RULES.length}조항`;
+      : (ruleCat === '전체'
+        ? `전체 <b>${rows.length}건</b> · 검색어를 넣으면 바로 좁혀집니다`
+        : `${escapeHTML(ruleCat)} <b>${rows.length}건</b> · 전체 ${RULES.length}조항`);
     countEl.innerHTML = label;
 
     if (!rows.length) {
