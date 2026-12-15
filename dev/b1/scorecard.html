@@ -8,7 +8,7 @@
   var q = new URLSearchParams(location.search);
   if (!q.has('seed')) return;
   var n = Math.max(1, Math.min(4, parseInt(q.get('players') || '1', 10)));
-  var names = ['테스트', '박관장', '이정도', '최파크'].slice(0, n);
+  var names = ['\uD14C\uC2A4\uD2B8', '\uBC15\uAD00\uC7A5', '\uC774\uC815\uB3C4', '\uCD5C\uD30C\uD06C'].slice(0, n);
   var scores = [], edited = [];
   for (var c = 0; c < 6; c++) {
     var cs = [], ce = [];
@@ -1126,7 +1126,7 @@
   </div>
 </div>
 
-<audio id="sfxNextHole" src="next-hole.mp3" preload="auto" playsinline style="display:none"></audio>
+<audio id="sfxNextHole" src="data:audio/mpeg;base64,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rYsipfSZPmfqx9StWlhs2l6jy2bv1////qVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5LEz4AcfJsGD/POQSKL6CmkwcpVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUBp1B4IngUbqGl20BDepjyKwps3lIz6M9srmK30fDAOqNZFLqCMGk5f+rC8O/ULFin//+r///a0pMS376vPKJ1LABsAEAJ///66BB0A7IvFZcqEcSVRsfa/BG5pJ06WjOvQbFmnT0gnA6t/62GcRXy7zJx0oTr/b7yXf2e9+7M7v/8z2IVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSxHuACBhhU6wZTnEOC+i1gzXKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQCXUFggfbJKQICOQgKXQmtnpORQqJpisvwfcLJGcbLM16wZeWDpe51A6gSAvqT/1sKoivMic0TBch6ez/+d3ev/d+Z/b//WABIAqAVtthgKwHHMETMtWjG4xJBRriwzs9xGQHuQ916goZy1S4UtN1gwi1/+tgmIwXovf0kb/tJf/uxdjbOr///X3ExBTUU0LjEgKGFscGhhIDApqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7ksR+AAjcX0essa5xDAvn9Yy1kqqqM14yk15mXzDSPoNBkTYxzhdTBaAmMB8HExWBvzD6AdBIFBgKgKmAMAwAQTTAODEMI0t8zrhYTDyDxCoHwQiGjjxmyuPLqklitkemAnPREM1DT7L0xpDMeBi6aljE2twJfs00y3IgBzGgsyZlAyyLDK9oFl1i/Z6iDUZyQSz5t1ldJ2d370jCX0iRaUIqi3t20srNdZWJ6Wz4WybN8icOZZ+enaZ47+p6OLt2vy9X58029jnR2J3ca5Kd6/jzb23T2icH7ufN/zVTR1ci+s1ujjP7zbkxLz8z5sRtFn2UrHb3d3G+SkgkpmfSXAAGyRCxFe4wn1rQb63RVDBTSHR2NZV2W+rBhYn/5bAKG+7///////s+zPf9YNVMQU1FNC4xIChhbHBoYSAwKVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5LExYAc2gj8D2zPSMeMZSjxGh5VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMSAoYWxwaGEgMClVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSxDkDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==" preload="auto" playsinline style="display:none"></audio>
 <div class="hole-flash" id="holeFlash" aria-hidden="true">
   <span class="hf-ring"></span>
   <span class="hf-ring hf-ring-2"></span>
@@ -1141,17 +1141,14 @@
   const HOLES_PER_COURSE = 9;
   const MAX_ROUNDS = 10;
 
-  // 기록은 미니앱 백엔드(SQLite)가 사람마다 따로 보관한다.
-  // localStorage 는 이 미니앱을 함께 쓰는 사람 모두에게 그대로 넘어가므로 쓰지 않는다.
-  // 진행 중인 라운딩만 이 기기의 sessionStorage 에 임시로 캐시해 두고,
-  // 화면 조작은 메모리에서 바로 반영한 뒤 백그라운드로 백엔드에 저장한다.
-  const K_ACTIVE_CACHE = 'pg_active_cache_v1';
+  const K_ACTIVE = 'pg_active_round_v1';
+  const K_ROUND_IDS = 'pg_round_ids_v1';
+  const K_ROUND_PREFIX = 'pg_round_item_v1_';
+  const K_BEST_IDS = 'pg_best_ids_v1';
+  const K_BEST_PREFIX = 'pg_best_item_v1_';
 
-  let active = null;         // 지금 진행 중인 라운딩
-  let savedRounds = [];      // 저장된 구장 기록 (최신 먼저, 최대 10)
-  let savedBests = [];       // 최저타 기념 (적은 타수 순)
-  let backendOk = true;      // 백엔드에 닿는지 (보기 전용 링크에서는 닿지 않는다)
-  let saveRoundBusy = false;
+  // State
+  let active = window.__devRound || null;
   let selectedCourse = 0; // 0..5
   let selectedHole = 0;   // 0..8
   let selectedPlayer = 0; // 0..players.length-1
@@ -1160,101 +1157,14 @@
   let setupRecognition = null;
   let viewingRecord = null; // { kind: 'round'|'best', id }
 
-  function readActiveCache() {
+  function loadJSON(key, fallback) {
     try {
-      const raw = sessionStorage.getItem(K_ACTIVE_CACHE);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
   }
-  function writeActiveCache(val) {
-    try {
-      if (val) sessionStorage.setItem(K_ACTIVE_CACHE, JSON.stringify(val));
-      else sessionStorage.removeItem(K_ACTIVE_CACHE);
-    } catch {}
-  }
-
-  async function apiGet(path) {
-    try {
-      const res = await fetch(path, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data && data.ok !== false ? data : null;
-    } catch {
-      backendOk = false;
-      return null;
-    }
-  }
-
-  async function apiSend(method, path, body, keepalive) {
-    try {
-      const res = await fetch(path, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: body ? JSON.stringify(body) : undefined,
-        keepalive: Boolean(keepalive)
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return data && data.ok !== false ? data : null;
-    } catch {
-      backendOk = false;
-      return null;
-    }
-  }
-
-  // 백엔드가 준 내 기록으로 화면 상태를 맞춘다.
-  function applyServerState(data) {
-    if (!data) return;
-    if (Array.isArray(data.rounds)) savedRounds = data.rounds;
-    if (Array.isArray(data.bests)) savedBests = data.bests;
-    if (!data.active) return;
-    if (!active || active.id !== data.active.id) {
-      active = data.active;
-      writeActiveCache(active);
-      return;
-    }
-    // 같은 라운딩이면: 저장 대기 중인 입력이 없고 서버 쪽에 더 많이 기록돼 있을 때만 받아온다.
-    const pending = activeSaveTimer || activeSaveInFlight;
-    if (!pending && countFilledHoles(data.active) > countFilledHoles(active)) {
-      active = data.active;
-      writeActiveCache(active);
-    }
-  }
-
-  // 진행 중인 라운딩 저장 (디바운스). 화면은 기다리지 않는다.
-  let activeSaveTimer = null;
-  let activeSaveInFlight = false;
-  let activeSaveQueued = false;
-
-  function scheduleSaveActive(delay) {
-    if (!active) return;
-    writeActiveCache(active);
-    if (activeSaveTimer) clearTimeout(activeSaveTimer);
-    activeSaveTimer = setTimeout(flushActive, typeof delay === 'number' ? delay : 350);
-  }
-
-  async function flushActive() {
-    if (activeSaveTimer) { clearTimeout(activeSaveTimer); activeSaveTimer = null; }
-    if (!active) return;
-    if (activeSaveInFlight) { activeSaveQueued = true; return; }
-    const snapshot = JSON.parse(JSON.stringify(active));
-    activeSaveInFlight = true;
-    const res = await apiSend('PUT', 'api/active', { active: snapshot }, true);
-    activeSaveInFlight = false;
-    if (res) backendOk = true;
-    if (activeSaveQueued) { activeSaveQueued = false; scheduleSaveActive(120); }
-  }
-
-  async function refreshFromServer() {
-    const data = await apiGet('api/data');
-    if (!data) return;
-    applyServerState(data);
-    renderAll();
-  }
-
-  function hasAnyScore(round) {
-    if (!round || !Array.isArray(round.scores)) return false;
-    return round.scores.some(course => course.some(hole => hole.some(v => typeof v === 'number')));
+  function saveJSON(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
   }
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -1311,7 +1221,7 @@
     selectedCourse = 0;
     selectedHole = 0;
     selectedPlayer = 0;
-    scheduleSaveActive(0);
+    saveJSON(K_ACTIVE, active);
     renderAll();
   }
 
@@ -1375,7 +1285,7 @@
       for (let i = 0; i < limit; i++) {
         setScoreWithEditFlag(selectedCourse, selectedHole, i, numbers[i]);
       }
-      scheduleSaveActive(0);
+      saveJSON(K_ACTIVE, active);
       const summary = numbers.slice(0, limit).map((n, i) => `${active.players[i]} ${n}타`).join(' · ');
       const holeLabel = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
       advanceHole();
@@ -1707,18 +1617,19 @@
   }
 
   function renderSavedLists() {
-    document.getElementById('historyCount').textContent = `${savedRounds.length} / ${MAX_ROUNDS}`;
+    const ids = loadJSON(K_ROUND_IDS, []);
+    document.getElementById('historyCount').textContent = `${ids.length} / ${MAX_ROUNDS}`;
     const histEl = document.getElementById('historyList');
-    if (savedRounds.length === 0) {
+    if (ids.length === 0) {
       histEl.innerHTML = `<div style="text-align:center; padding:26px 10px; color:var(--muted); font-size:14px;">아직 저장된 라운딩이 없어요.<br>상단 <strong>저장하기</strong>로 구장 기록을 남겨 보세요.</div>`;
     } else {
-      histEl.innerHTML = savedRounds.map(r => {
-        if (!r || !r.players) return '';
+      histEl.innerHTML = ids.map(id => {
+        const r = loadJSON(K_ROUND_PREFIX + id, null);
+        if (!r) return '';
         const totals = calcGrandTotals(r);
-        const played = totals.filter(t => t.holes > 0).map(t => t.sum);
-        const minSum = played.length ? Math.min(...played) : Infinity;
+        const minSum = Math.min(...totals.filter(t => t.holes > 0).map(t => t.sum));
         return `
-          <div class="record-item" data-kind="round" data-id="${escapeHTML(r.id)}">
+          <div class="record-item" data-kind="round" data-id="${id}">
             <div class="record-top">
               <div class="record-title">⛳ ${escapeHTML(r.venue)}</div>
               <div class="record-date">${formatDate(r.savedAt)} · ${r.filledHoles}홀</div>
@@ -1732,14 +1643,16 @@
       }).join('');
     }
 
+    const bestIds = loadJSON(K_BEST_IDS, []);
     const bestEl = document.getElementById('bestList');
-    if (savedBests.length === 0) {
+    if (bestIds.length === 0) {
       bestEl.innerHTML = `<div class="card" style="text-align:center; padding:26px 10px; color:var(--muted); font-size:14px;">기록을 저장하면 가장 적은 타수가 나온 구장이 여기에 기념 저장됩니다.</div>`;
     } else {
-      bestEl.innerHTML = savedBests.map(b => {
-        if (!b || !b.players) return '';
+      bestEl.innerHTML = bestIds.map(id => {
+        const b = loadJSON(K_BEST_PREFIX + id, null);
+        if (!b) return '';
         return `
-          <div class="record-item" data-kind="best" data-id="${escapeHTML(b.id)}" style="border-color: var(--gold);">
+          <div class="record-item" data-kind="best" data-id="${id}" style="border-color: var(--gold);">
             <div class="record-top">
               <div class="record-title">🏆 ${escapeHTML(b.venue)} · 최저 ${b.bestScore}타</div>
               <div class="record-date">${formatDate(b.savedAt)}</div>
@@ -1759,13 +1672,8 @@
     });
   }
 
-  function findRecord(kind, id) {
-    const list = kind === 'best' ? savedBests : savedRounds;
-    return list.find(item => item && String(item.id) === String(id)) || null;
-  }
-
   function openDetailModal(kind, id) {
-    const item = findRecord(kind, id);
+    const item = loadJSON((kind === 'best' ? K_BEST_PREFIX : K_ROUND_PREFIX) + id, null);
     if (!item) return;
     viewingRecord = { kind, id };
     document.getElementById('detailTitle').textContent = (kind === 'best' ? '🏆 ' : '⛳ ') + item.venue;
@@ -1782,32 +1690,81 @@
     document.getElementById('detailModal').classList.add('open');
   }
 
-  // 라운딩 저장 (백엔드가 10개 제한과 최저타 기념까지 처리한다)
-  async function saveRoundWithVenue(venue) {
-    if (!active || saveRoundBusy) return;
-    const cleanVenue = (venue || '').trim() || '이름 없는 구장';
-    if (countFilledHoles(active) === 0) {
+  // Save Round & Update Lowest Score Memorial
+  function saveRoundWithVenue(venue) {
+    const cleanVenue = venue.trim() || '이름 없는 구장';
+    const totals = calcGrandTotals(active);
+    const filledHoles = countFilledHoles(active);
+    if (filledHoles === 0) {
       showToast('기록된 홀이 하나 이상 있어야 저장할 수 있어요.');
       return;
     }
 
-    saveRoundBusy = true;
-    const btn = document.getElementById('btnConfirmSave');
-    if (btn) btn.disabled = true;
-    const res = await apiSend('POST', 'api/rounds', {
+    const roundId = 'r_' + Date.now();
+    const record = {
+      id: roundId,
       venue: cleanVenue,
-      players: active.players,
+      savedAt: new Date().toISOString(),
+      players: [...active.players],
       scores: active.scores,
-      edited: active.edited || []
-    });
-    saveRoundBusy = false;
-    if (btn) btn.disabled = false;
+      edited: active.edited || makeEmptyEdited(active.players.length),
+      filledHoles,
+      totals: totals.map(t => t.sum),
+      courseTotals: computeCourseTotals(active)
+    };
 
-    if (!res) {
-      showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
-      return;
+    // Keep max 10 rounds; remove oldest if full
+    let ids = loadJSON(K_ROUND_IDS, []);
+    ids.unshift(roundId);
+    while (ids.length > MAX_ROUNDS) {
+      const oldestId = ids.pop();
+      localStorage.removeItem(K_ROUND_PREFIX + oldestId);
     }
-    applyServerState(res);
+    saveJSON(K_ROUND_PREFIX + roundId, record);
+    saveJSON(K_ROUND_IDS, ids);
+
+    // Check lowest score memorial (per venue & overall best)
+    const validTotals = totals.filter(t => t.holes > 0);
+    if (validTotals.length > 0) {
+      let bestEntry = validTotals[0];
+      for (const t of validTotals) {
+        if (t.sum < bestEntry.sum) bestEntry = t;
+      }
+      let bestIds = loadJSON(K_BEST_IDS, []);
+      const existingSameVenueIdx = bestIds.findIndex(bid => {
+        const b = loadJSON(K_BEST_PREFIX + bid, null);
+        return b && b.venue === cleanVenue;
+      });
+
+      const newBestObj = {
+        ...record,
+        id: 'b_' + Date.now(),
+        bestScore: bestEntry.sum,
+        bestPlayer: bestEntry.name
+      };
+
+      if (existingSameVenueIdx >= 0) {
+        const oldBid = bestIds[existingSameVenueIdx];
+        const oldB = loadJSON(K_BEST_PREFIX + oldBid, null);
+        if (!oldB || bestEntry.sum <= oldB.bestScore) {
+          localStorage.removeItem(K_BEST_PREFIX + oldBid);
+          bestIds.splice(existingSameVenueIdx, 1);
+          bestIds.unshift(newBestObj.id);
+          saveJSON(K_BEST_PREFIX + newBestObj.id, newBestObj);
+        }
+      } else {
+        bestIds.unshift(newBestObj.id);
+        saveJSON(K_BEST_PREFIX + newBestObj.id, newBestObj);
+      }
+      // Sort memorial list by lowest score ascending
+      bestIds.sort((a, b) => {
+        const ba = loadJSON(K_BEST_PREFIX + a, { bestScore: 9999 });
+        const bb = loadJSON(K_BEST_PREFIX + b, { bestScore: 9999 });
+        return ba.bestScore - bb.bestScore;
+      });
+      saveJSON(K_BEST_IDS, bestIds);
+    }
+
     document.getElementById('saveModal').classList.remove('open');
     showToast(`"${cleanVenue}" 기록이 저장됐어요!`);
     renderAll();
@@ -1901,7 +1858,6 @@
       document.getElementById('tabHistory').classList.toggle('hidden', t !== 'history');
       document.getElementById('tabBest').classList.toggle('hidden', t !== 'best');
       renderSavedLists();
-      if (t !== 'score') refreshFromServer();
     };
   });
 
@@ -1932,7 +1888,7 @@
   function recordSingleScoreAndStep(val) {
     if (!active) return;
     setScoreWithEditFlag(selectedCourse, selectedHole, selectedPlayer, val);
-    scheduleSaveActive(0);
+    saveJSON(K_ACTIVE, active);
     if (selectedPlayer < active.players.length - 1) {
       selectedPlayer++;
       renderAll();
@@ -1965,7 +1921,7 @@
       active.edited[selectedCourse][selectedHole][selectedPlayer] = true;
     }
     active.scores[selectedCourse][selectedHole][selectedPlayer] = null;
-    scheduleSaveActive(0);
+    saveJSON(K_ACTIVE, active);
     renderAll();
   };
 
@@ -2082,67 +2038,27 @@
 
   // Detail modal
   document.getElementById('btnCloseDetail').onclick = () => document.getElementById('detailModal').classList.remove('open');
-  document.getElementById('btnDeleteDetail').onclick = async () => {
+  document.getElementById('btnDeleteDetail').onclick = () => {
     if (!viewingRecord) return;
     const { kind, id } = viewingRecord;
-    const res = await apiSend('DELETE', `api/rounds/${kind}/${encodeURIComponent(id)}`);
+    const listKey = kind === 'best' ? K_BEST_IDS : K_ROUND_IDS;
+    const prefix = kind === 'best' ? K_BEST_PREFIX : K_ROUND_PREFIX;
+    const ids = loadJSON(listKey, []).filter(x => x !== id);
+    saveJSON(listKey, ids);
+    localStorage.removeItem(prefix + id);
     document.getElementById('detailModal').classList.remove('open');
-    viewingRecord = null;
-    if (!res) {
-      showToast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
-      return;
-    }
-    applyServerState(res);
     showToast('기록을 삭제했어요.');
-    renderAll();
+    renderSavedLists();
   };
 
-  // 다른 탭에 있다가 돌아오거나 화면이 다시 보이면 본인 기록을 새로 받아 온다.
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { flushActive(); return; }
-    refreshFromServer();
-  });
-  window.addEventListener('pagehide', () => { flushActive(); });
-
   // Boot
-  async function boot() {
-    initSpeechAPI();
-
-    // 이 기기에서 보던 진행 중 라운딩이 있으면 먼저 그린다 (입력 지연 없음)
-    const cached = readActiveCache();
-    /* dev: sessionStorage 캐시 무시 */
-    if (window.__devRound) active = window.__devRound;
-    if (active) renderAll();
-
-    const data = await apiGet('api/data');
-    if (data) {
-      applyServerState(data);
-      if (!data.active) {
-        if (active && hasAnyScore(active)) scheduleSaveActive(0);
-        else active = null;
-      }
-    }
-
-    if (!active || !Array.isArray(active.players) || active.players.length === 0) {
-      active = {
-        id: 'r_' + Date.now(),
-        startedAt: new Date().toISOString(),
-        players: ['선수 1'],
-        scores: makeEmptyScores(1),
-        edited: makeEmptyEdited(1)
-      };
-      selectedCourse = 0;
-      selectedHole = 0;
-      selectedPlayer = 0;
-      renderAll();
-      // 백엔드에 닿은 경우에만 시작 안내를 띄운다.
-      // 보기 전용 링크처럼 백엔드가 없는 화면은 조용히 빈 채점표로 동작한다.
-      if (data) openSetupModal(true);
-    } else {
-      renderAll();
-    }
+  initSpeechAPI();
+  if (!active || !active.players || active.players.length === 0) {
+    initNewRound(['선수 1']);
+    openSetupModal(true);
+  } else {
+    renderAll();
   }
-  boot();
 })();
 </script>
 </body>
