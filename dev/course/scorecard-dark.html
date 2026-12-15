@@ -56,7 +56,7 @@
     --key-edge: rgba(18, 42, 26, 0.14);
     --key-shadow: 0 1px 2px rgba(18, 42, 26, 0.05);
   }
-  @media (prefers-color-scheme: dark) {
+  @media all {
     :root {
       --bg: #0F1712;
       --surface: #18231C;
@@ -128,7 +128,7 @@
     --cc-bar-w: 2px;
   }
   /* 다크 모드 — 홀 번호 바 색만 어두운 바탕에 맞춰 다시 잡는다 */
-  @media (prefers-color-scheme: dark) {
+  @media all {
     [data-course="A"], [data-course="E"] {
       --cc-bar: #3A151A;  --cc-bar-cell: #6E2830;
       --cc-bar-ink: #FFC9CE;  --cc-bar-ink-fill: #FFDDE0;  --cc-bar-line: #FF8A95;
@@ -756,7 +756,7 @@
   .player-score-big.edited {
     color: #dc2626;
   }
-  @media (prefers-color-scheme: dark) {
+  @media all {
     .player-score-big.edited { color: #f87171; }
   }
 
@@ -877,7 +877,7 @@
     color: #dc2626;
     font-weight: 800;
   }
-  @media (prefers-color-scheme: dark) {
+  @media all {
     .sc-table td.edited-score { color: #f87171; }
   }
 
@@ -1411,33 +1411,6 @@
   }
 
   .hidden { display: none !important; }
-:root {
-      --bg: #0F1712;
-      --surface: #18231C;
-      --paper: #1D2A22;
-      --ink: #EDF3EE;
-      --muted: #98AA9E;
-      --border: #2B3B31;
-      --green: #2F8F5B;
-      --green-dark: #237046;
-      --green-soft: #1B3626;
-      --gold: #F0B43B;
-      --gold-soft: #332710;
-      --red: #F06C69;
-      --red-soft: #381B1B;
-      --blue: #5EA2F5;
-      --rank-blue: #4A90E2; --rank-blue-soft: #12253D; --rank-blue-ink: #C6DEFF; --rank-on-blue: #08192B;
-      --c-red: #D42A3C;    --c-red-soft: #3A151A; --c-red-ink: #FF9EA6; --c-red-line: #D42A3C;
-      --c-blue: #2E6FD0;   --c-blue-soft: #12253D; --c-blue-ink: #9CC5FF; --c-blue-line: #2E6FD0;
-      --c-yellow: #FFD100; --c-yellow-soft: #3A3000; --c-yellow-ink: #FFE066; --c-yellow-line: #FFD100;
-      --c-white: #FFFFFF;  --c-white-soft: #263330; --c-white-ink: #EDF3EE; --c-white-line: #C7D3CB;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.35);
-      --green-line: rgba(98, 190, 138, 0.34);
-      --key-edge: rgba(0, 0, 0, 0.5);
-      --key-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-    }
-  }
 </style>
 </head>
 <body>
