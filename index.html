@@ -21,6 +21,10 @@
     --red-soft: #FDECEC;
     --blue: #1D63B8;
     --shadow: 0 2px 10px rgba(18, 42, 26, 0.06);
+    --card-shadow: 0 1px 2px rgba(18, 42, 26, 0.05), 0 8px 20px rgba(18, 42, 26, 0.06);
+    --green-line: rgba(27, 94, 58, 0.26);
+    --key-edge: rgba(18, 42, 26, 0.14);
+    --key-shadow: 0 1px 2px rgba(18, 42, 26, 0.05);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -39,6 +43,10 @@
       --red-soft: #381B1B;
       --blue: #5EA2F5;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.35);
+      --green-line: rgba(98, 190, 138, 0.34);
+      --key-edge: rgba(0, 0, 0, 0.5);
+      --key-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
   }
 
@@ -58,45 +66,60 @@
   .app-shell {
     max-width: 960px;
     margin: 0 auto;
-    padding: 14px 14px 20px;
+    padding: 10px 10px 18px;
   }
 
-  /* Header */
+  /* Header — 좁은 화면에서도 한 줄 */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
+    flex: 1 1 auto;
   }
   .brand-badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: var(--green);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background-color: var(--green);
+    background-image: linear-gradient(160deg, #2C7A50, var(--green-dark));
     color: #fff;
     display: grid;
     place-items: center;
     font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: 18px;
+    font-size: 16px;
     flex-shrink: 0;
-    box-shadow: var(--shadow);
+    box-shadow: 0 2px 8px rgba(18, 42, 26, 0.18);
   }
+  .brand-text { min-width: 0; }
   .brand-title {
     font-family: 'Jua', 'Pretendard', sans-serif;
-    font-size: 20px;
+    font-size: 17px;
+    line-height: 1.15;
     margin: 0;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   .brand-sub {
-    font-size: 12px;
+    font-size: 10.5px;
+    line-height: 1.2;
     color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .btn {
@@ -111,15 +134,24 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: transform 0.08s ease, opacity 0.15s ease;
+    white-space: nowrap;
+    transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
   }
   .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--green); color: #fff; }
-  .btn-primary:hover { background: var(--green-dark); }
+  .btn:focus { outline: none; }
+  .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .btn-primary {
+    background-color: var(--green);
+    background-image: linear-gradient(160deg, #2C7A50, var(--green));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(27, 94, 58, 0.22);
+  }
+  .btn-primary:hover { background-image: linear-gradient(160deg, var(--green), var(--green-dark)); }
   .btn-gold { background: var(--gold); color: #fff; }
   .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
   .btn-danger { background: var(--red-soft); color: var(--red); }
-  .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 9px; }
+  .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 9px; }
+  .btn-ico { width: 30px; height: 30px; padding: 0; font-size: 13px; border-radius: 9px; }
 
   /* Tabs */
   .bottom-nav {
@@ -163,21 +195,24 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 14px;
-    box-shadow: var(--shadow);
-    margin-bottom: 12px;
+    padding: 10px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 10px;
   }
   .paper-card {
     background: var(--paper);
+    background-image: linear-gradient(180deg, var(--surface) 0%, var(--paper) 78%);
+    border-top: 3px solid var(--green);
+    padding-top: 8px;
   }
 
   /* Course pills */
   .course-strip {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 10px;
+    padding-bottom: 2px;
+    margin-bottom: 7px;
     min-width: 0;
   }
   .course-strip::-webkit-scrollbar { display: none; }
@@ -187,15 +222,18 @@
     background: var(--surface);
     color: var(--muted);
     border-radius: 999px;
-    padding: 7px 13px;
-    font-size: 13px;
+    padding: 5px 11px;
+    font-size: 12.5px;
     font-weight: 700;
+    line-height: 1.3;
     cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
   }
   .course-pill.active {
     background: var(--green);
     border-color: var(--green);
     color: #fff;
+    box-shadow: 0 2px 8px rgba(27, 94, 58, 0.26);
   }
   .course-pill.done {
     border-color: var(--green);
@@ -210,7 +248,7 @@
   /* Hole stepper — 1~9 한 줄 세그먼트 바 (양쪽 화살표 없음) */
   .hole-bar {
     width: 100%;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .hole-dots {
     display: grid;
@@ -218,18 +256,18 @@
     width: 100%;
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 11px;
   }
   .hole-dot {
     min-width: 0;
-    height: 44px;
+    height: 38px;
     padding: 0;
     border: 0;
     border-right: 1px solid var(--border);
     background: transparent;
     color: var(--muted);
     font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(15.5px, 4.6vw, 18px);
+    font-size: clamp(14.5px, 4.2vw, 17px);
     font-weight: 800;
     line-height: 1;
     cursor: pointer;
@@ -237,8 +275,8 @@
     place-items: center;
     transform-origin: 50% 50%;
   }
-  .hole-dot:first-child { border-radius: 11px 0 0 11px; }
-  .hole-dot:last-child { border-right: 0; border-radius: 0 11px 11px 0; }
+  .hole-dot:first-child { border-radius: 10px 0 0 10px; }
+  .hole-dot:last-child { border-right: 0; border-radius: 0 10px 10px 0; }
   .hole-dot.active {
     background: var(--green);
     border-right-color: rgba(255, 255, 255, 0.34);
@@ -248,11 +286,27 @@
   .hole-dot.filled {
     background: var(--green-soft);
     color: var(--green);
+    box-shadow: inset 0 -3px 0 var(--green-line);
   }
   .hole-dot.active.filled {
     background: var(--green);
     border-right-color: rgba(255, 255, 255, 0.34);
     color: #fff;
+  }
+
+  /* 현재 홀 안내 한 줄 */
+  .hole-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .hole-heading { font-size: 15.5px; font-weight: 800; }
+  .hole-progress {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
   }
 
   /* ===== 다음 홀 전환 임팩트 (단단한 소리 + 화면 타격) ===== */
@@ -275,10 +329,10 @@
     display: inline-block;
     position: relative;
     z-index: 2;
-    padding: 2px 10px 3px;
+    padding: 1px 9px 2px;
     border-radius: 999px;
     background: var(--green-soft);
-    box-shadow: inset 0 0 0 1px rgba(27, 94, 58, 0.16);
+    box-shadow: inset 0 0 0 1px var(--green-line);
     transform-origin: 50% 55%;
     will-change: transform;
   }
@@ -359,31 +413,35 @@
   /* Voice box */
   .voice-box {
     background: var(--green-soft);
-    border: 1.5px solid var(--green);
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
+    border: 1px solid var(--green-line);
+    border-radius: 12px;
+    padding: 8px;
+    margin-bottom: 6px;
   }
   .voice-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 5px;
   }
   .voice-status {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 13.5px;
+    gap: 6px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--green);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .pulse-dot {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--muted);
+    flex-shrink: 0;
   }
   .pulse-dot.listening {
     background: var(--red);
@@ -395,78 +453,104 @@
     100% { box-shadow: 0 0 0 0 rgba(200, 62, 59, 0); }
   }
   .voice-transcript {
-    font-size: 13px;
+    font-size: 11.5px;
+    line-height: 1.4;
     color: var(--ink);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-    min-height: 36px;
-    margin-bottom: 8px;
+    border-radius: 8px;
+    padding: 3px 8px;
+    min-height: 24px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .dictate-row {
     display: flex;
     align-items: stretch;
-    gap: 8px;
+    gap: 6px;
   }
   .dictate-input {
     flex: 1;
     min-width: 0;
-    min-height: 58px;
+    min-height: 48px;
     border: 1.5px solid var(--border);
     background: var(--surface);
     color: var(--ink);
-    border-radius: 12px;
-    padding: 14px 16px;
+    border-radius: 11px;
+    padding: 10px 12px;
     font-family: inherit;
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 700;
   }
   .dictate-input::placeholder {
-    font-size: 14.5px;
+    font-size: 13px;
     font-weight: 500;
   }
   .dictate-apply-btn {
-    min-height: 58px;
-    padding: 0 20px;
-    font-size: 16px;
-    border-radius: 12px;
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+    border-radius: 11px;
     flex-shrink: 0;
   }
   .voice-hint {
-    margin-top: 6px;
-    font-size: 12px;
+    font-size: 11px;
+    line-height: 1.35;
     color: var(--muted);
+    margin-top: 5px;
   }
+  .voice-hint:empty { display: none; }
 
-  /* Players grid */
+  /* Players grid — 좁은 화면은 2열 컴팩트 */
   .players-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 7px;
   }
+  .players-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+  .players-grid[data-count="3"] .player-slot:last-child { grid-column: span 2; }
+  .players-grid[data-count="1"] .player-slot {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px 7px;
+  }
+  .players-grid[data-count="1"] .player-slot-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin-bottom: 0;
+    min-width: 0;
+  }
+  .players-grid[data-count="1"] .player-score-big { font-size: 26px; }
   .player-slot {
     background: var(--surface);
     border: 1.5px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 12px;
+    border-radius: 12px;
+    padding: 5px 9px 6px;
+    min-width: 0;
     cursor: pointer;
-    transition: border-color 0.12s ease, background 0.12s ease;
+    transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
   }
   .player-slot.active {
     border-color: var(--green);
     background: var(--green-soft);
+    box-shadow: 0 2px 8px rgba(27, 94, 58, 0.14);
   }
   .player-slot-top {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 4px;
+    gap: 4px;
+    margin-bottom: 1px;
   }
   .player-name {
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
@@ -474,15 +558,17 @@
   }
   .player-total {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
+    font-size: 10.5px;
     color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .player-score-big {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 30px;
+    font-size: 22px;
     font-weight: 800;
     color: var(--ink);
-    line-height: 1.1;
+    line-height: 1.05;
   }
   .player-score-big.empty {
     color: var(--muted);
@@ -499,21 +585,49 @@
   .keypad {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 7px;
-    margin-bottom: 10px;
+    gap: 6px;
+    padding: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 7px;
   }
   .key-btn {
     border: 1px solid var(--border);
+    border-bottom: 2.5px solid var(--key-edge);
     background: var(--surface);
     color: var(--ink);
-    border-radius: 12px;
-    padding: 13px 0;
+    border-radius: 11px;
+    height: 50px;
+    padding: 0;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 20px;
+    font-size: 21px;
     font-weight: 700;
     cursor: pointer;
+    box-shadow: var(--key-shadow);
+    transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease;
   }
-  .key-btn:active { background: var(--green-soft); border-color: var(--green); }
+  .key-btn:focus { outline: none; }
+  .key-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+  .key-btn:active {
+    background: var(--green-soft);
+    border-color: var(--green);
+    border-bottom-width: 1px;
+    transform: translateY(1.5px);
+  }
+
+  /* 하단 조작 버튼 한 줄 */
+  .action-row {
+    display: flex;
+    gap: 7px;
+  }
+  .action-row .btn {
+    height: 46px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    border-radius: 12px;
+  }
+  .action-row #btnCommitHole { font-size: 14px; font-weight: 800; }
 
   /* Scorecard table */
   .table-wrap {
@@ -795,6 +909,50 @@
   }
   .toast.show { opacity: 1; }
 
+  /* ==== 넓은 화면(태블릿·PC) — 같은 리듬을 키워서 ==== */
+  @media (min-width: 620px) {
+    .app-shell { padding: 18px 18px 26px; }
+    .topbar { margin-bottom: 14px; }
+    .brand { gap: 10px; }
+    .brand-badge { width: 38px; height: 38px; border-radius: 11px; font-size: 18px; }
+    .brand-title { font-size: 20px; }
+    .brand-sub { font-size: 12px; }
+    .topbar-actions { gap: 6px; }
+    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 10px; }
+    .btn-ico { width: 34px; height: 34px; font-size: 14px; }
+    .card { padding: 14px; margin-bottom: 14px; }
+    .paper-card { padding-top: 12px; }
+    .course-strip { gap: 6px; margin-bottom: 10px; }
+    .course-pill { padding: 7px 13px; font-size: 13px; }
+    .hole-bar { margin-bottom: 12px; }
+    .hole-dot { height: 44px; font-size: 17px; }
+    .hole-meta { margin-bottom: 10px; }
+    .hole-heading { font-size: 18px; }
+    .hole-progress { font-size: 12.5px; }
+    .voice-box { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
+    .voice-head { margin-bottom: 8px; }
+    .voice-status { font-size: 13.5px; }
+    .voice-transcript { font-size: 13px; padding: 6px 10px; min-height: 32px; margin-bottom: 8px; border-radius: 10px; }
+    .dictate-row { gap: 8px; }
+    .dictate-input, .dictate-apply-btn { min-height: 58px; font-size: 18px; border-radius: 12px; }
+    .dictate-input::placeholder { font-size: 14.5px; }
+    .dictate-apply-btn { font-size: 16px; padding: 0 20px; }
+    .players-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .players-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+    .players-grid[data-count="3"] .player-slot:last-child { grid-column: auto; }
+    .player-slot { padding: 10px 12px 11px; border-radius: 14px; }
+    .players-grid[data-count="1"] .player-slot { padding: 10px 14px; }
+    .players-grid[data-count="1"] .player-score-big { font-size: 32px; }
+    .player-name { font-size: 14px; }
+    .player-total { font-size: 12px; }
+    .player-score-big { font-size: 30px; }
+    .keypad { gap: 7px; padding: 7px; margin-bottom: 10px; }
+    .key-btn { height: 58px; font-size: 22px; border-radius: 12px; }
+    .action-row { gap: 8px; }
+    .action-row .btn { height: 52px; font-size: 15px; }
+    .action-row #btnCommitHole { font-size: 16px; }
+  }
+
   .hidden { display: none !important; }
 </style>
 </head>
@@ -803,13 +961,13 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge">⛳</div>
-      <div>
+      <div class="brand-text">
         <h1 class="brand-title">파크골프 채점표</h1>
         <div class="brand-sub" id="topSub">6개 코스 · 9홀 · 최대 4인</div>
       </div>
     </div>
-    <div style="display:flex; gap:6px;">
-      <button class="btn btn-ghost btn-sm" id="btnSfx" aria-label="다음 홀 효과음 켜기/끄기" title="다음 홀 효과음">🔔</button>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-ico" id="btnSfx" aria-label="다음 홀 효과음 켜기/끄기" title="다음 홀 효과음">🔔</button>
       <button class="btn btn-ghost btn-sm" id="btnNewRound">새 라운딩</button>
       <button class="btn btn-primary btn-sm" id="btnSaveRound">저장하기</button>
     </div>
@@ -824,9 +982,9 @@
         <div class="hole-dots" id="holeDots" role="tablist" aria-label="홀 번호 선택"></div>
       </div>
 
-      <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;">
-        <div style="font-size:18px; font-weight:800;" id="holeHeading">A코스 1홀</div>
-        <div style="font-size:12.5px; color:var(--muted);" id="holeProgress">0 / 54홀 기록</div>
+      <div class="hole-meta">
+        <div class="hole-heading" id="holeHeading">A코스 1홀</div>
+        <div class="hole-progress" id="holeProgress">0 / 54홀 기록</div>
       </div>
 
       <!-- Voice recognition & dictation -->
@@ -838,9 +996,9 @@
           </div>
           <button class="btn btn-primary btn-sm" id="btnToggleVoice">🎙️ 음성 켜기</button>
         </div>
-        <div class="voice-transcript" id="voiceLog">참여 인원수만큼 숫자를 입력하면 버튼 없이 바로 기록돼요.</div>
+        <div class="voice-transcript" id="voiceLog">숫자만 입력하면 인원수만큼 자동 기록</div>
         <div class="dictate-row">
-          <input type="text" class="dictate-input" id="dictateInput" placeholder='숫자 입력 (예: 1명→"3", 2명→"3 2")' autocomplete="off">
+          <input type="text" class="dictate-input" id="dictateInput" placeholder='숫자 입력 (예: 3 3 3)' autocomplete="off">
           <button class="btn btn-primary dictate-apply-btn" id="btnApplyDictate">기록</button>
         </div>
         <div class="voice-hint" id="voiceCompatNote"></div>
@@ -862,7 +1020,7 @@
         <button class="key-btn" data-val="9">9</button>
         <button class="key-btn" data-val="10">10</button>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div class="action-row">
         <button class="btn btn-ghost" style="flex:1;" id="btnClearSlot">현재 칸 지우기</button>
         <button class="btn btn-primary" style="flex:1.5;" id="btnCommitHole">홀 기록 끝 · 다음 홀 ▶</button>
       </div>
@@ -1405,6 +1563,7 @@
     // Players grid
     const totals = calcGrandTotals(active);
     const grid = document.getElementById('playersGrid');
+    grid.dataset.count = String(active.players.length);
     grid.innerHTML = active.players.map((name, i) => {
       const v = active.scores[selectedCourse][selectedHole][i];
       const ed = v != null && isCellEdited(active, selectedCourse, selectedHole, i);
@@ -1615,7 +1774,6 @@
       document.getElementById('btnToggleVoice').textContent = '🎙️ 받아쓰기 안내';
       return;
     }
-    compat.textContent = '음성이 켜져 있을 때 "3 3"처럼 숫자만 말씀하시면 자동 기록 후 바로 다음 홀로 넘어갑니다.';
   }
 
   function startListening() {
