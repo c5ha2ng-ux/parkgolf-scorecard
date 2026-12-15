@@ -304,53 +304,61 @@
     padding-top: 8px;
   }
 
-  /* Course pills */
+  /* Course pills — A~F 6개 코스가 390px 폭에 꽉 차는 한 줄 (장갑 낀 손으로도 누르기 쉽게) */
   .course-strip {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 4px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
     min-width: 0;
   }
-  .course-strip::-webkit-scrollbar { display: none; }
   .course-pill {
-    flex-shrink: 0;
-    border: 1.5px solid var(--cc-line, var(--border));
+    display: grid;
+    place-items: center;
+    position: relative;
+    min-width: 0;
+    border: 2px solid var(--cc-line, var(--border));
     background: var(--cc-soft, var(--surface));
     color: var(--cc-ink, var(--muted));
-    border-radius: 999px;
-    padding: 4px 8px;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.3;
+    border-radius: 13px;
+    padding: 8px 2px 9px;
+    font-size: clamp(12.5px, 3.9vw, 16px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
     cursor: pointer;
-    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
   }
+  .course-pill:active { transform: scale(0.96); }
   .course-pill.active {
     background: var(--cc, var(--green));
     border-color: var(--cc-line, var(--green));
     color: var(--cc-fg, #fff);
-    font-weight: 800;
-    box-shadow: 0 2px 10px rgba(18, 42, 26, 0.28);
+    font-weight: 900;
+    box-shadow: 0 3px 12px rgba(18, 42, 26, 0.3);
   }
-  /* 9홀을 다 기록한 코스 */
+  /* 9홀을 다 기록한 코스 — 글자 폭을 차지하지 않도록 모서리에 표시 */
   .course-pill.done::after {
     content: '✓';
-    margin-left: 3px;
-    font-size: 10.5px;
-    font-weight: 800;
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
   }
 
   /* 코스 편 배지 (점수표·상세 보기 제목) */
   .course-chip {
     display: inline-block;
-    padding: 2px 9px;
+    padding: 3px 11px;
     border-radius: 9px;
     font-family: 'Pretendard', sans-serif;
-    font-size: 12.5px;
-    font-weight: 800;
-    line-height: 1.35;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.3;
     background: var(--cc, var(--green));
     color: var(--cc-fg, #fff);
     border: 1.5px solid var(--cc-line, var(--green));
@@ -358,17 +366,24 @@
   .course-badge {
     display: grid;
     place-items: center;
-    min-width: 24px;
-    height: 24px;
-    padding: 0 6px;
-    border-radius: 8px;
+    min-width: 29px;
+    height: 29px;
+    padding: 0 7px;
+    border-radius: 9px;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    font-weight: 800;
+    font-size: 17px;
+    font-weight: 900;
     line-height: 1;
     background: var(--cc, var(--green));
     color: var(--cc-fg, #fff);
-    border: 1.5px solid var(--cc-line, var(--green));
+    border: 2px solid var(--cc-line, var(--green));
+  }
+  /* 코스 점수표 제목 */
+  #courseTableTitle {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
   }
 
   /* Hole stepper — 1~9 한 줄 세그먼트 바 (양쪽 화살표 없음) */
@@ -435,7 +450,7 @@
     gap: 8px;
     margin-bottom: 6px;
   }
-  .hole-heading { font-size: 15.5px; font-weight: 800; }
+  .hole-heading { font-size: 19.5px; font-weight: 900; letter-spacing: -0.01em; }
   .hole-progress {
     font-size: 11.5px;
     color: var(--muted);
@@ -462,12 +477,12 @@
     display: inline-block;
     position: relative;
     z-index: 2;
-    font-size: 17.5px;
+    font-size: 19.5px;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
-    line-height: 1.3;
-    padding: 3px 12px 4px;
+    line-height: 1.25;
+    padding: 4px 13px 5px;
     border-radius: 999px;
     background: var(--cc, var(--green-soft));
     color: var(--cc-fg, var(--green));
@@ -1340,11 +1355,12 @@
     .card { padding: 14px; margin-bottom: 14px; }
     .paper-card { padding-top: 12px; }
     .course-strip { gap: 6px; margin-bottom: 10px; }
-    .course-pill { padding: 7px 13px; font-size: 13px; }
+    .course-pill { padding: 10px 4px 11px; font-size: 16px; }
     .hole-bar { margin-bottom: 12px; }
     .hole-dot { height: 48px; font-size: 22px; }
     .hole-meta { margin-bottom: 10px; }
-    .hole-heading { font-size: 20px; }
+    .hole-heading { font-size: 21px; }
+    #holeHeading { font-size: 21px; padding: 5px 16px 6px; }
     .hole-progress { font-size: 12.5px; }
     .voice-box { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
     .voice-head { margin-bottom: 8px; }
