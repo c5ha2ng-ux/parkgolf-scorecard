@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <script>
-/* dev-only: ?seed=1&players=N 로 채점 상태를 미리 채운다 (배포본에는 없음) */
+/* dev-only: ?seed=1&players=N — iframe 마다 독립적으로 채점 상태를 만든다 (배포본에는 없음) */
 (function () {
   var q = new URLSearchParams(location.search);
   if (!q.has('seed')) return;
   var n = Math.max(1, Math.min(4, parseInt(q.get('players') || '1', 10)));
   var names = ['테스트', '박관장', '이정도', '최파크'].slice(0, n);
-  var COURSES = 6, HOLES = 9, scores = [], edited = [];
-  for (var c = 0; c < COURSES; c++) {
+  var scores = [], edited = [];
+  for (var c = 0; c < 6; c++) {
     var cs = [], ce = [];
-    for (var h = 0; h < HOLES; h++) {
+    for (var h = 0; h < 9; h++) {
       var row = [], er = [];
       for (var i = 0; i < n; i++) { row.push(null); er.push(false); }
       cs.push(row); ce.push(er);
@@ -23,16 +23,11 @@
     for (var p = 0; p < n; p++) scores[0][h2][p] = 2 + ((h2 + p) % 4);
   }
   scores[0][6][0] = 5; edited[0][6][0] = true;
-  var round = { id: 'dev_' + n, startedAt: new Date().toISOString(), players: names, scores: scores, edited: edited };
-  try {
-    if (q.get('store') === 'session') sessionStorage.setItem('pg_active_cache_v1', JSON.stringify(round));
-    else localStorage.setItem('pg_active_round_v1', JSON.stringify(round));
-  } catch (e) {}
-  // 8번 홀을 선택한 상태(실제 쓰던 화면)로 맞춘다
+  window.__devRound = { id: 'dev_' + n, startedAt: new Date().toISOString(), players: names, scores: scores, edited: edited };
   setTimeout(function () {
     var b = document.querySelector('.hole-dot[data-h="7"]');
     if (b) b.click();
-  }, 500);
+  }, 600);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1153,7 +1148,7 @@
   const K_BEST_PREFIX = 'pg_best_item_v1_';
 
   // State
-  let active = loadJSON(K_ACTIVE, null);
+  let active = window.__devRound || loadJSON(K_ACTIVE, null);
   let selectedCourse = 0; // 0..5
   let selectedHole = 0;   // 0..8
   let selectedPlayer = 0; // 0..players.length-1
