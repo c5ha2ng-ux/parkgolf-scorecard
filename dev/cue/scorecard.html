@@ -392,6 +392,11 @@
     .topbar-actions { gap: 4px; }
     .brand-title { font-size: 16px; }
   }
+  /* 375px 미만 — 큰 '새 라운딩'과 나란히 있어도 제목이 잘리지 않게 로고 배지만 접는다 */
+  @media (max-width: 374px) {
+    .brand-badge { display: none; }
+    .brand-title { font-size: 16px; }
+  }
 
   /* 코스 편 배지 (점수표·상세 보기 제목) */
   .course-chip {
