@@ -325,56 +325,72 @@
     padding-bottom: 8px;
   }
 
-  /* Course pills — A~F 6개 코스가 390px 폭에 꽉 차는 한 줄 (장갑 낀 손으로도 누르기 쉽게) */
+  /* ===== 코스·홀 연결 보드 =====
+     A~F 코스 줄과 1~9 홀 줄이 한 덩어리로 이어지고,
+     고른 코스 색이 그 코스 홀 줄 위로 그대로 흘러 어느 코스 홀인지 바로 보인다. */
+  .score-board {
+    border: 1.5px solid var(--cc-line, var(--border));
+    border-radius: 15px;
+    overflow: hidden;
+    background: var(--surface);
+    margin-bottom: 9px;
+    box-shadow: 0 1px 3px rgba(18, 42, 26, 0.07);
+  }
   .course-strip {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 4px;
     min-width: 0;
+    /* 고른 코스 색 3px 선 — 아래 홀 줄과 이어지는 연결선 */
+    border-bottom: 3px solid var(--cc, var(--green));
   }
   .course-pill {
-    display: grid;
-    place-items: center;
     position: relative;
     min-width: 0;
-    border: 2px solid var(--cc-line, var(--border));
+    height: 46px;
+    padding: 0 1px;
+    border: 0;
+    border-right: 1px solid var(--border);
     background: var(--cc-soft, var(--surface));
     color: var(--cc-ink, var(--muted));
-    border-radius: 13px;
-    padding: 8px 2px 7px;
-    font-size: clamp(12.5px, 3.9vw, 16px);
+    font-size: clamp(13px, 4vw, 15.5px);
     font-weight: 900;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    line-height: 1;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
     cursor: pointer;
-    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+    transition: background-color 0.12s ease, color 0.12s ease;
   }
-  .course-pill:active { transform: scale(0.96); }
+  .course-pill:last-child { border-right: 0; }
+  .course-pill:active { filter: brightness(0.94); }
   .course-pill.active {
     background: var(--cc, var(--green));
-    border-color: var(--cc-line, var(--green));
     color: var(--cc-fg, #fff);
-    font-weight: 900;
-    box-shadow: 0 3px 12px rgba(18, 42, 26, 0.3);
   }
   /* 9홀을 다 기록한 코스 — 글자 폭을 차지하지 않도록 모서리에 표시 */
   .course-pill.done::after {
     content: '✓';
     position: absolute;
-    top: 0;
-    right: 2px;
-    font-size: 10.5px;
+    top: 2px;
+    right: 3px;
+    font-size: 9.5px;
     font-weight: 900;
     line-height: 1;
-    text-shadow: 0 1px 2px rgba(18, 42, 26, 0.45);
+    opacity: 0.85;
+  }
+  /* 코스 줄 아래 — 진행률만 조용히 */
+  .board-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 19px;
+    padding: 0 9px;
+    background: var(--surface);
   }
 
   /* 아주 좁은 화면(360px 미만) — 한 줄 유지용 미세 축소 */
   @media (max-width: 359px) {
-    .course-pill { padding: 7px 1px 6px; border-width: 1.5px; }
+    .course-pill { font-size: 12px; }
     .topbar-actions { gap: 4px; }
     .brand-title { font-size: 16px; }
   }
@@ -529,29 +545,26 @@
   }
   .round-total .rank-row { background: var(--surface); }
 
-  /* Hole stepper — 1~9 한 줄 세그먼트 바 (양쪽 화살표 없음) */
+  /* Hole stepper — 1~9 한 줄 세그먼트 바, 코스 줄에 바로 붙는다 */
   .hole-bar {
     width: 100%;
-    margin-bottom: 6px;
   }
   .hole-dots {
     display: grid;
     grid-template-columns: repeat(9, minmax(0, 1fr));
     width: 100%;
     background: var(--cc-bar, var(--bg));
-    border: var(--cc-bar-w, 1.5px) solid var(--cc-line, var(--border));
-    border-radius: 11px;
   }
   .hole-dot {
     min-width: 0;
-    height: 42px;
+    height: 46px;
     padding: 0;
     border: 0;
     border-right: 1px solid var(--cc-bar-sep, var(--border));
     background: transparent;
     color: var(--cc-bar-ink, var(--cc-ink, var(--muted)));
     font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(19px, 5.4vw, 21px);
+    font-size: clamp(20px, 5.6vw, 22px);
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
@@ -562,8 +575,7 @@
     transform-origin: 50% 50%;
     transition: background-color 0.12s ease, color 0.12s ease;
   }
-  .hole-dot:first-child { border-radius: 10px 0 0 10px; }
-  .hole-dot:last-child { border-right: 0; border-radius: 0 10px 10px 0; }
+  .hole-dot:last-child { border-right: 0; }
   /* 기록된 홀 — 진한 코스 틴트 + 아래쪽 코스 색 밑줄 */
   .hole-dot.filled {
     background: var(--cc-bar-cell, var(--green-soft));
@@ -577,26 +589,19 @@
     position: relative;
     z-index: 1;
     background: var(--cc, var(--green));
-    border-right-color: var(--cc-bar-sep-on, rgba(255, 255, 255, 0.34));
     color: var(--cc-fg, #fff);
     font-weight: 900;
     text-shadow: 0 1px 0 var(--cc-bar-glow, transparent);
-    box-shadow: var(--cc-bar-ring, inset 0 0 0 0 transparent), var(--cc-bar-glow, 0 0 0 0 transparent);
+    box-shadow: var(--cc-bar-ring, inset 0 0 0 0 transparent);
   }
-  .hole-dot.active:last-child { border-right-color: transparent; }
 
-  /* 현재 홀 안내 한 줄 */
-  .hole-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 5px;
-  }
-  .hole-heading { font-size: 19.5px; font-weight: 900; letter-spacing: -0.01em; }
+  /* 진행률 한 줄 */
   .hole-progress {
-    font-size: 11.5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
+    letter-spacing: 0.01em;
     white-space: nowrap;
   }
 
@@ -615,34 +620,14 @@
     100% { transform: translate3d(0, 0, 0)      scale(1); }
   }
 
-  /* ② 홀 배지 — 더 또렷한 scale 바운스 + 초록/골드 글로우 */
-  #holeHeading {
-    display: inline-block;
-    position: relative;
-    z-index: 2;
-    font-size: 19.5px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
-    padding: 4px 13px 5px;
-    border-radius: 999px;
-    background: var(--cc, var(--green-soft));
-    color: var(--cc-fg, var(--green));
-    border: 2px solid var(--cc-line, transparent);
-    box-shadow: 0 1px 4px rgba(18, 42, 26, 0.16);
-    transform-origin: 50% 55%;
-    will-change: transform;
-  }
-  #holeHeading.bump { animation: holeBump 0.42s cubic-bezier(0.2, 1.5, 0.34, 1); }
-  @keyframes holeBump {
-    0%   { transform: scale(1);    box-shadow: inset 0 0 0 1px rgba(27, 94, 58, 0.16); }
-    16%  { transform: scale(1.34); box-shadow: 0 0 0 4px rgba(240, 180, 59, 0.9), 0 0 34px 6px rgba(47, 143, 91, 0.6); }
-    44%  { transform: scale(0.93); box-shadow: 0 0 0 11px rgba(240, 180, 59, 0.16), 0 0 18px rgba(47, 143, 91, 0.24); }
-    70%  { transform: scale(1.07); box-shadow: 0 0 0 4px rgba(240, 180, 59, 0.26), 0 0 24px rgba(47, 143, 91, 0.28); }
-    100% { transform: scale(1);    box-shadow: inset 0 0 0 1px rgba(27, 94, 58, 0.16); }
-  }
   .hole-dot.bump { animation: dotBump 0.4s cubic-bezier(0.2, 1.45, 0.36, 1); }
+  /* 다음 홀로 넘어갈 때 고른 코스 칸도 한 번 튄다 */
+  .course-pill.bump { animation: segBump 0.42s cubic-bezier(0.2, 1.5, 0.34, 1); }
+  @keyframes segBump {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.09); box-shadow: 0 0 0 3px rgba(240, 180, 59, 0.5); }
+    100% { transform: scale(1); }
+  }
   @keyframes dotBump {
     0%   { transform: scale(1); }
     34%  { transform: scale(1.42); box-shadow: 0 0 0 4px rgba(240, 180, 59, 0.55); }
@@ -1586,14 +1571,11 @@
     .btn-ico { width: 34px; height: 34px; font-size: 14px; }
     .card { padding: 14px; margin-bottom: 14px; }
     .paper-card { padding-top: 12px; }
-    .course-strip { gap: 6px; margin-bottom: 10px; }
-    .course-pill { padding: 10px 4px 11px; font-size: 16px; }
-    .hole-bar { margin-bottom: 12px; }
-    .hole-dot { height: 48px; font-size: 22px; }
-    .hole-meta { margin-bottom: 10px; }
-    .hole-heading { font-size: 21px; }
-    #holeHeading { font-size: 21px; padding: 5px 16px 6px; }
-    .hole-progress { font-size: 12.5px; }
+    .score-board { border-radius: 17px; margin-bottom: 12px; }
+    .course-pill { height: 52px; font-size: 16px; }
+    .hole-dot { height: 52px; font-size: 22px; }
+    .board-foot { height: 23px; padding: 0 11px; }
+    .hole-progress { font-size: 12px; }
     .voice-box { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
     .voice-head { margin-bottom: 8px; }
     .voice-status { font-size: 13.5px; }
@@ -1645,16 +1627,15 @@
 
   <!-- TAB 1: SCORING -->
   <section id="tabScore">
-    <div class="course-strip" id="courseStrip"></div>
-
     <div class="card paper-card">
-      <div class="hole-bar">
-        <div class="hole-dots" id="holeDots" role="tablist" aria-label="홀 번호 선택"></div>
-      </div>
-
-      <div class="hole-meta">
-        <div class="hole-heading" id="holeHeading">A코스 1홀</div>
-        <div class="hole-progress" id="holeProgress">0 / 54홀 기록</div>
+      <div class="score-board" id="scoreBoard">
+        <div class="course-strip" id="courseStrip"></div>
+        <div class="hole-bar">
+          <div class="hole-dots" id="holeDots" role="tablist" aria-label="홀 번호 선택"></div>
+        </div>
+        <div class="board-foot">
+          <span class="hole-progress" id="holeProgress">0 / 54홀 기록</span>
+        </div>
       </div>
 
       <!-- Voice recognition & dictation -->
@@ -2111,12 +2092,12 @@
   }
 
   function bumpHoleDisplay() {
-    const head = document.getElementById('holeHeading');
-    if (head) {
-      head.classList.remove('bump');
-      void head.offsetWidth;
-      head.classList.add('bump');
-      setTimeout(() => head.classList.remove('bump'), 460);
+    const seg = document.querySelector('.course-pill.active');
+    if (seg) {
+      seg.classList.remove('bump');
+      void seg.offsetWidth;
+      seg.classList.add('bump');
+      setTimeout(() => seg.classList.remove('bump'), 460);
     }
     const dot = document.querySelector('.hole-dot.active');
     if (dot) {
@@ -2128,16 +2109,19 @@
   }
 
   // 다음 홀(또는 다음 코스 1홀)로 실제 이동했을 때만 호출한다.
-  function playHoleTransition() {
+  function playHoleTransition(newCourse) {
     bumpScoreCard();
     bumpHoleDisplay();
-    flashHoleToast(`NEXT · ${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`);
+    flashHoleToast(newCourse
+      ? `${COURSES[selectedCourse]}코스 시작 · 1홀`
+      : `NEXT · ${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`);
     playNextHoleSound();
     vibrateNextHole();
   }
 
   function advanceHole() {
     let moved = false;
+    let newCourse = false;
     if (selectedHole < HOLES_PER_COURSE - 1) {
       selectedHole += 1;
       moved = true;
@@ -2145,12 +2129,35 @@
       selectedCourse += 1;
       selectedHole = 0;
       moved = true;
+      newCourse = true;
     } else {
       showToast('6개 코스 54홀을 모두 마쳤습니다! 저장해 주세요.');
     }
     selectedPlayer = 0;
     renderAll();
-    if (moved) playHoleTransition();
+    if (moved) playHoleTransition(newCourse);
+  }
+
+  // 코스를 누를 때 그 코스에서 이어칠 첫 홀·첫 선수 — 코스와 홀이 끊기지 않고 이어진다.
+  function firstOpenHole(cIdx) {
+    if (!active || !Array.isArray(active.scores) || !active.scores[cIdx]) return 0;
+    const n = active.players.length;
+    for (let h = 0; h < HOLES_PER_COURSE; h++) {
+      let filled = 0;
+      for (let p = 0; p < n; p++) {
+        if (typeof active.scores[cIdx][h][p] === 'number') filled++;
+      }
+      if (filled < n) return h;
+    }
+    return HOLES_PER_COURSE - 1;
+  }
+
+  function firstOpenPlayer(cIdx, h) {
+    if (!active || !Array.isArray(active.scores) || !active.scores[cIdx]) return 0;
+    for (let p = 0; p < active.players.length; p++) {
+      if (typeof active.scores[cIdx][h][p] !== 'number') return p;
+    }
+    return 0;
   }
 
   function calcCourseTotals(round, cIdx) {
@@ -2311,21 +2318,37 @@
     `;
   }
 
+  // 상단 부제 — 이름이 길어 잘리지 않게 두 명까지만 적고 나머지는 인원으로
+  function roundSubtitle(players) {
+    if (!Array.isArray(players) || players.length === 0) return '';
+    if (players.length <= 2) return `${players.join(' · ')} (${players.length}인)`;
+    return `${players.slice(0, 2).join(' · ')} 외 ${players.length - 2}명`;
+  }
+
   // Rendering
   function renderAll() {
     if (!active) return;
     // 코스 색(--cc 계열 변수)을 먼저 정해 홀 번호 바·배지가 첫 프레임부터 같은 색으로 그려지게 한다.
     document.body.dataset.course = COURSES[selectedCourse];
-    document.getElementById('topSub').textContent = `${active.players.join(' · ')} (${active.players.length}인)`;
+    document.getElementById('topSub').textContent = roundSubtitle(active.players);
 
-    // Course pills
+    // Course pills — 고른 코스는 그 코스의 이어칠 홀로 바로 연결된다
     const strip = document.getElementById('courseStrip');
     strip.innerHTML = COURSES.map((c, idx) => {
       const done = active.scores[idx].every(row => row.some(v => typeof v === 'number'));
-      return `<button class="course-pill ${idx === selectedCourse ? 'active' : ''} ${done ? 'done' : ''}" data-c="${idx}" data-course="${c}">${c}코스</button>`;
+      const started = active.scores[idx].some(row => row.some(v => typeof v === 'number'));
+      return `<button type="button" class="course-pill ${idx === selectedCourse ? 'active' : ''} ${done ? 'done' : ''} ${started && !done ? 'started' : ''}" data-c="${idx}" data-course="${c}" role="tab" aria-selected="${idx === selectedCourse}" aria-label="${c}코스">${c}코스</button>`;
     }).join('');
     strip.querySelectorAll('.course-pill').forEach(btn => {
-      btn.onclick = () => { selectedCourse = +btn.dataset.c; selectedHole = 0; selectedPlayer = 0; renderAll(); };
+      btn.onclick = () => {
+        const cIdx = +btn.dataset.c;
+        if (cIdx !== selectedCourse) {
+          selectedCourse = cIdx;
+          selectedHole = firstOpenHole(cIdx);
+        }
+        selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
+        renderAll();
+      };
     });
 
     // Hole dots
@@ -2335,10 +2358,13 @@
       return `<button type="button" role="tab" aria-selected="${h === selectedHole}" aria-label="${h + 1}홀" class="hole-dot ${h === selectedHole ? 'active' : ''} ${filled ? 'filled' : ''}" data-h="${h}">${h + 1}</button>`;
     }).join('');
     dots.querySelectorAll('.hole-dot').forEach(btn => {
-      btn.onclick = () => { selectedHole = +btn.dataset.h; selectedPlayer = 0; renderAll(); };
+      btn.onclick = () => {
+        selectedHole = +btn.dataset.h;
+        selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
+        renderAll();
+      };
     });
 
-    document.getElementById('holeHeading').textContent = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
     document.getElementById('holeProgress').textContent = `${countFilledHoles(active)} / 54홀 기록`;
 
     // Players grid
