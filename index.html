@@ -445,6 +445,90 @@
     text-align: center;
   }
 
+  /* 맨 아래 코스 점수표 — 이번 라운딩에서 1타라도 기록된 코스 + 지금 치는 코스를 A→F 순서로 쌓는다 */
+  .multi-course { display: grid; gap: 11px; min-width: 0; }
+  .course-block { min-width: 0; }
+  .course-block-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 2px 5px;
+    min-width: 0;
+  }
+  .course-block-head .course-badge {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .course-block-name {
+    min-width: 0;
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--cc-ink, var(--ink));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .course-now {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    background: var(--cc, var(--green));
+    color: var(--cc-fg, #fff);
+    border: 1px solid var(--cc-line, var(--green));
+  }
+  .course-block-meta {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .course-block.is-current > .table-wrap { border-color: var(--cc-line, var(--border)); }
+  .table-count {
+    flex-shrink: 0;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  /* 코스가 둘 이상일 때 표 위에 붙는 전체 누적 */
+  .round-total {
+    margin-bottom: 12px;
+    padding: 9px 10px 10px;
+    border-radius: 13px;
+    background: var(--green-soft);
+    border: 1.5px solid var(--green-line);
+  }
+  .round-total-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .round-total-head strong {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--green);
+  }
+  .round-total-head span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .round-total .rank-row { background: var(--surface); }
+
   /* Hole stepper — 1~9 한 줄 세그먼트 바 (양쪽 화살표 없음) */
   .hole-bar {
     width: 100%;
@@ -1625,10 +1709,11 @@
         <div class="table-head-left">
           <span class="course-badge" id="courseTableBadge">A</span>
           <strong id="courseTableTitle">코스 점수표</strong>
+          <span class="table-count hidden" id="courseTableCount"></span>
         </div>
         <button type="button" class="btn btn-ghost btn-sm table-zoom-btn" id="btnZoomTable" aria-pressed="false">🔍 크게 보기</button>
       </div>
-      <div class="table-wrap" id="currentCourseTableWrap"></div>
+      <div class="multi-course" id="currentCourseTableWrap"></div>
       <div class="table-hint" id="tableHint">셀을 눌러 수정 · 두 손가락으로 벌려 확대</div>
     </div>
   </section>
@@ -2277,12 +2362,23 @@
       el.onclick = () => { selectedPlayer = +el.dataset.p; renderAll(); };
     });
 
-    // Current course table
+    // 맨 아래 코스별 점수표 — 이번 라운딩에 1타라도 들어간 코스 + 지금 치는 코스를 A→F 순서로 모두 보여준다
+    const shownCourses = coursesToShow(active);
     document.getElementById('courseTableBadge').textContent = COURSES[selectedCourse];
     document.getElementById('courseTableTitle').textContent = '코스 점수표';
-    document.getElementById('currentCourseTableWrap').innerHTML = buildCourseTableHTML(active, selectedCourse, true);
-    document.getElementById('currentCourseTableWrap').querySelectorAll('td[data-h][data-p]').forEach(td => {
+    const tableCount = document.getElementById('courseTableCount');
+    if (tableCount) {
+      tableCount.textContent = shownCourses.length > 1 ? shownCourses.map(({ c }) => c).join('·') + ' 코스' : '';
+      tableCount.classList.toggle('hidden', shownCourses.length <= 1);
+    }
+    const tableWrap = document.getElementById('currentCourseTableWrap');
+    tableWrap.innerHTML =
+      (shownCourses.length > 1 ? buildRoundTotalHTML(active, shownCourses.length) : '') +
+      shownCourses.map(({ idx }) => buildCourseBlockHTML(active, idx, idx === selectedCourse)).join('');
+    tableWrap.querySelectorAll('td[data-h][data-p]').forEach(td => {
       td.onclick = () => {
+        const block = td.closest('.course-block');
+        if (block && block.dataset.c != null) selectedCourse = +block.dataset.c;
         selectedHole = +td.dataset.h;
         selectedPlayer = +td.dataset.p;
         renderAll();
@@ -2307,6 +2403,53 @@
       return `<tr><td class="name-col">${escapeHTML(name)}</td>${cells}<td class="sum-col">${totals[pIdx].sum}</td></tr>`;
     }).join('');
     return `<table class="sc-table" data-course="${COURSES[cIdx]}"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+  }
+
+  // 이번 라운딩에서 맨 아래 점수표로 보여줄 코스 — 1타라도 기록된 코스 + 지금 치는 코스, A→F 순서
+  function coursesToShow(round) {
+    const all = COURSES.map((c, idx) => ({ c, idx }));
+    if (!round || !Array.isArray(round.scores)) return all.filter(({ idx }) => idx === selectedCourse);
+    return all.filter(({ idx }) => {
+      if (idx === selectedCourse) return true;
+      const course = round.scores[idx];
+      return Array.isArray(course) && course.some(row => Array.isArray(row) && row.some(v => typeof v === 'number'));
+    });
+  }
+
+  // 코스 하나의 표 — 코스 색 배지·홀별 타수·코스 소계, 지금 치는 코스에는 '지금' 표시
+  function buildCourseBlockHTML(round, cIdx, isCurrent) {
+    const per = calcCourseTotals(round, cIdx);
+    const done = per.reduce((m, p) => Math.max(m, p.count), 0);
+    const meta = done >= HOLES_PER_COURSE
+      ? `${HOLES_PER_COURSE}홀 완료`
+      : (done > 0 ? `${done}/${HOLES_PER_COURSE}홀` : '기록 전');
+    return `
+      <section class="course-block ${isCurrent ? 'is-current' : ''}" data-course="${COURSES[cIdx]}" data-c="${cIdx}">
+        <header class="course-block-head">
+          <span class="course-badge">${COURSES[cIdx]}</span>
+          <span class="course-block-name">${COURSES[cIdx]}코스</span>
+          ${isCurrent ? '<span class="course-now">지금</span>' : ''}
+          <span class="course-block-meta">${meta}</span>
+        </header>
+        <div class="table-wrap">${buildCourseTableHTML(round, cIdx, true)}</div>
+      </section>
+    `;
+  }
+
+  // 코스가 둘 이상일 때 — 전체 누적(선수별 총 타수·기록 홀수·순위)
+  function buildRoundTotalHTML(round, courseCount) {
+    const rank = buildRankListHTML(round);
+    if (!rank) return '';
+    const holes = countFilledHoles(round);
+    return `
+      <div class="round-total">
+        <div class="round-total-head">
+          <strong>전체 누적</strong>
+          <span>${courseCount}개 코스 · ${holes}홀</span>
+        </div>
+        ${rank}
+      </div>
+    `;
   }
 
   function renderSavedLists() {
