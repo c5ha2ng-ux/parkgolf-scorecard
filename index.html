@@ -2336,8 +2336,7 @@
     const strip = document.getElementById('courseStrip');
     strip.innerHTML = COURSES.map((c, idx) => {
       const done = active.scores[idx].every(row => row.some(v => typeof v === 'number'));
-      const started = active.scores[idx].some(row => row.some(v => typeof v === 'number'));
-      return `<button type="button" class="course-pill ${idx === selectedCourse ? 'active' : ''} ${done ? 'done' : ''} ${started && !done ? 'started' : ''}" data-c="${idx}" data-course="${c}" role="tab" aria-selected="${idx === selectedCourse}" aria-label="${c}코스">${c}코스</button>`;
+      return `<button type="button" class="course-pill ${idx === selectedCourse ? 'active' : ''} ${done ? 'done' : ''}" data-c="${idx}" data-course="${c}" role="tab" aria-selected="${idx === selectedCourse}" aria-label="${c}코스">${c}코스</button>`;
     }).join('');
     strip.querySelectorAll('.course-pill').forEach(btn => {
       btn.onclick = () => {
