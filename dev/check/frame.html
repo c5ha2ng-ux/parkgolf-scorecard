@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>PG 검수 프레임</title>
+<style>
+html,body{margin:0;padding:0;background:#dfe4dc;overflow:hidden}
+#f{display:block;border:0;background:#fff;position:absolute;left:0;top:0}
+</style></head><body>
+<iframe id="f"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var f = document.getElementById('f');
+  f.style.width = (q.get('w') || 390) + 'px';
+  f.style.height = (q.get('h') || 844) + 'px';
+  f.src = (q.get('src') || 'app1.html') + '?v=' + (q.get('v') || Date.now());
+</script>
+</body></html>
