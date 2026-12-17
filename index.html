@@ -463,6 +463,17 @@
 
   /* 맨 아래 코스 점수표 — 이번 라운딩에서 1타라도 기록된 코스 + 지금 치는 코스를 A→F 순서로 쌓는다 */
   .multi-course { display: grid; gap: 11px; min-width: 0; }
+  /* 확대 중이라는 표시 — 표 테두리와 버튼이 코스 색으로 바뀐다 */
+  .multi-course.is-zoomed .table-wrap {
+    border-color: var(--cc-line, var(--green));
+    box-shadow: inset 0 0 0 1.5px var(--cc-line, var(--green));
+  }
+  .table-zoom-btn[aria-pressed="true"] {
+    background: var(--cc-soft, var(--green-soft));
+    color: var(--cc-ink, var(--green));
+    border-color: var(--cc-line, var(--green));
+    font-weight: 800;
+  }
   .course-block { min-width: 0; }
   .course-block-head {
     display: flex;
@@ -919,8 +930,9 @@
   .action-row #btnCommitHole { font-size: 14px; font-weight: 800; }
 
   /* Scorecard table */
+  /* 확대 배율(--tz)은 이 표를 감싸는 #currentCourseTableWrap 에서 내려온다.
+     여기서 --tz 를 다시 선언하면 그 값이 이겨서 '크게 보기'가 화면에 먹지 않는다. */
   .table-wrap {
-    --tz: 1;
     overflow-x: auto;
     min-width: 0;
     border: 1.5px solid var(--border);
@@ -2656,6 +2668,8 @@
     function setZoom(v) {
       tz = Math.min(MAX_TZ, Math.max(MIN_TZ, v));
       paint();
+      // 원래 크기로 돌아오면 밀어 두었던 표를 맨 앞으로 되돌린다
+      if (tz <= 1.02) wrap.querySelectorAll('.table-wrap').forEach(el => { el.scrollLeft = 0; });
     }
     function fingerGap(touches) {
       const dx = touches[0].clientX - touches[1].clientX;
