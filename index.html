@@ -464,7 +464,7 @@
   /* 맨 아래 코스 점수표 — 이번 라운딩에서 1타라도 기록된 코스 + 지금 치는 코스를 A→F 순서로 쌓는다 */
   .multi-course { display: grid; gap: 11px; min-width: 0; }
   /* 확대 중이라는 표시 — 표 테두리와 버튼이 코스 색으로 바뀐다 */
-  .multi-course.is-zoomed .table-wrap {
+  .multi-course.is-zoomed .course-block > .table-wrap {
     border-color: var(--cc-line, var(--green));
     box-shadow: inset 0 0 0 1.5px var(--cc-line, var(--green));
   }
@@ -519,7 +519,19 @@
     font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
-  .course-block.is-current > .table-wrap { border-color: var(--cc-line, var(--border)); }
+  /* 지금 치는 코스 블록 — 굵은 코스 색 테두리 + 바깥 띠 + 머리줄 바탕으로 한눈에 구분 */
+  .course-block.is-current > .table-wrap {
+    border-color: var(--cc-line, var(--border));
+    border-width: 2px;
+    box-shadow: 0 0 0 3px var(--cc-soft, var(--green-soft));
+  }
+  .course-block.is-current > .course-block-head {
+    padding: 3px 7px;
+    margin: 0 0 6px;
+    border-radius: 10px;
+    background: var(--cc-soft, var(--green-soft));
+  }
+  .course-block.is-current .course-block-meta { color: var(--cc-ink, var(--muted)); }
   .table-count {
     flex-shrink: 0;
     font-family: 'Pretendard', sans-serif;
@@ -1044,6 +1056,22 @@
     background: var(--cc-soft, var(--green-soft));
     padding: calc(5px * var(--tz, 1)) calc(2px * var(--tz, 1));
   }
+  /* 지금 입력 중인 홀 열 — 머리글은 코스 색으로 꽉 채우고, 아래 칸 전체에 코스 색 틴트와 좌우 테두리 */
+  .sc-table thead th.cur-hole-head {
+    background: var(--cc, var(--green));
+    color: var(--cc-fg, #fff);
+    box-shadow: var(--cc-bar-ring, inset 0 0 0 0 transparent);
+  }
+  .sc-table td.cur-hole-cell {
+    background: var(--cc-bar-cell, var(--green-soft));
+    box-shadow: inset 1.5px 0 0 var(--cc-line), inset -1.5px 0 0 var(--cc-line);
+    font-weight: 800;
+  }
+  /* 지금 차례인 선수 칸 — 같은 홀 안에서도 굵은 코스 색 테두리로 표시 */
+  .sc-table td.cur-cell {
+    box-shadow: inset 0 0 0 2px var(--cc-line);
+  }
+
   /* 수정 횟수 색 — 1회 적 · 2회 청 · 3회 황 · 4회 백 */
   .sc-table td.ed-1, .sc-table td.ed-2, .sc-table td.ed-3, .sc-table td.ed-4 {
     font-weight: 800;
@@ -2710,16 +2738,17 @@
     if (window.__paintScrollCue) window.__paintScrollCue();
   }
 
-  function buildCourseTableHTML(round, cIdx, interactive = false) {
+  // curHole·curPlayer >= 0 이면 그 홀 열(과 그 선수 칸)을 '지금 입력 중'으로 강조한다
+  function buildCourseTableHTML(round, cIdx, interactive = false, curHole = -1, curPlayer = -1) {
     const totals = calcCourseTotals(round, cIdx);
-    const head = `<tr><th>선수</th>${Array.from({ length: 9 }, (_, i) => `<th>${i + 1}H</th>`).join('')}<th>합계</th></tr>`;
+    const head = `<tr><th>선수</th>${Array.from({ length: 9 }, (_, i) => `<th${i === curHole ? ' class="cur-hole-head"' : ''}>${i + 1}H</th>`).join('')}<th>합계</th></tr>`;
     const rows = round.players.map((name, pIdx) => {
       const cells = Array.from({ length: 9 }, (_, h) => {
         const v = round.scores[cIdx][h][pIdx];
         const ed = v != null ? editColorClass(round, cIdx, h, pIdx) : '';
         const attrs = interactive ? `data-h="${h}" data-p="${pIdx}" style="cursor:pointer;"` : '';
-        const cls = ed ? ` class="${ed}"` : '';
-        return `<td${cls} ${attrs}>${v == null ? '·' : v}</td>`;
+        const cls = [ed, h === curHole ? 'cur-hole-cell' : '', h === curHole && pIdx === curPlayer ? 'cur-cell' : ''].filter(Boolean).join(' ');
+        return `<td${cls ? ` class="${cls}"` : ''} ${attrs}>${v == null ? '·' : v}</td>`;
       }).join('');
       return `<tr><td class="name-col">${escapeHTML(name)}</td>${cells}<td class="sum-col">${totals[pIdx].sum}</td></tr>`;
     }).join('');
@@ -2737,7 +2766,7 @@
     });
   }
 
-  // 코스 하나의 표 — 코스 색 배지·홀별 타수·코스 소계, 지금 치는 코스에는 '지금' 표시
+  // 코스 하나의 표 — 코스 색 배지·홀별 타수·코스 소계, 지금 치는 코스에는 '지금 N홀' 표시와 현재 홀 열 강조
   function buildCourseBlockHTML(round, cIdx, isCurrent) {
     const per = calcCourseTotals(round, cIdx);
     const done = per.reduce((m, p) => Math.max(m, p.count), 0);
@@ -2749,10 +2778,10 @@
         <header class="course-block-head">
           <span class="course-badge">${COURSES[cIdx]}</span>
           <span class="course-block-name">${COURSES[cIdx]}코스</span>
-          ${isCurrent ? '<span class="course-now">지금</span>' : ''}
+          ${isCurrent ? `<span class="course-now">지금 ${selectedHole + 1}홀</span>` : ''}
           <span class="course-block-meta">${meta}</span>
         </header>
-        <div class="table-wrap">${buildCourseTableHTML(round, cIdx, true)}</div>
+        <div class="table-wrap">${buildCourseTableHTML(round, cIdx, true, isCurrent ? selectedHole : -1, isCurrent ? selectedPlayer : -1)}</div>
       </section>
     `;
   }
