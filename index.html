@@ -27,6 +27,10 @@
     --ed4-ink: #16241B; --ed4-bg: #FFFFFF; --ed4-line: #16241B;
     /* 저장된 기록 순위 — 1등 강조 파랑 */
     --rank-blue: #1D63B8; --rank-blue-soft: #E8F0FC; --rank-blue-ink: #11457C; --rank-on-blue: #FFFFFF;
+    /* OB 강조 — 보라 점선 테두리 + OB 배지 */
+    --ob-line: #7C3AED; --ob-soft: #F1E9FE; --ob-ink: #5B21B6; --ob-badge-bg: #5B21B6; --ob-badge-fg: #FFFFFF;
+    /* 코스 1등 강조 — 완료 👑 1등 · 진행 중 👑 */
+    --lead: #8A5A00; --lead-soft: #FFF4D6; --lead-ink: #6B4500; --lead-line: #C88A14; --lead-badge-fg: #FFFFFF;
     /* 코스 색 — 대한파크골프협회 규정(적·청·황·백 반복): A적 B청 C황 D백 E적 F청 */
     --c-red: #C8102E;    --c-red-soft: #FBE7EA; --c-red-ink: #A50B23; --c-red-line: #C8102E;
     --c-blue: #0F4FA8;   --c-blue-soft: #E6EEFB; --c-blue-ink: #0B3C7F; --c-blue-line: #0F4FA8;
@@ -59,6 +63,8 @@
       --ed3: #FFD84D; --ed3-line: #6B5300;
       --ed4-ink: #FFFFFF; --ed4-bg: rgba(255, 255, 255, 0.12); --ed4-line: #FFFFFF;
       --rank-blue: #4A90E2; --rank-blue-soft: #12253D; --rank-blue-ink: #C6DEFF; --rank-on-blue: #08192B;
+      --ob-line: #A78BFA; --ob-soft: #2A1E4A; --ob-ink: #E4DBFF; --ob-badge-bg: #C4B5FD; --ob-badge-fg: #1E1042;
+      --lead: #F0B43B; --lead-soft: #332710; --lead-ink: #FFE2A6; --lead-line: #F0B43B; --lead-badge-fg: #1B1400;
       --c-red: #D42A3C;    --c-red-soft: #3A151A; --c-red-ink: #FF9EA6; --c-red-line: #D42A3C;
       --c-blue: #2E6FD0;   --c-blue-soft: #12253D; --c-blue-ink: #9CC5FF; --c-blue-line: #2E6FD0;
       --c-yellow: #FFD100; --c-yellow-soft: #3A3000; --c-yellow-ink: #FFE066; --c-yellow-line: #FFD100;
@@ -1049,6 +1055,8 @@
     background: var(--cc-soft, var(--green-soft));
     box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
   }
+  /* 합계 칸 — '👑 1등' 배지가 들어갈 폭 (9개 홀 칸은 조금씩 줄어도 두 자리 타수는 그대로 들어간다) */
+  .sc-table thead th:last-child { width: 11.5%; }
   .sc-table td.sum-col {
     font-size: calc(12.5px * var(--tz, 1));
     font-weight: 800;
@@ -1083,6 +1091,87 @@
     color: var(--ed4-ink);
     background: var(--ed4-bg);
     box-shadow: inset 0 0 0 1.5px var(--ed4-line);
+  }
+
+  /* OB 칸 — 보라 점선 테두리 + OB 배지 (현재 홀·차례 선수 강조와 겹쳐도 구분된다) */
+  .sc-table td.ob-cell {
+    position: relative;
+    outline: 2px dashed var(--ob-line);
+    outline-offset: -2px;
+    background: var(--ob-soft);
+    color: var(--ob-ink);
+    font-weight: 900;
+    padding-top: calc(2px * var(--tz, 1));
+    padding-bottom: calc(2px * var(--tz, 1));
+  }
+  .ob-tag {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 1px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: var(--ob-badge-bg);
+    color: var(--ob-badge-fg);
+    font-family: 'Pretendard', sans-serif;
+    font-size: calc(7.5px * var(--tz, 1));
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  /* 선수 카드(현재 홀 큰 타수)의 OB 표시 */
+  .player-slot.ob-slot {
+    border: 2px dashed var(--ob-line);
+    background: var(--ob-soft);
+  }
+  .player-slot.ob-slot.active {
+    border-color: var(--ob-line);
+    box-shadow: 0 0 0 2px var(--ob-line), 0 2px 8px rgba(124, 58, 237, 0.2);
+  }
+  .player-score-big .ob-chip {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 3px;
+    padding: 1px 4px;
+    border-radius: 5px;
+    background: var(--ob-badge-bg);
+    color: var(--ob-badge-fg);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  /* 코스 1등 — 완료된 코스는 '👑 1등', 진행 중인 코스는 '👑' (동점이면 모두) */
+  .sc-table td.name-col.leader-col,
+  .sc-table td.sum-col.leader-sum {
+    background: var(--lead-soft);
+    color: var(--lead-ink);
+    font-weight: 900;
+    box-shadow: inset 0 0 0 2px var(--lead-line);
+  }
+  .sc-table td.name-col.leader-col {
+    box-shadow: inset 0 0 0 2px var(--lead-line), 2px 0 6px rgba(0, 0, 0, 0.06);
+  }
+  .leader-badge {
+    display: block;
+    width: fit-content;
+    margin: 1px auto 0;
+    padding: 0 3px;
+    border-radius: 5px;
+    background: var(--lead);
+    color: var(--lead-badge-fg);
+    font-family: 'Pretendard', sans-serif;
+    font-size: calc(8px * var(--tz, 1));
+    font-weight: 900;
+    line-height: 1.45;
+    white-space: nowrap;
+    letter-spacing: -0.03em;
+  }
+  .sc-table td.name-col.leader-col .leader-badge { margin-left: 0; }
+  .sc-table td.sum-col .leader-badge {
+    font-size: calc(7px * var(--tz, 1));
+    padding: 0 2px;
+    letter-spacing: -0.04em;
   }
 
   /* Records list */
@@ -1982,7 +2071,7 @@
       <div class="table-head">
         <div class="table-head-left">
           <span class="course-badge" id="courseTableBadge">A</span>
-          <strong id="courseTableTitle">코스 점수표</strong>
+          <strong id="courseTableTitle">현재 점수</strong>
           <span class="table-count hidden" id="courseTableCount"></span>
         </div>
         <button type="button" class="btn btn-ghost btn-sm table-zoom-btn" id="btnZoomTable" aria-pressed="false">🔍 크게 보기</button>
@@ -2200,6 +2289,40 @@
     if (!round.edited) round.edited = makeEmptyEdited(round.players.length);
   }
 
+  // OB 여부 행렬 — ob[courseIdx][holeIdx][playerIdx] = true | false
+  function makeEmptyOb(playerCount) {
+    return COURSES.map(() =>
+      Array.from({ length: HOLES_PER_COURSE }, () =>
+        Array.from({ length: playerCount }, () => false)
+      )
+    );
+  }
+
+  function ensureObMatrix(round) {
+    if (!round || !Array.isArray(round.players)) return;
+    const n = round.players.length;
+    if (!Array.isArray(round.ob)) round.ob = makeEmptyOb(n);
+    for (let c = 0; c < COURSES.length; c++) {
+      if (!Array.isArray(round.ob[c])) round.ob[c] = [];
+      for (let h = 0; h < HOLES_PER_COURSE; h++) {
+        if (!Array.isArray(round.ob[c][h])) round.ob[c][h] = [];
+        for (let p = 0; p < n; p++) {
+          if (round.ob[c][h][p] !== true) round.ob[c][h][p] = false;
+        }
+        round.ob[c][h].length = n;
+      }
+      round.ob[c].length = HOLES_PER_COURSE;
+    }
+    round.ob.length = COURSES.length;
+  }
+
+  function isObAt(round, c, h, p) {
+    if (!round || !Array.isArray(round.ob)) return false;
+    const course = round.ob[c];
+    if (!Array.isArray(course) || !Array.isArray(course[h])) return false;
+    return course[h][p] === true;
+  }
+
   // 같은 타수를 고친 횟수 → 색 (1회 적 · 2회 청 · 3회 황 · 4회 백, 5회째 다시 적)
   function editCountAt(round, c, h, p) {
     if (!round || !Array.isArray(round.edited)) return 0;
@@ -2227,14 +2350,16 @@
     return next;
   }
 
-  function setScoreWithEditFlag(c, h, p, newVal) {
+  function setScoreWithEditFlag(c, h, p, newVal, isOb = false) {
     if (!active) return;
     ensureEditedMatrix(active);
+    ensureObMatrix(active);
     const prev = active.scores[c][h][p];
     if (typeof prev === 'number' && newVal !== null && prev !== newVal) {
       bumpEditCount(active, c, h, p);
     }
     active.scores[c][h][p] = newVal;
+    active.ob[c][h][p] = newVal !== null && isOb === true;
   }
 
   function initNewRound(players) {
@@ -2243,7 +2368,8 @@
       startedAt: new Date().toISOString(),
       players,
       scores: makeEmptyScores(players.length),
-      edited: makeEmptyEdited(players.length)
+      edited: makeEmptyEdited(players.length),
+      ob: makeEmptyOb(players.length)
     };
     selectedCourse = 0;
     selectedHole = 0;
@@ -2253,9 +2379,10 @@
   }
 
   // Korean spoken number / score parser (numbers only, e.g. "3 3 끝", "3 2 3 끝")
+  // "3타, 2타, OB 5타" · "오비 5" · "OB5" 처럼 OB가 붙은 타수는 obs[i]=true 로 표시한다.
   function parseSpokenText(raw) {
     let text = (raw || '').trim();
-    if (!text) return { numbers: [], hasEnd: false };
+    if (!text) return { numbers: [], obs: [], hasEnd: false };
     const hasEnd = /(끝|완료|다음|넘어|오케이|ok)/i.test(text);
 
     const wordMap = {
@@ -2272,33 +2399,39 @@
       '홀인원': '1'
     };
 
-    // Strip optional "타" and ending words, normalize Korean number words
+    // Strip optional "타" and ending words, mark OB words, normalize Korean number words
     let norm = text
       .replace(/(끝|완료|다음|넘어|오케이|ok)/gi, ' ')
+      .replace(/(아웃\s*오브\s*바운즈|아웃오브바운즈|오\s*비|out\s*of\s*bounds|ob)/gi, ' __OB__ ')
       .replace(/홀인원/g, ' 1 ')
       .replace(/타/g, ' ')
       .replace(/(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네|일|이|삼|사|오|육|칠|팔|구|십)/g, m => ` ${wordMap[m]} `);
 
     const numbers = [];
+    const obs = [];
+    const push = (n, ob) => { numbers.push(n); obs.push(Boolean(ob)); };
+    let pendingOb = false;
     const tokens = norm.trim().split(/[\s,./]+/).filter(Boolean);
     for (const tok of tokens) {
+      if (tok === '__OB__') { pendingOb = true; continue; }
       if (/^[1-9]{2,4}$/.test(tok) && (parseInt(tok, 10) > 15 || (tokens.length === 1 && active && tok.length <= active.players.length))) {
         for (const ch of tok) {
-          numbers.push(parseInt(ch, 10));
+          push(parseInt(ch, 10), pendingOb);
+          pendingOb = false;
         }
       } else {
         for (const m of tok.matchAll(/\d{1,2}/g)) {
           const n = parseInt(m[0], 10);
-          if (n >= 1 && n <= 15) numbers.push(n);
+          if (n >= 1 && n <= 15) { push(n, pendingOb); pendingOb = false; }
         }
       }
     }
-    return { numbers, hasEnd };
+    return { numbers, obs, hasEnd };
   }
 
   function applyVoiceCommand(rawText, fromDictate = false) {
     if (!active) return;
-    const { numbers, hasEnd } = parseSpokenText(rawText);
+    const { numbers, obs = [], hasEnd } = parseSpokenText(rawText);
     const logEl = document.getElementById('voiceLog');
     logEl.textContent = `인식됨: "${rawText}"`;
 
@@ -2310,10 +2443,10 @@
     if (numbers.length > 0) {
       const limit = Math.min(numbers.length, active.players.length);
       for (let i = 0; i < limit; i++) {
-        setScoreWithEditFlag(selectedCourse, selectedHole, i, numbers[i]);
+        setScoreWithEditFlag(selectedCourse, selectedHole, i, numbers[i], obs[i] === true);
       }
       saveJSON(K_ACTIVE, active);
-      const summary = numbers.slice(0, limit).map((n, i) => `${active.players[i]} ${n}타`).join(' · ');
+      const summary = numbers.slice(0, limit).map((n, i) => `${active.players[i]} ${n}타${obs[i] ? ' OB' : ''}`).join(' · ');
       const holeLabel = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
       advanceHole();
       logEl.textContent = `기록 완료: ${holeLabel} (${summary}) → 다음 홀`;
@@ -2651,6 +2784,7 @@
   // Rendering
   function renderAll() {
     if (!active) return;
+    ensureObMatrix(active);
     disarmClearSlot();
     // 코스 색(--cc 계열 변수)을 먼저 정해 홀 번호 바·배지가 첫 프레임부터 같은 색으로 그려지게 한다.
     document.body.dataset.course = COURSES[selectedCourse];
@@ -2697,12 +2831,13 @@
     grid.innerHTML = active.players.map((name, i) => {
       const v = active.scores[selectedCourse][selectedHole][i];
       const ed = v != null ? editColorClass(active, selectedCourse, selectedHole, i) : '';
+      const ob = v != null && isObAt(active, selectedCourse, selectedHole, i);
       return `
-        <div class="player-slot ${i === selectedPlayer ? 'active' : ''}" data-p="${i}">
+        <div class="player-slot ${i === selectedPlayer ? 'active' : ''}${ob ? ' ob-slot' : ''}" data-p="${i}">
           <div class="player-slot-top">
             <span class="player-name">${escapeHTML(name)}</span>
           </div>
-          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed}">${v == null ? '-' : v + '타'}</div>
+          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed}">${ob ? '<span class="ob-chip">OB</span>' : ''}${v == null ? '-' : v + '타'}</div>
           <div class="player-total">누적 ${totals[i].sum}타</div>
         </div>
       `;
@@ -2714,7 +2849,7 @@
     // 맨 아래 코스별 점수표 — 이번 라운딩에 1타라도 들어간 코스 + 지금 치는 코스를 A→F 순서로 모두 보여준다
     const shownCourses = coursesToShow(active);
     document.getElementById('courseTableBadge').textContent = COURSES[selectedCourse];
-    document.getElementById('courseTableTitle').textContent = '코스 점수표';
+    document.getElementById('courseTableTitle').textContent = '현재 점수';
     const tableCount = document.getElementById('courseTableCount');
     if (tableCount) {
       tableCount.textContent = shownCourses.length > 1 ? shownCourses.map(({ c }) => c).join('·') + ' 코스' : '';
@@ -2738,21 +2873,45 @@
     if (window.__paintScrollCue) window.__paintScrollCue();
   }
 
+  // 코스 1등 계산 — 9홀 × 전원이 끝나면 완료 1등(done), 진행 중이면 지금까지 합계가 가장 적은 현재 1등(winners).
+  // 기록이 하나도 없는 코스(0명 입력)에서는 아무도 표시하지 않는다. 동점은 모두 1등.
+  function calcCourseLeaders(round, cIdx) {
+    const out = { done: false, winners: [] };
+    if (!round || !Array.isArray(round.scores) || !round.scores[cIdx] || !Array.isArray(round.players)) return out;
+    const n = round.players.length;
+    const per = calcCourseTotals(round, cIdx);
+    const played = [];
+    for (let p = 0; p < n; p++) if (per[p].count > 0) played.push(p);
+    if (played.length === 0) return out;
+    out.done = per.every(p => p.count >= HOLES_PER_COURSE);
+    let min = Infinity;
+    for (const p of played) if (per[p].sum < min) min = per[p].sum;
+    out.winners = played.filter(p => per[p].sum === min);
+    return out;
+  }
+
   // curHole·curPlayer >= 0 이면 그 홀 열(과 그 선수 칸)을 '지금 입력 중'으로 강조한다
   function buildCourseTableHTML(round, cIdx, interactive = false, curHole = -1, curPlayer = -1) {
+    ensureObMatrix(round);
     const totals = calcCourseTotals(round, cIdx);
+    const lead = calcCourseLeaders(round, cIdx);
+    const leadBadge = lead.done ? '👑 1등' : '👑';
     const head = `<tr><th>선수</th>${Array.from({ length: 9 }, (_, i) => `<th${i === curHole ? ' class="cur-hole-head"' : ''}>${i + 1}H</th>`).join('')}<th>합계</th></tr>`;
     const rows = round.players.map((name, pIdx) => {
+      const isLeader = lead.winners.includes(pIdx);
       const cells = Array.from({ length: 9 }, (_, h) => {
         const v = round.scores[cIdx][h][pIdx];
         const ed = v != null ? editColorClass(round, cIdx, h, pIdx) : '';
+        const ob = v != null && isObAt(round, cIdx, h, pIdx);
         const attrs = interactive ? `data-h="${h}" data-p="${pIdx}" style="cursor:pointer;"` : '';
-        const cls = [ed, h === curHole ? 'cur-hole-cell' : '', h === curHole && pIdx === curPlayer ? 'cur-cell' : ''].filter(Boolean).join(' ');
-        return `<td${cls ? ` class="${cls}"` : ''} ${attrs}>${v == null ? '·' : v}</td>`;
+        const cls = [ed, ob ? 'ob-cell' : '', h === curHole ? 'cur-hole-cell' : '', h === curHole && pIdx === curPlayer ? 'cur-cell' : ''].filter(Boolean).join(' ');
+        return `<td${cls ? ` class="${cls}"` : ''} ${attrs}>${ob ? '<span class="ob-tag">OB</span>' : ''}${v == null ? '·' : v}</td>`;
       }).join('');
-      return `<tr><td class="name-col">${escapeHTML(name)}</td>${cells}<td class="sum-col">${totals[pIdx].sum}</td></tr>`;
+      const nameCls = `name-col${isLeader ? ' leader-col' : ''}`;
+      const sumCls = `sum-col${isLeader ? ' leader-sum' : ''}`;
+      return `<tr${isLeader ? ' class="leader-row"' : ''}><td class="${nameCls}">${escapeHTML(name)}${isLeader ? `<span class="leader-badge">${leadBadge}</span>` : ''}</td>${cells}<td class="${sumCls}">${totals[pIdx].sum}${isLeader ? `<span class="leader-badge">${leadBadge}</span>` : ''}</td></tr>`;
     }).join('');
-    return `<table class="sc-table" data-course="${COURSES[cIdx]}"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+    return `<table class="sc-table${lead.done ? ' course-done' : ''}" data-course="${COURSES[cIdx]}"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
   }
 
   // 이번 라운딩에서 맨 아래 점수표로 보여줄 코스 — 1타라도 기록된 코스 + 지금 치는 코스, A→F 순서
@@ -2878,6 +3037,7 @@
 
   // Save Round & Update Lowest Score Memorial
   function saveRoundWithVenue(venue) {
+    ensureObMatrix(active);
     const cleanVenue = venue.trim() || '이름 없는 구장';
     const totals = calcGrandTotals(active);
     const filledHoles = countFilledHoles(active);
@@ -2894,6 +3054,7 @@
       players: [...active.players],
       scores: active.scores,
       edited: active.edited || makeEmptyEdited(active.players.length),
+      ob: active.ob || makeEmptyOb(active.players.length),
       filledHoles,
       totals: totals.map(t => t.sum),
       courseTotals: computeCourseTotals(active)
@@ -3574,6 +3735,8 @@
     ensureEditedMatrix(active);
     bumpEditCount(active, selectedCourse, selectedHole, selectedPlayer);
     active.scores[selectedCourse][selectedHole][selectedPlayer] = null;
+    ensureObMatrix(active);
+    active.ob[selectedCourse][selectedHole][selectedPlayer] = false;
         saveJSON(K_ACTIVE, active);
     renderAll();
     showToast('이 칸의 타수를 지웠어요.');
