@@ -704,7 +704,7 @@
     100% { transform: scale(3.2);  opacity: 0; }
   }
 
-  /* Voice box */
+  /* Voice box — 입력칸은 절반 폭, 기록·받아쓰기 버튼은 그 옆에 가로로 (높이·글씨 크기는 그대로) */
   .voice-box {
     background: var(--green-soft);
     border: 1px solid var(--green-line);
@@ -717,7 +717,18 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    min-width: 0;
     margin-bottom: 5px;
+  }
+  #btnToggleVoice {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 8px;
+    font-size: 12px;
+    border-radius: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .voice-status {
     display: inline-flex;
@@ -747,15 +758,18 @@
     100% { box-shadow: 0 0 0 0 rgba(200, 62, 59, 0); }
   }
   .voice-transcript {
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: 11.5px;
     line-height: 1.4;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 3px 8px;
-    min-height: 24px;
-    margin-bottom: 5px;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    min-height: 0;
+    margin-bottom: 0;
+    text-align: right;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -766,7 +780,8 @@
     gap: 6px;
   }
   .dictate-input {
-    flex: 1;
+    flex: 0 1 45%;
+    width: 45%;
     min-width: 0;
     min-height: 48px;
     border: 1.5px solid var(--border);
@@ -784,7 +799,7 @@
   }
   .dictate-apply-btn {
     min-height: 48px;
-    padding: 0 16px;
+    padding: 0 12px;
     font-size: 15px;
     border-radius: 11px;
     flex-shrink: 0;
@@ -794,18 +809,22 @@
     line-height: 1.35;
     color: var(--muted);
     margin-top: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .voice-hint:empty { display: none; }
 
   /* Players grid — 좁은 화면은 2열 컴팩트 */
   .players-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-bottom: 5px;
   }
   .players-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-  .players-grid[data-count="3"] .player-slot:last-child { grid-column: span 2; }
+  .players-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .players-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .players-grid[data-count="1"] .player-slot {
     display: flex;
     flex-direction: row;
@@ -826,8 +845,9 @@
     background: var(--surface);
     border: 1.5px solid var(--border);
     border-radius: 12px;
-    padding: 5px 9px 6px;
+    padding: 5px 3px 6px;
     min-width: 0;
+    text-align: center;
     cursor: pointer;
     transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
   }
@@ -837,13 +857,11 @@
     box-shadow: 0 2px 8px rgba(27, 94, 58, 0.14);
   }
   .player-slot-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px;
+    display: block;
     margin-bottom: 1px;
   }
   .player-name {
+    display: block;
     font-size: 12.5px;
     font-weight: 700;
     white-space: nowrap;
@@ -851,11 +869,13 @@
     text-overflow: ellipsis;
   }
   .player-total {
+    display: block;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
     color: var(--muted);
     white-space: nowrap;
     flex-shrink: 0;
+    margin-top: 1px;
   }
   .player-score-big {
     font-family: 'JetBrains Mono', monospace;
@@ -1616,14 +1636,17 @@
     .voice-box { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
     .voice-head { margin-bottom: 8px; }
     .voice-status { font-size: 13.5px; }
-    .voice-transcript { font-size: 13px; padding: 6px 10px; min-height: 32px; margin-bottom: 8px; border-radius: 10px; }
+    .voice-transcript { font-size: 13px; }
     .dictate-row { gap: 8px; }
+    .dictate-input { flex: 1 1 auto; width: auto; }
     .dictate-input, .dictate-apply-btn { min-height: 58px; font-size: 18px; border-radius: 12px; }
+    #btnToggleVoice { flex: 0 0 auto; min-height: 58px; font-size: 14px; padding: 0 16px; border-radius: 12px; }
     .dictate-input::placeholder { font-size: 14.5px; }
     .dictate-apply-btn { font-size: 16px; padding: 0 20px; }
-    .players-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .players-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     .players-grid[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-    .players-grid[data-count="3"] .player-slot:last-child { grid-column: auto; }
+    .players-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .players-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .player-slot { padding: 10px 12px 11px; border-radius: 14px; }
     .players-grid[data-count="1"] .player-slot { padding: 10px 14px; }
     .players-grid[data-count="1"] .player-score-big { font-size: 32px; }
@@ -1877,12 +1900,12 @@
             <span class="pulse-dot" id="voiceDot"></span>
             <span id="voiceStatusText">음성 대기</span>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnToggleVoice">🎙️ 음성 켜기</button>
+          <div class="voice-transcript" id="voiceLog">숫자만 입력하면 자동 기록</div>
         </div>
-        <div class="voice-transcript" id="voiceLog">숫자만 입력하면 인원수만큼 자동 기록</div>
         <div class="dictate-row">
           <input type="text" class="dictate-input" id="dictateInput" placeholder='숫자 입력 (예: 3 3 3)' autocomplete="off">
           <button class="btn btn-primary dictate-apply-btn" id="btnApplyDictate">기록</button>
+          <button class="btn btn-primary" id="btnToggleVoice">🎙️ 음성 켜기</button>
         </div>
         <div class="voice-hint" id="voiceCompatNote"></div>
       </div>
@@ -2641,9 +2664,9 @@
         <div class="player-slot ${i === selectedPlayer ? 'active' : ''}" data-p="${i}">
           <div class="player-slot-top">
             <span class="player-name">${escapeHTML(name)}</span>
-            <span class="player-total">누적 ${totals[i].sum}타</span>
           </div>
           <div class="player-score-big ${v == null ? 'empty' : ''} ${ed}">${v == null ? '-' : v + '타'}</div>
+          <div class="player-total">누적 ${totals[i].sum}타</div>
         </div>
       `;
     }).join('');
@@ -3032,8 +3055,11 @@
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const compat = document.getElementById('voiceCompatNote');
     if (!SR) {
-      compat.textContent = '이 화면에서는 연속 마이크가 제한돼 있어요. 위 입력창을 누르고 키보드 마이크(받아쓰기)나 아래 숫자 버튼을 써 주세요.';
-      document.getElementById('btnToggleVoice').textContent = '🎙️ 받아쓰기 안내';
+      compat.textContent = '연속 마이크 제한 — 입력창을 눌러 키보드 마이크를 쓰세요';
+      compat.title = '이 화면에서는 연속 마이크가 제한돼 있어요. 위 입력창을 누르고 키보드 마이크(받아쓰기)나 아래 숫자 버튼을 써 주세요.';
+      const tglBtn = document.getElementById('btnToggleVoice');
+      tglBtn.textContent = '🎙️ 받아쓰기';
+      tglBtn.title = '이 화면에서는 연속 마이크가 제한돼 있어요. 입력창을 눌러 키보드 마이크(받아쓰기)나 숫자 버튼을 써 주세요.';
       return;
     }
   }
@@ -3070,7 +3096,7 @@
       };
       recognition.onerror = () => {
         stopListening();
-        document.getElementById('voiceCompatNote').textContent = '마이크 권한이 차단된 환경이에요. 위 입력창의 키보드 마이크(받아쓰기) 또는 숫자 버튼을 이용해 주세요.';
+        document.getElementById('voiceCompatNote').textContent = '마이크 권한이 차단됨 — 입력창의 키보드 마이크나 숫자 버튼을 쓰세요';
       };
       recognition.onend = () => {
         if (isListening) {
