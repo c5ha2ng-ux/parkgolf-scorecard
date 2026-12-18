@@ -2004,8 +2004,9 @@
     <div class="field"><label>선수 3</label><input id="pName2" placeholder="선택 입력" maxlength="14"></div>
     <div class="field"><label>선수 4</label><input id="pName3" placeholder="선택 입력" maxlength="14"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="btn btn-ghost" style="flex:1;" id="btnSetupVoice">🎙️ "오케이" 말하기</button>
-      <button class="btn btn-primary" style="flex:1.5;" id="btnSetupOk">오케이</button>
+      <button class="btn btn-ghost" style="flex:1.4; white-space:nowrap;" id="btnSetupVoice">🎙️ "오케이" 말하기</button>
+      <button class="btn btn-primary" style="flex:1;" id="btnSetupOk">오케이</button>
+      <button class="btn btn-ghost" style="flex:0.9;" id="btnSetupCancel">취소</button>
     </div>
   </div>
 </div>
@@ -3491,21 +3492,21 @@
     showToast(`${names.length}명 라운딩을 시작합니다!`);
   }
   document.getElementById('btnSetupOk').onclick = confirmSetup;
+  // 취소 — 진행 중인 라운딩은 그대로 두고 설정 창만 닫는다
+  document.getElementById('btnSetupCancel').onclick = () => {
+    if (setupRecognition) { try { setupRecognition.stop(); } catch {} setupRecognition = null; }
+    document.getElementById('setupModal').classList.remove('open');
+  };
+  // 새 라운딩 — 잠금 없이 바로 설정 모달을 연다. (2단계 잠금은 '이 기록 삭제'에만 남긴다)
   document.getElementById('btnNewRound').onclick = () => {
-    const holes = active ? countFilledHoles(active) : 0;
-    if (active && holes > 0) {
-      // 진행 중인 라운딩이 통째로 바뀌므로 경고 + 잠금 해제를 거쳐야 새 라운딩을 연다
-      dangerModal.open({
-        title: '지금 라운딩을 지우고 새로 시작할까요?',
-        message: `지금까지 기록한 ${holes}홀 점수가 지워져요. 저장하지 않았다면 되돌릴 수 없어요.`,
-        target: `현재 라운딩 · ${active.players.join(', ')} · ${holes}홀 기록됨`,
-        confirmLabel: '지우고 새 라운딩 시작',
-        onConfirm: () => openSetupModal()
-      });
-      return;
-    }
     openSetupModal();
   };
+  // 라운딩 도중에 열린 설정 창은 바깥을 눌러 그냥 닫을 수 있게 한다(잘못 눌러도 기록이 지워지지 않게)
+  document.getElementById('setupModal').addEventListener('click', (e) => {
+    const modal = document.getElementById('setupModal');
+    if (e.target !== modal || !active) return;
+    modal.classList.remove('open');
+  });
 
   document.getElementById('btnSetupVoice').onclick = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
