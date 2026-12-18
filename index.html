@@ -29,6 +29,8 @@
     --rank-blue: #1D63B8; --rank-blue-soft: #E8F0FC; --rank-blue-ink: #11457C; --rank-on-blue: #FFFFFF;
     /* OB 강조 — 보라 점선 테두리 + OB 배지 */
     --ob-line: #7C3AED; --ob-soft: #F1E9FE; --ob-ink: #5B21B6; --ob-badge-bg: #5B21B6; --ob-badge-fg: #FFFFFF;
+    /* 홀인원 강조 — 금색 실선 테두리·바탕 + HIO 배지 */
+    --hio-line: #C88A14; --hio-soft: #FEF4DC; --hio-soft2: #FFF9E8; --hio-ink: #6B4500; --hio-badge-bg: #E0A422; --hio-badge-fg: #2B1B00;
     /* 코스 1등 강조 — 완료 👑 1등 · 진행 중 👑 */
     --lead: #8A5A00; --lead-soft: #FFF4D6; --lead-ink: #6B4500; --lead-line: #C88A14; --lead-badge-fg: #FFFFFF;
     /* 코스 색 — 대한파크골프협회 규정(적·청·황·백 반복): A적 B청 C황 D백 E적 F청 */
@@ -64,6 +66,7 @@
       --ed4-ink: #FFFFFF; --ed4-bg: rgba(255, 255, 255, 0.12); --ed4-line: #FFFFFF;
       --rank-blue: #4A90E2; --rank-blue-soft: #12253D; --rank-blue-ink: #C6DEFF; --rank-on-blue: #08192B;
       --ob-line: #A78BFA; --ob-soft: #2A1E4A; --ob-ink: #E4DBFF; --ob-badge-bg: #C4B5FD; --ob-badge-fg: #1E1042;
+      --hio-line: #F0B43B; --hio-soft: #3A2A0A; --hio-soft2: #2E2208; --hio-ink: #FFE2A6; --hio-badge-bg: #F0B43B; --hio-badge-fg: #2B1B00;
       --lead: #F0B43B; --lead-soft: #332710; --lead-ink: #FFE2A6; --lead-line: #F0B43B; --lead-badge-fg: #1B1400;
       --c-red: #D42A3C;    --c-red-soft: #3A151A; --c-red-ink: #FF9EA6; --c-red-line: #D42A3C;
       --c-blue: #2E6FD0;   --c-blue-soft: #12253D; --c-blue-ink: #9CC5FF; --c-blue-line: #2E6FD0;
@@ -980,7 +983,7 @@
     transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease;
   }
   .key-btn[data-val="10"] {
-    grid-column: span 2;
+    grid-column: span 1;
     letter-spacing: 0.02em;
   }
   /* OB 토글 키 — 10 옆 한 칸. 켜면(aria-pressed="true") 보라색으로 꽉 채워진다 */
@@ -1009,6 +1012,26 @@
     color: var(--ob-badge-fg);
     box-shadow: 0 0 0 2px var(--ob-line), 0 3px 12px rgba(124, 58, 237, 0.45);
     transform: translateY(1.5px) scale(0.98);
+  }
+  /* 홀인원 키 — 10 왼쪽 한 칸. 누르면 바로 1타 + 홀인원 표시로 기록된다(토글 아님) */
+  .key-btn.key-hio {
+    grid-column: span 1;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--hio-badge-fg);
+    border-color: var(--hio-line);
+    border-bottom-color: #9A6A0B;
+    background: linear-gradient(180deg, #FFE083 0%, #F0B43B 55%, #DE9A1C 100%);
+    box-shadow: 0 1px 2px rgba(154, 106, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .key-btn.key-hio:active {
+    background: linear-gradient(180deg, #FFD45E 0%, #E8A82E 60%, #D08F16 100%);
+    border-color: var(--hio-line);
+    border-bottom-width: 1px;
+    transform: translateY(1.5px);
   }
   .key-btn:focus { outline: none; }
   .key-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
@@ -1167,6 +1190,56 @@
     font-weight: 900;
     line-height: 1.3;
     letter-spacing: 0;
+  }
+  /* 홀인원 칸 — 금색 실선 테두리·바탕 + HIO 배지 (OB 보라 점선과 구분된다) */
+  .sc-table td.hio-cell {
+    position: relative;
+    outline: 2px solid var(--hio-line);
+    outline-offset: -2px;
+    background: var(--hio-soft);
+    color: var(--hio-ink);
+    font-weight: 900;
+    padding-top: calc(2px * var(--tz, 1));
+    padding-bottom: calc(2px * var(--tz, 1));
+  }
+  .hio-tag {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 1px;
+    padding: 0 2px;
+    border-radius: 4px;
+    background: var(--hio-badge-bg);
+    color: var(--hio-badge-fg);
+    font-family: 'Pretendard', sans-serif;
+    font-size: calc(7px * var(--tz, 1));
+    font-weight: 900;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  /* 선수 카드(현재 홀 큰 타수)의 홀인원 표시 */
+  .player-slot.hio-slot {
+    border: 2px solid var(--hio-line);
+    background: linear-gradient(165deg, var(--hio-soft2), var(--hio-soft));
+    box-shadow: 0 0 0 1px rgba(200, 138, 20, 0.22), 0 3px 10px rgba(200, 138, 20, 0.18);
+  }
+  .player-slot.hio-slot.active {
+    border-color: var(--hio-line);
+    box-shadow: 0 0 0 2px var(--hio-line), 0 2px 10px rgba(200, 138, 20, 0.35);
+  }
+  .player-score-big .hio-chip {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 1px;
+    padding: 0 4px;
+    border-radius: 5px;
+    background: var(--hio-badge-bg);
+    color: var(--hio-badge-fg);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   /* 코스 1등 — 완료된 코스는 '👑 1등', 진행 중인 코스는 '👑' (동점이면 모두) */
   .sc-table td.name-col.leader-col,
@@ -1811,8 +1884,9 @@
     .score-actions #btnCommitHole { font-size: 16px; }
     .keypad { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; padding: 7px; margin-bottom: 0; }
     .key-btn { height: 54px; font-size: 22px; border-radius: 12px; }
-    .key-btn[data-val="10"] { grid-column: span 2; }
+    .key-btn[data-val="10"] { grid-column: span 1; }
     .key-btn.key-ob { font-size: 19px; }
+    .key-btn.key-hio { font-size: 12px; letter-spacing: -0.04em; }
     .sc-table { font-size: calc(20px * var(--tz, 1)); }
     .sc-table th, .sc-table td { padding: calc(9px * var(--tz, 1)) calc(5px * var(--tz, 1)); }
     .sc-table thead th { font-size: calc(15px * var(--tz, 1)); padding: calc(8px * var(--tz, 1)) calc(4px * var(--tz, 1)); }
@@ -2072,7 +2146,7 @@
           <button class="btn btn-ghost" id="btnClearSlot">현재 칸 지우기</button>
           <button class="btn btn-primary" id="btnCommitHole">홀 기록 끝<br>다음 홀 ▶</button>
         </div>
-        <div class="keypad" id="keypad" role="group" aria-label="타수 숫자·OB 키패드">
+        <div class="keypad" id="keypad" role="group" aria-label="타수 숫자·홀인원·OB 키패드">
           <button class="key-btn" data-val="1">1</button>
           <button class="key-btn" data-val="2">2</button>
           <button class="key-btn" data-val="3">3</button>
@@ -2082,6 +2156,7 @@
           <button class="key-btn" data-val="7">7</button>
           <button class="key-btn" data-val="8">8</button>
           <button class="key-btn" data-val="9">9</button>
+          <button type="button" class="key-btn key-hio" id="keyHio" aria-label="홀인원 — 지금 차례 선수를 홀인원 1타로 기록">홀인원</button>
           <button class="key-btn" data-val="10">10</button>
           <button type="button" class="key-btn key-ob" id="keyOb" aria-pressed="false" aria-label="OB 적용 토글 — 켜면 다음에 누르는 타수에 OB가 붙어요">OB</button>
         </div>
@@ -2353,6 +2428,40 @@
     return course[h][p] === true;
   }
 
+  // 홀인원 여부 행렬 — hio[courseIdx][holeIdx][playerIdx] = true | false (같은 모양, 타수는 scores 에 1로 들어간다)
+  function makeEmptyHio(playerCount) {
+    return COURSES.map(() =>
+      Array.from({ length: HOLES_PER_COURSE }, () =>
+        Array.from({ length: playerCount }, () => false)
+      )
+    );
+  }
+
+  function ensureHioMatrix(round) {
+    if (!round || !Array.isArray(round.players)) return;
+    const n = round.players.length;
+    if (!Array.isArray(round.hio)) round.hio = makeEmptyHio(n);
+    for (let c = 0; c < COURSES.length; c++) {
+      if (!Array.isArray(round.hio[c])) round.hio[c] = [];
+      for (let h = 0; h < HOLES_PER_COURSE; h++) {
+        if (!Array.isArray(round.hio[c][h])) round.hio[c][h] = [];
+        for (let p = 0; p < n; p++) {
+          if (round.hio[c][h][p] !== true) round.hio[c][h][p] = false;
+        }
+        round.hio[c][h].length = n;
+      }
+      round.hio[c].length = HOLES_PER_COURSE;
+    }
+    round.hio.length = COURSES.length;
+  }
+
+  function isHioAt(round, c, h, p) {
+    if (!round || !Array.isArray(round.hio)) return false;
+    const course = round.hio[c];
+    if (!Array.isArray(course) || !Array.isArray(course[h])) return false;
+    return course[h][p] === true;
+  }
+
   // 같은 타수를 고친 횟수 → 색 (1회 적 · 2회 청 · 3회 황 · 4회 백, 5회째 다시 적)
   function editCountAt(round, c, h, p) {
     if (!round || !Array.isArray(round.edited)) return 0;
@@ -2380,16 +2489,19 @@
     return next;
   }
 
-  function setScoreWithEditFlag(c, h, p, newVal, isOb = false) {
+  function setScoreWithEditFlag(c, h, p, newVal, isOb = false, isHio = false) {
     if (!active) return;
     ensureEditedMatrix(active);
     ensureObMatrix(active);
+    ensureHioMatrix(active);
     const prev = active.scores[c][h][p];
     if (typeof prev === 'number' && newVal !== null && prev !== newVal) {
       bumpEditCount(active, c, h, p);
     }
     active.scores[c][h][p] = newVal;
-    active.ob[c][h][p] = newVal !== null && isOb === true;
+    const hioNow = newVal !== null && isHio === true;   // 홀인원은 1타로만 기록된다
+    active.ob[c][h][p] = newVal !== null && isOb === true && !hioNow;
+    active.hio[c][h][p] = hioNow;
   }
 
   function initNewRound(players) {
@@ -2400,7 +2512,8 @@
       players,
       scores: makeEmptyScores(players.length),
       edited: makeEmptyEdited(players.length),
-      ob: makeEmptyOb(players.length)
+      ob: makeEmptyOb(players.length),
+      hio: makeEmptyHio(players.length)
     };
     selectedCourse = 0;
     selectedHole = 0;
@@ -2819,6 +2932,7 @@
   function renderAll() {
     if (!active) return;
     ensureObMatrix(active);
+    ensureHioMatrix(active);
     disarmClearSlot();
     // 코스 색(--cc 계열 변수)을 먼저 정해 홀 번호 바·배지가 첫 프레임부터 같은 색으로 그려지게 한다.
     document.body.dataset.course = COURSES[selectedCourse];
@@ -2867,13 +2981,14 @@
     grid.innerHTML = active.players.map((name, i) => {
       const v = active.scores[selectedCourse][selectedHole][i];
       const ed = v != null ? editColorClass(active, selectedCourse, selectedHole, i) : '';
-      const ob = v != null && isObAt(active, selectedCourse, selectedHole, i);
+      const hio = v != null && isHioAt(active, selectedCourse, selectedHole, i);
+      const ob = v != null && !hio && isObAt(active, selectedCourse, selectedHole, i);
       return `
-        <div class="player-slot ${i === selectedPlayer ? 'active' : ''}${ob ? ' ob-slot' : ''}" data-p="${i}">
+        <div class="player-slot ${i === selectedPlayer ? 'active' : ''}${hio ? ' hio-slot' : ''}${ob ? ' ob-slot' : ''}" data-p="${i}">
           <div class="player-slot-top">
             <span class="player-name">${escapeHTML(name)}</span>
           </div>
-          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed}">${ob ? '<span class="ob-chip">OB</span>' : ''}${v == null ? '-' : v + '타'}</div>
+          <div class="player-score-big ${v == null ? 'empty' : ''} ${ed}">${hio ? '<span class="hio-chip">⛳ 홀인원</span>' : ob ? '<span class="ob-chip">OB</span>' : ''}${v == null ? '-' : v + '타'}</div>
           <div class="player-total">누적 ${totals[i].sum}타</div>
         </div>
       `;
@@ -2939,6 +3054,7 @@
   // curHole·curPlayer >= 0 이면 그 홀 열(과 그 선수 칸)을 '지금 입력 중'으로 강조한다
   function buildCourseTableHTML(round, cIdx, interactive = false, curHole = -1, curPlayer = -1) {
     ensureObMatrix(round);
+    ensureHioMatrix(round);
     const totals = calcCourseTotals(round, cIdx);
     const lead = calcCourseLeaders(round, cIdx);
     const leadBadge = lead.done ? '👑 1등' : '👑';
@@ -2948,10 +3064,11 @@
       const cells = Array.from({ length: 9 }, (_, h) => {
         const v = round.scores[cIdx][h][pIdx];
         const ed = v != null ? editColorClass(round, cIdx, h, pIdx) : '';
-        const ob = v != null && isObAt(round, cIdx, h, pIdx);
+        const hio = v != null && isHioAt(round, cIdx, h, pIdx);
+        const ob = v != null && !hio && isObAt(round, cIdx, h, pIdx);
         const attrs = interactive ? `data-h="${h}" data-p="${pIdx}" style="cursor:pointer;"` : '';
-        const cls = [ed, ob ? 'ob-cell' : '', h === curHole ? 'cur-hole-cell' : '', h === curHole && pIdx === curPlayer ? 'cur-cell' : ''].filter(Boolean).join(' ');
-        return `<td${cls ? ` class="${cls}"` : ''} ${attrs}>${ob ? '<span class="ob-tag">OB</span>' : ''}${v == null ? '·' : v}</td>`;
+        const cls = [ed, hio ? 'hio-cell' : '', ob ? 'ob-cell' : '', h === curHole ? 'cur-hole-cell' : '', h === curHole && pIdx === curPlayer ? 'cur-cell' : ''].filter(Boolean).join(' ');
+        return `<td${cls ? ` class="${cls}"` : ''} ${attrs}>${hio ? '<span class="hio-tag">HIO</span>' : ob ? '<span class="ob-tag">OB</span>' : ''}${v == null ? '·' : v}</td>`;
       }).join('');
       const nameCls = `name-col${isLeader ? ' leader-col' : ''}`;
       const sumCls = `sum-col${isLeader ? ' leader-sum' : ''}`;
@@ -3084,6 +3201,7 @@
   // Save Round & Update Lowest Score Memorial
   function saveRoundWithVenue(venue) {
     ensureObMatrix(active);
+    ensureHioMatrix(active);
     const cleanVenue = venue.trim() || '이름 없는 구장';
     const totals = calcGrandTotals(active);
     const filledHoles = countFilledHoles(active);
@@ -3101,6 +3219,7 @@
       scores: active.scores,
       edited: active.edited || makeEmptyEdited(active.players.length),
       ob: active.ob || makeEmptyOb(active.players.length),
+      hio: active.hio || makeEmptyHio(active.players.length),
       filledHoles,
       totals: totals.map(t => t.sum),
       courseTotals: computeCourseTotals(active)
@@ -3721,19 +3840,21 @@
     };
   })();
 
-  function recordSingleScoreAndStep(val) {
+  function recordSingleScoreAndStep(val, isHio = false) {
     if (!active) return;
-    const useOb = obPending;   // OB를 켜 두었으면 이 칸에만 OB를 붙인다
+    const useOb = isHio ? false : obPending;   // OB를 켜 두었으면 이 칸에만 OB를 붙인다. 홀인원이면 OB 토글을 무시하고 끈다
     obPending = false;         // 그리고 토글은 저절로 꺼진다
-    setScoreWithEditFlag(selectedCourse, selectedHole, selectedPlayer, val, useOb);
+    const who = active.players[selectedPlayer];
+    setScoreWithEditFlag(selectedCourse, selectedHole, selectedPlayer, isHio ? 1 : val, useOb, isHio);
     saveJSON(K_ACTIVE, active);
     if (selectedPlayer < active.players.length - 1) {
       selectedPlayer++;
       renderAll();
+      if (isHio) showToast(`⛳ ${who} 홀인원!`);
     } else {
       const holeLabel = `${COURSES[selectedCourse]}코스 ${selectedHole + 1}홀`;
       advanceHole();
-      showToast(`${holeLabel} 완료 · 다음 홀로 이동`);
+      showToast(isHio ? `${holeLabel} 완료 · ⛳ ${who} 홀인원!` : `${holeLabel} 완료 · 다음 홀로 이동`);
     }
   }
 
@@ -3747,6 +3868,12 @@
     obPending = !obPending;
     paintObKey();
     showToast(obPending ? 'OB 켜짐 — 기록할 타수를 누르세요' : 'OB 꺼짐');
+  };
+
+  // 홀인원 — 누르면 곧바로 1타 + 홀인원 표시로 기록한다(토글 아님). 켜져 있던 OB 토글은 풀린다.
+  document.getElementById('keyHio').onclick = () => {
+    if (!active) { showToast('라운딩을 먼저 시작해 주세요.'); return; }
+    recordSingleScoreAndStep(1, true);
   };
 
   // Physical / external keyboard 1~8 support when no input is focused
@@ -3799,6 +3926,8 @@
     active.scores[selectedCourse][selectedHole][selectedPlayer] = null;
     ensureObMatrix(active);
     active.ob[selectedCourse][selectedHole][selectedPlayer] = false;
+    ensureHioMatrix(active);
+    active.hio[selectedCourse][selectedHole][selectedPlayer] = false;
         saveJSON(K_ACTIVE, active);
     renderAll();
     showToast('이 칸의 타수를 지웠어요.');
