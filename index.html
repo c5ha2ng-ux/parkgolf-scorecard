@@ -980,8 +980,35 @@
     transition: transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease;
   }
   .key-btn[data-val="10"] {
-    grid-column: 1 / -1;
+    grid-column: span 2;
     letter-spacing: 0.02em;
+  }
+  /* OB 토글 키 — 10 옆 한 칸. 켜면(aria-pressed="true") 보라색으로 꽉 채워진다 */
+  .key-btn.key-ob {
+    grid-column: span 1;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--ob-ink);
+    border-color: var(--ob-line);
+    background: var(--surface);
+  }
+  .key-btn.key-ob:active {
+    background: var(--ob-soft);
+    border-color: var(--ob-line);
+    border-bottom-width: 1px;
+    color: var(--ob-ink);
+    transform: translateY(1.5px);
+  }
+  .key-btn.key-ob[aria-pressed="true"],
+  .key-btn.key-ob[aria-pressed="true"]:active {
+    background: var(--ob-badge-bg);
+    border-color: var(--ob-badge-bg);
+    border-bottom-color: rgba(30, 16, 66, 0.55);
+    color: var(--ob-badge-fg);
+    box-shadow: 0 0 0 2px var(--ob-line), 0 3px 12px rgba(124, 58, 237, 0.45);
+    transform: translateY(1.5px) scale(0.98);
   }
   .key-btn:focus { outline: none; }
   .key-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
@@ -1782,9 +1809,10 @@
     .score-actions { flex-direction: row; align-items: center; }
     .score-actions .btn { height: 52px; flex: 1 1 0; font-size: 15px; padding: 0 12px; }
     .score-actions #btnCommitHole { font-size: 16px; }
-    .keypad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 7px; margin-bottom: 0; }
+    .keypad { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; padding: 7px; margin-bottom: 0; }
     .key-btn { height: 54px; font-size: 22px; border-radius: 12px; }
-    .key-btn[data-val="10"] { grid-column: auto; }
+    .key-btn[data-val="10"] { grid-column: span 2; }
+    .key-btn.key-ob { font-size: 19px; }
     .sc-table { font-size: calc(20px * var(--tz, 1)); }
     .sc-table th, .sc-table td { padding: calc(9px * var(--tz, 1)) calc(5px * var(--tz, 1)); }
     .sc-table thead th { font-size: calc(15px * var(--tz, 1)); padding: calc(8px * var(--tz, 1)) calc(4px * var(--tz, 1)); }
@@ -2044,7 +2072,7 @@
           <button class="btn btn-ghost" id="btnClearSlot">현재 칸 지우기</button>
           <button class="btn btn-primary" id="btnCommitHole">홀 기록 끝<br>다음 홀 ▶</button>
         </div>
-        <div class="keypad" id="keypad" role="group" aria-label="타수 숫자 키패드">
+        <div class="keypad" id="keypad" role="group" aria-label="타수 숫자·OB 키패드">
           <button class="key-btn" data-val="1">1</button>
           <button class="key-btn" data-val="2">2</button>
           <button class="key-btn" data-val="3">3</button>
@@ -2055,6 +2083,7 @@
           <button class="key-btn" data-val="8">8</button>
           <button class="key-btn" data-val="9">9</button>
           <button class="key-btn" data-val="10">10</button>
+          <button type="button" class="key-btn key-ob" id="keyOb" aria-pressed="false" aria-label="OB 적용 토글 — 켜면 다음에 누르는 타수에 OB가 붙어요">OB</button>
         </div>
       </div>
       <button type="button" class="scroll-cue" id="scrollCue" aria-label="아래로 내려 코스 점수표 확인">
@@ -2245,6 +2274,7 @@
   let selectedCourse = 0; // 0..5
   let selectedHole = 0;   // 0..8
   let selectedPlayer = 0; // 0..players.length-1
+  let obPending = false;  // OB 토글 — 켜 두면 다음에 누르는 숫자 한 칸에만 OB가 붙고 저절로 꺼진다
   let recognition = null;
   let isListening = false;
   let setupRecognition = null;
@@ -2363,6 +2393,7 @@
   }
 
   function initNewRound(players) {
+    obPending = false;
     active = {
       id: 'r_' + Date.now(),
       startedAt: new Date().toISOString(),
@@ -2431,6 +2462,8 @@
 
   function applyVoiceCommand(rawText, fromDictate = false) {
     if (!active) return;
+    obPending = false;
+    paintObKey();
     const { numbers, obs = [], hasEnd } = parseSpokenText(rawText);
     const logEl = document.getElementById('voiceLog');
     logEl.textContent = `인식됨: "${rawText}"`;
@@ -2576,6 +2609,7 @@
   }
 
   function advanceHole() {
+    obPending = false;   // 홀이 바뀌면 OB 토글은 저절로 꺼진다
     let moved = false;
     let newCourse = false;
     if (selectedHole < HOLES_PER_COURSE - 1) {
@@ -2804,6 +2838,7 @@
           selectedHole = firstOpenHole(cIdx);
         }
         selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
+        obPending = false;
         renderAll();
       };
     });
@@ -2818,6 +2853,7 @@
       btn.onclick = () => {
         selectedHole = +btn.dataset.h;
         selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
+        obPending = false;
         renderAll();
       };
     });
@@ -2843,7 +2879,8 @@
       `;
     }).join('');
     grid.querySelectorAll('.player-slot').forEach(el => {
-      el.onclick = () => { selectedPlayer = +el.dataset.p; renderAll(); };
+      // 선수 카드 탭 = 그 칸 수정 모드 → 남아 있던 OB 토글은 끈다
+      el.onclick = () => { selectedPlayer = +el.dataset.p; obPending = false; renderAll(); };
     });
 
     // 맨 아래 코스별 점수표 — 이번 라운딩에 1타라도 들어간 코스 + 지금 치는 코스를 A→F 순서로 모두 보여준다
@@ -2865,12 +2902,21 @@
         if (block && block.dataset.c != null) selectedCourse = +block.dataset.c;
         selectedHole = +td.dataset.h;
         selectedPlayer = +td.dataset.p;
+        obPending = false;
         renderAll();
       };
     });
 
     renderSavedLists();
+    paintObKey();
     if (window.__paintScrollCue) window.__paintScrollCue();
+  }
+
+  // OB 토글 버튼 모양 — 켜짐(aria-pressed=true)이면 보라색으로 꽉 채운다
+  function paintObKey() {
+    const b = document.getElementById('keyOb');
+    if (!b) return;
+    b.setAttribute('aria-pressed', obPending ? 'true' : 'false');
   }
 
   // 코스 1등 계산 — 9홀 × 전원이 끝나면 완료 1등(done), 진행 중이면 지금까지 합계가 가장 적은 현재 1등(winners).
@@ -3677,7 +3723,9 @@
 
   function recordSingleScoreAndStep(val) {
     if (!active) return;
-    setScoreWithEditFlag(selectedCourse, selectedHole, selectedPlayer, val);
+    const useOb = obPending;   // OB를 켜 두었으면 이 칸에만 OB를 붙인다
+    obPending = false;         // 그리고 토글은 저절로 꺼진다
+    setScoreWithEditFlag(selectedCourse, selectedHole, selectedPlayer, val, useOb);
     saveJSON(K_ACTIVE, active);
     if (selectedPlayer < active.players.length - 1) {
       selectedPlayer++;
@@ -3689,9 +3737,17 @@
     }
   }
 
-  document.getElementById('keypad').querySelectorAll('.key-btn').forEach(btn => {
+  document.getElementById('keypad').querySelectorAll('.key-btn[data-val]').forEach(btn => {
     btn.onclick = () => recordSingleScoreAndStep(+btn.dataset.val);
   });
+
+  // OB 토글 — 켜면 다음 숫자 한 칸에 OB가 붙고, 다시 누르면 꺼진다
+  document.getElementById('keyOb').onclick = () => {
+    if (!active) { showToast('라운딩을 먼저 시작해 주세요.'); return; }
+    obPending = !obPending;
+    paintObKey();
+    showToast(obPending ? 'OB 켜짐 — 기록할 타수를 누르세요' : 'OB 꺼짐');
+  };
 
   // Physical / external keyboard 1~8 support when no input is focused
   document.addEventListener('keydown', (e) => {
@@ -3701,6 +3757,11 @@
     if (/^[1-9]$/.test(e.key)) {
       e.preventDefault();
       recordSingleScoreAndStep(+e.key);
+    } else if (/^[oOㅐ]$/.test(e.key) && active) {
+      e.preventDefault();
+      obPending = !obPending;
+      paintObKey();
+      showToast(obPending ? 'OB 켜짐 — 기록할 타수를 누르세요' : 'OB 꺼짐');
     }
   });
 
@@ -3715,6 +3776,7 @@
   }
   document.getElementById('btnClearSlot').onclick = () => {
     if (!active) return;
+    if (obPending) { obPending = false; paintObKey(); }
     const btn = document.getElementById('btnClearSlot');
     const hasVal = typeof active.scores[selectedCourse][selectedHole][selectedPlayer] === 'number';
     if (!hasVal) {
