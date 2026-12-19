@@ -3614,6 +3614,16 @@ table.sum-table {
   min-height: 54px;
   font-size: 17px;
   font-weight: 800;
+  text-decoration: none;
+}
+.send-image-btn[aria-disabled="true"] {
+  opacity: 0.55;
+}
+.send-after-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 8px 0 0;
 }
 /* 공유 창이 안 열렸을 때의 대비책 상자 — 이미지 저장·성적 글 복사 */
 .send-fallback {
@@ -3628,7 +3638,13 @@ table.sum-table {
   font-weight: 700;
   color: var(--ink);
   line-height: 1.5;
+  cursor: pointer;
+}
+.send-fallback[open] .send-fallback-title {
   margin-bottom: 8px;
+}
+.send-fallback:not([open]) {
+  padding: 8px 12px;
 }
 .send-fallback-btns {
   display: flex;
@@ -3696,6 +3712,21 @@ table.sum-table {
   .sc-table td.name-col {
     font-size: 17px;
   }
+}
+
+/* ── 피클 앱 하단 바로가기·홈 인디케이터를 피하는 모달 여백 ── */
+.modal-backdrop {
+  padding: 16px 16px calc(84px + env(safe-area-inset-bottom, 0px));
+}
+.modal-backdrop > .modal {
+  max-height: 100%;
+}
+#rulesModal {
+  padding: 10px 10px calc(84px + env(safe-area-inset-bottom, 0px));
+}
+#rulesModal > .rules-sheet {
+  height: 100%;
+  max-height: 100%;
 }
 </style>
 </head>
@@ -3945,7 +3976,7 @@ table.sum-table {
 <div class="modal-backdrop" id="sendScoreModal">
   <div class="modal">
     <h2>오늘 성적 자료전송</h2>
-    <p class="sub">아래 성적표 이미지를 <strong>자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — 보내실 앱과 받는 분을 골라 주세요(자동 전송은 안 돼요). 이미지에는 같이 친 선수 전원의 기록이 그대로 들어가요. 공유 창이 안 열리면 이미지 저장과 성적 글 복사가 아래에 떠요.</p>
+    <p class="sub">아래 성적표 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 같이 친 선수 전원의 기록이 그대로 들어가요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>로 성적을 글자로 보내실 수 있어요.</p>
     <div id="sendScoreList"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button class="btn btn-ghost" style="flex:1;" id="btnCloseSendScore">닫기</button>
@@ -5870,7 +5901,7 @@ table.sum-table {
       sendBox.innerHTML = `
         <div class="summary-block">
           <div class="summary-title">성적 자료전송</div>
-          <div class="send-note">자료전송을 누르면 기록된 화면 그대로 만든 성적표 이미지를 기기 공유 창으로 보낼 수 있어요. 이미지에는 같이 친 선수 전원의 기록이 들어가요. 공유 창이 안 열리면 이미지 저장과 성적 글 복사가 아래에 떠요.</div>
+          <div class="send-note">📤 자료전송을 누르면 기록된 화면 그대로 만든 성적표 이미지가 공유 창으로 열려요. <strong>카카오톡</strong>을 골라 보내 주세요. 이미지에는 같이 친 선수 전원의 기록이 들어가요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>를 이용해 주세요.</div>
           ${buildSendBoxHTML(item)}
         </div>`;
       bindSendBox(sendBox, item, () => {
@@ -6885,8 +6916,8 @@ table.sum-table {
   // ── 선수 목록(이름·연락처)과 성적 자료전송(성적표 이미지) ──
   // 연락처는 백엔드(kv contacts)에만 저장하고 외부로 보내지 않는다.
   // 자료전송은 기록된 화면 그대로 만든 성적표 이미지를 기기 공유 창
-  // (navigator.share 파일 공유)으로 보낸다. 공유가 안 되면 이미지 저장과
-  // 성적 글 복사를 대비책으로 보여 준다(자동 전송은 안 된다).
+  // (<a download> blob 링크 또는 navigator.share 파일 공유)으로 보낸다.
+  // 공유가 안 되면 이미지 저장과 성적 글 복사를 대비책으로 보여 준다(자동 전송은 안 된다).
   function contactForName(name) {
     const key = String(name || '').trim();
     if (!key) return null;
@@ -7481,7 +7512,10 @@ table.sum-table {
   }
 
   // 자료전송 상자 — 받는 분 확인(이름·전화번호), 성적표 이미지 미리보기,
-  // 자료전송 버튼 하나. 공유가 안 되면 아래에 대비책이 뜬다.
+  // 📤 자료전송 링크 하나. 링크는 성적표 이미지의 blob: 주소를 가진
+  // <a download> 로, 누르면 기기의 공유 창(카카오톡·메시지·이미지 저장)이 열린다.
+  // 공유 창이 안 열렸을 때를 위해 성적 글 복사·이미지 저장을 접어 둔
+  // 대비책 상자를 아래에 함께 둔다.
   function buildSendBoxHTML(round) {
     const recipients = round.players.map(name => {
       const contact = contactForName(name);
@@ -7496,42 +7530,60 @@ table.sum-table {
         <img class="send-preview-img" alt="보낼 성적표 이미지 미리보기">
         <div class="send-preview-loading">성적표 이미지를 만드는 중…</div>
       </div>
-      <button type="button" class="btn btn-primary send-image-btn" aria-label="성적표 이미지 자료전송">📤 자료전송</button>
-      <div class="send-fallback hidden"></div>
+      <a class="btn btn-primary send-image-btn" role="button" download aria-disabled="true" aria-label="성적표 이미지 자료전송">📤 자료전송</a>
+      <div class="send-after-note">누르면 기기 공유 창이 열려요. <strong>카카오톡</strong>을 골라 보내 주세요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>로 성적을 글자로 보내실 수 있어요.</div>
+      <details class="send-fallback">
+        <summary class="send-fallback-title">공유 창이 안 열렸나요? — 성적 글 복사 · 이미지 저장</summary>
+        <div class="send-fallback-btns">
+          <a class="btn btn-primary btn-sm send-fallback-save hidden" download aria-label="성적표 이미지 저장">🖼️ 이미지 저장</a>
+          <button type="button" class="btn btn-ghost btn-sm send-fallback-copy">성적 글 복사</button>
+        </div>
+        <textarea class="send-fallback-text" readonly rows="7" aria-label="복사할 성적 글"></textarea>
+      </details>
     `;
   }
 
-  // 공유 창이 안 열렸을 때의 대비책 — 이미지 저장과 성적 글 복사.
-  function showSendFallback(container, round, blob) {
+  // 성적 글 복사 — 클립보드가 막히면 글 상자를 선택해 직접 복사하게 한다.
+  async function copyScoreText(text, area) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('성적 글을 복사했어요. 카톡에 붙여넣어 보내 주세요.');
+      return;
+    } catch {}
+    let done = false;
+    try {
+      if (area) { area.focus(); area.select(); done = document.execCommand('copy'); }
+    } catch {}
+    showToast(done ? '성적 글을 복사했어요. 카톡에 붙여넣어 보내 주세요.' : '글을 길게 눌러 복사해 주세요.');
+  }
+
+  // 대비책 상자 — blob 주소가 준비되면 이미지 저장 링크에 붙이고 성적 글을 채운다.
+  function fillSendFallback(container, round, blobUrl) {
     const box = container.querySelector('.send-fallback');
-    if (!box || box.dataset.shown) return;
-    box.dataset.shown = '1';
-    box.classList.remove('hidden');
+    if (!box) return;
     const text = buildScoreText(round);
-    const saveBtn = blob
-      ? `<a class="btn btn-primary btn-sm send-fallback-save" href="${URL.createObjectURL(blob)}" download="${escapeHTML(scoreImageFileName(round))}" aria-label="성적표 이미지 저장">🖼️ 이미지 저장</a>`
-      : '';
-    box.innerHTML = `
-      <div class="send-fallback-title">공유 창이 안 열렸어요. 이미지를 저장해서 보내거나, 성적 글을 복사해 보내 주세요.${blob ? ' 저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.' : ''}</div>
-      <div class="send-fallback-btns">
-        ${saveBtn}
-        <button type="button" class="btn btn-ghost btn-sm send-fallback-copy">성적 글 복사</button>
-      </div>
-      <textarea class="send-fallback-text" readonly rows="7" aria-label="복사할 성적 글">${escapeHTML(text)}</textarea>`;
     const area = box.querySelector('.send-fallback-text');
-    box.querySelector('.send-fallback-copy').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('성적 글을 복사했어요. 붙여넣어 보내세요.');
-      } catch {
-        area.focus();
-        area.select();
-        let done = false;
-        try { done = document.execCommand('copy'); } catch {}
-        showToast(done ? '성적 글을 복사했어요. 붙여넣어 보내세요.' : '글을 길게 눌러 복사해 주세요.');
-      }
-    };
-    box.scrollIntoView({ block: 'nearest' });
+    if (area && area.value !== text) area.value = text;
+    if (blobUrl) {
+      box.querySelectorAll('.send-fallback-save').forEach(a => {
+        a.href = blobUrl;
+        a.download = scoreImageFileName(round);
+        a.classList.remove('hidden');
+      });
+    }
+    const copyBtn = box.querySelector('.send-fallback-copy');
+    if (copyBtn && !copyBtn.dataset.bound) {
+      copyBtn.dataset.bound = '1';
+      copyBtn.onclick = () => copyScoreText(text, box.querySelector('.send-fallback-text'));
+    }
+  }
+
+  // 공유 창이 안 열렸을 때 대비책 상자를 펼친다.
+  function openSendFallback(container) {
+    const box = container.querySelector('.send-fallback');
+    if (!box) return;
+    box.open = true;
+    try { box.scrollIntoView({ block: 'nearest' }); } catch {}
   }
 
   function canShareScoreFile(file) {
@@ -7540,31 +7592,6 @@ table.sum-table {
       try { return navigator.canShare({ files: [file] }); } catch { return false; }
     }
     return true;
-  }
-
-  // 자료전송 — 성적표 이미지를 기기 공유 창으로 보낸다.
-  // 공유 창에서 보내실 앱과 받는 분을 직접 고른다.
-  async function shareScoreImage(container, round, blob) {
-    if (!blob) {
-      showToast('이미지를 만드는 중이에요. 잠시 후 다시 눌러 주세요.');
-      return;
-    }
-    const file = new File([blob], scoreImageFileName(round), { type: 'image/png' });
-    if (!canShareScoreFile(file)) {
-      showSendFallback(container, round, blob);
-      return;
-    }
-    try {
-      await navigator.share({
-        files: [file],
-        title: '오늘 파크골프 성적',
-        text: buildScoreText(round)
-      });
-    } catch (e) {
-      // 공유 창을 그냥 닫은 경우(AbortError)는 조용히 넘어간다.
-      if (e && e.name === 'AbortError') return;
-      showSendFallback(container, round, blob);
-    }
   }
 
   function bindSendBox(container, round, onGoPlayers) {
@@ -7577,22 +7604,59 @@ table.sum-table {
     const img = container.querySelector('.send-preview-img');
     const loading = container.querySelector('.send-preview-loading');
     const btn = container.querySelector('.send-image-btn');
+    const fallback = container.querySelector('.send-fallback');
     let blob = null;
+
+    fillSendFallback(container, round, null);
+
+    // 📤 자료전송 — 모바일 브라우저(Safari·Chrome)에서는 navigator.share 로
+    // 성적표 이미지를 공유한다. files 와 함께 text 를 넘기면 일부 카톡 공유에서
+    // 이미지가 빠질 수 있어 files·title 만 넘긴다. 공유가 안 되면 <a download>
+    // 기본 동작(이미지 저장)과 대비책 상자로 넘어간다.
+    if (btn) btn.onclick = async (e) => {
+      if (!blob) {
+        e.preventDefault();
+        showToast('성적표 이미지를 만드는 중이에요. 잠시 후 다시 눌러 주세요.');
+        return;
+      }
+      const file = new File([blob], scoreImageFileName(round), { type: 'image/png' });
+      if (canShareScoreFile(file)) {
+        e.preventDefault();
+        try {
+          await navigator.share({ files: [file], title: '오늘 파크골프 성적' });
+        } catch (err) {
+          // 공유 창을 그냥 닫은 경우(AbortError)는 조용히 넘어간다.
+          if (err && err.name === 'AbortError') return;
+          openSendFallback(container);
+          showToast('공유 창이 안 열렸어요. 이미지 저장이나 성적 글 복사로 보내 주세요.');
+        }
+        return;
+      }
+      openSendFallback(container);
+      showToast('이미지를 저장하거나 성적 글을 복사해서 보내 주세요.');
+    };
+
     scoreImageBlob(round).then(b => {
       blob = b;
       if (b && img) {
-        img.src = URL.createObjectURL(b);
+        const url = URL.createObjectURL(b);
+        img.src = url;
         img.classList.add('ready');
         if (loading) loading.remove();
-        // 파일 공유가 안 되는 환경이면 대비책을 미리 보여 준다.
+        fillSendFallback(container, round, url);
+        if (btn) {
+          btn.href = url;
+          btn.download = scoreImageFileName(round);
+          btn.removeAttribute('aria-disabled');
+        }
+
         const file = new File([b], scoreImageFileName(round), { type: 'image/png' });
-        if (!canShareScoreFile(file)) showSendFallback(container, round, b);
+        if (!canShareScoreFile(file)) openSendFallback(container);
       } else if (loading) {
         loading.textContent = '이미지를 만들지 못했어요. 아래 성적 글 복사를 이용해 주세요.';
-        showSendFallback(container, round, null);
+        if (fallback) fallback.open = true;
       }
     });
-    if (btn) btn.onclick = () => shareScoreImage(container, round, blob);
   }
 
   // 선수 탭으로 이동해 이름 칸을 미리 채운다(연락처 저장 안내에서 온 경우).
