@@ -4052,6 +4052,7 @@ table.sum-table {
 </div>
 
 <audio id="sfxNextHole" src="next-hole.mp3" preload="auto" playsinline style="display:none"></audio>
+<audio id="sfxFirework" src="firework.mp3" preload="auto" playsinline style="display:none"></audio>
 <div class="hole-flash" id="holeFlash" aria-hidden="true">
   <span class="hf-ring"></span>
   <span class="hf-ring hf-ring-2"></span>
@@ -4602,72 +4603,109 @@ table.sum-table {
     if (newVal === 1 && prev !== 1 && !isOb) celebrateHoleInOne(celebrateDelayMs);
   }
 
-  // 홀인원 폭죽 소리 — 파일 없이 WebAudio로 바로 만든다.
-  // 누르는 동작 안에서 바로 재생해 휴대폰에서도 막히지 않고, 다음 홀
-  // 소리(mp3)와 따로 재생돼 겹쳐도 서로 끊기지 않는다. 효과음을 꺼 두면 같이 쉰다.
+  // 홀인원 폭죽 소리 — 실제 효과음 파일(firework.mp3, <audio id="sfxFirework">)로 낸다.
+  // 아이폰 피클 앱(iOS WKWebView)은 스크립트가 만드는 WebAudio(AudioContext) 소리가
+  // 들리지 않고, 탭이 끝난 뒤 setTimeout 안에서 재생하면 막히기도 한다.
+  // 다음 홀 소리와 같은 <audio> 로 재생하고, 첫 탭에서 unlockSfx()가 무음으로 미리
+  // 재생해 잠금을 풀어 두므로 잠시 뒤 자동으로 터지는 경우에도 소리가 난다.
+  // 효과음을 꺼 두면 같이 쉰다. <audio> 재생이 실패하면(파일을 못 읽을 때 등)
+  // WebAudio 로 대신 낸다.
   let fireworkCtx = null;
   let fireworkNoise = null;
+  let fireworkUnlockToken = 0;
+  const sfxFireworkEl = document.getElementById('sfxFirework');
+  if (sfxFireworkEl) sfxFireworkEl.volume = 1.0;
+
   function playFireworkSound() {
     if (!sfxOn) return;
+    if (sfxFireworkEl) {
+      fireworkUnlockToken++;  // 잠금 해제용 무음 재생이 뒤늦게 끼어들지 않게
+      sfxUnlocked = true;
+      try {
+        sfxFireworkEl.muted = false;
+        sfxFireworkEl.currentTime = 0;
+        const p = sfxFireworkEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {}).catch(() => playFireworkWebAudio());
+        }
+        return;
+      } catch (e) {}
+    }
+    playFireworkWebAudio();
+  }
+
+  // WebAudio 대비책 — 폭죽 파일을 재생하지 못했을 때만 쓴다.
+  function playFireworkWebAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!fireworkCtx) fireworkCtx = new AC();
       const ctx = fireworkCtx;
-      if (ctx.state === 'suspended') ctx.resume();
-      const t0 = ctx.currentTime;
-      if (!fireworkNoise) {
-        const len = Math.floor(ctx.sampleRate * 0.6);
-        fireworkNoise = ctx.createBuffer(1, len, ctx.sampleRate);
-        const data = fireworkNoise.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-      }
-      const master = ctx.createGain();
-      master.gain.value = 0.9;
-      const comp = ctx.createDynamicsCompressor();
-      master.connect(comp);
-      comp.connect(ctx.destination);
-      const noiseBurst = (at, dur, type, freqFrom, freqTo, peak) => {
-        const src = ctx.createBufferSource();
-        src.buffer = fireworkNoise;
-        src.loop = true;
-        const filter = ctx.createBiquadFilter();
-        filter.type = type;
-        filter.Q.value = type === 'bandpass' ? 6 : 0.7;
-        filter.frequency.setValueAtTime(freqFrom, at);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqTo), at + dur);
-        const gain = ctx.createGain();
-        gain.gain.setValueAtTime(0.0001, at);
-        gain.gain.exponentialRampToValueAtTime(peak, at + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-        src.connect(filter);
-        filter.connect(gain);
-        gain.connect(master);
-        src.start(at, Math.random());
-        src.stop(at + dur + 0.05);
+      const schedule = () => {
+        const t0 = ctx.currentTime + 0.005;
+        if (!fireworkNoise) {
+          const len = Math.floor(ctx.sampleRate * 0.6);
+          fireworkNoise = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = fireworkNoise.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        const master = ctx.createGain();
+        master.gain.value = 0.9;
+        const comp = ctx.createDynamicsCompressor();
+        master.connect(comp);
+        comp.connect(ctx.destination);
+        const noiseBurst = (at, dur, type, freqFrom, freqTo, peak) => {
+          const src = ctx.createBufferSource();
+          src.buffer = fireworkNoise;
+          src.loop = true;
+          const filter = ctx.createBiquadFilter();
+          filter.type = type;
+          filter.Q.value = type === 'bandpass' ? 6 : 0.7;
+          filter.frequency.setValueAtTime(freqFrom, at);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqTo), at + dur);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(master);
+          src.start(at, Math.random() * 0.3);   // 버퍼(0.6초) 안쪽에서만 시작한다
+          src.stop(at + dur + 0.05);
+        };
+        // 펑 — 낮게 터지는 폭죽 소리
+        noiseBurst(t0, 0.32, 'lowpass', 3200, 120, 0.9);
+        const boom = ctx.createOscillator();
+        boom.type = 'sine';
+        boom.frequency.setValueAtTime(160, t0);
+        boom.frequency.exponentialRampToValueAtTime(42, t0 + 0.26);
+        const boomGain = ctx.createGain();
+        boomGain.gain.setValueAtTime(0.0001, t0);
+        boomGain.gain.exponentialRampToValueAtTime(0.85, t0 + 0.015);
+        boomGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+        boom.connect(boomGain);
+        boomGain.connect(master);
+        boom.start(t0);
+        boom.stop(t0 + 0.34);
+        // 두 번째 작은 펑
+        noiseBurst(t0 + 0.1, 0.2, 'lowpass', 2400, 160, 0.45);
+        // 타닥타닥 — 불꽃 튀는 소리
+        for (let i = 0; i < 16; i++) {
+          const at = t0 + 0.04 + Math.random() * 0.34;
+          noiseBurst(at, 0.03 + Math.random() * 0.05, 'bandpass',
+            1800 + Math.random() * 4200, 1200, 0.12 + Math.random() * 0.2);
+        }
       };
-      // 펑 — 낮게 터지는 폭죽 소리
-      noiseBurst(t0, 0.32, 'lowpass', 3200, 120, 0.9);
-      const boom = ctx.createOscillator();
-      boom.type = 'sine';
-      boom.frequency.setValueAtTime(160, t0);
-      boom.frequency.exponentialRampToValueAtTime(42, t0 + 0.26);
-      const boomGain = ctx.createGain();
-      boomGain.gain.setValueAtTime(0.0001, t0);
-      boomGain.gain.exponentialRampToValueAtTime(0.85, t0 + 0.015);
-      boomGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
-      boom.connect(boomGain);
-      boomGain.connect(master);
-      boom.start(t0);
-      boom.stop(t0 + 0.34);
-      // 두 번째 작은 펑
-      noiseBurst(t0 + 0.1, 0.2, 'lowpass', 2400, 160, 0.45);
-      // 타닥타닥 — 불꽃 튀는 소리
-      for (let i = 0; i < 16; i++) {
-        const at = t0 + 0.04 + Math.random() * 0.34;
-        noiseBurst(at, 0.03 + Math.random() * 0.05, 'bandpass',
-          1800 + Math.random() * 4200, 1200, 0.12 + Math.random() * 0.2);
+      // 아이폰은 잠시 뒤 부를 때 AudioContext가 suspended 상태로 있을 수 있다.
+      // resume()이 끝난 다음에 스케줄링해야 소리가 난다.
+      if (ctx.state === 'suspended') {
+        const r = ctx.resume();
+        if (r && typeof r.then === 'function') {
+          r.then(schedule).catch(() => {});
+          return;
+        }
       }
+      schedule();
     } catch (e) {}
   }
 
@@ -4884,28 +4922,66 @@ table.sum-table {
 
   // 아이폰 웹뷰·Safari 는 사용자가 한 번 탭하기 전에는 소리를 내지 못한다.
   // 첫 탭에서 무음으로 한 번 재생해 잠금을 풀어 두면, 인원수가 차서 자동으로 넘어갈 때도 바로 소리가 난다.
+  // 다음 홀 소리(sfxNextHole)와 홀인원 폭죽 소리(sfxFirework) 둘 다 이 탭 안에서 풀어 둔다.
   function unlockSfx() {
-    if (!sfxEl || sfxUnlocked) return;
+    if (sfxUnlocked || (!sfxEl && !sfxFireworkEl)) return;
     sfxUnlocked = true;
-    const token = ++sfxUnlockToken;
-    try {
-      sfxEl.muted = true;
-      sfxEl.currentTime = 0;
-      const p = sfxEl.play();
-      const finish = () => {
-        if (token !== sfxUnlockToken) return;  // 그 사이 진짜 효과음을 재생했다
+    // 다음 홀 소리 — 무음으로 미리 재생해 잠금을 푼다
+    if (sfxEl) {
+      const token = ++sfxUnlockToken;
+      try {
+        sfxEl.muted = true;
+        sfxEl.currentTime = 0;
+        const p = sfxEl.play();
+        const finish = () => {
+          if (token !== sfxUnlockToken) return;  // 그 사이 진짜 효과음을 재생했다
+          sfxEl.muted = false;
+          try { sfxEl.pause(); sfxEl.currentTime = 0; } catch (e) {}
+        };
+        if (p && typeof p.then === 'function') {
+          p.then(finish).catch(() => { sfxEl.muted = false; sfxUnlocked = false; });
+        } else {
+          finish();
+        }
+      } catch (e) {
         sfxEl.muted = false;
-        try { sfxEl.pause(); sfxEl.currentTime = 0; } catch (e) {}
-      };
-      if (p && typeof p.then === 'function') {
-        p.then(finish).catch(() => { sfxEl.muted = false; sfxUnlocked = false; });
-      } else {
-        finish();
+        sfxUnlocked = false;
       }
-    } catch (e) {
-      sfxEl.muted = false;
-      sfxUnlocked = false;
     }
+    // 홀인원 폭죽 소리 — 다음 홀 소리와 똑같이 무음으로 미리 재생해 잠금을 푼다
+    if (sfxFireworkEl) {
+      const fToken = ++fireworkUnlockToken;
+      try {
+        sfxFireworkEl.muted = true;
+        sfxFireworkEl.currentTime = 0;
+        const fp = sfxFireworkEl.play();
+        const fFinish = () => {
+          if (fToken !== fireworkUnlockToken) return;  // 그 사이 진짜 폭죽 소리를 재생했다
+          sfxFireworkEl.muted = false;
+          try { sfxFireworkEl.pause(); sfxFireworkEl.currentTime = 0; } catch (e) {}
+        };
+        if (fp && typeof fp.then === 'function') {
+          fp.then(fFinish).catch(() => { sfxFireworkEl.muted = false; });
+        } else {
+          fFinish();
+        }
+      } catch (e) {
+        sfxFireworkEl.muted = false;
+      }
+    }
+    // WebAudio 대비책(fireworkCtx)도 이 탭 안에서 미리 깨워 두고, 무음 1샘플을 재생해 잠금을 푼다
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!fireworkCtx) fireworkCtx = new AC();
+        if (fireworkCtx.state === 'suspended') fireworkCtx.resume();
+        const silent = fireworkCtx.createBuffer(1, 1, fireworkCtx.sampleRate);
+        const src = fireworkCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(fireworkCtx.destination);
+        src.start(0);
+      }
+    } catch (e) {}
   }
 
   function playNextHoleSound() {
