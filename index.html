@@ -4023,7 +4023,10 @@ table.sum-table {
 <!-- Modal 2-3: 홀인원 기록 자료전송 (홀인원 기록 이미지) -->
 <div class="modal-backdrop" id="hioShareModal" role="dialog" aria-modal="true" aria-labelledby="hioShareTitle">
   <div class="modal">
-    <h2 id="hioShareTitle">🎯 홀인원 기록 자료전송</h2>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+      <h2 id="hioShareTitle" style="margin:0;">🎯 홀인원 기록 자료전송</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseHioShareTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="홀인원 기록 자료전송 창 닫기">닫기</button>
+    </div>
     <p class="sub">아래 홀인원 기록 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 이름별 누적 횟수와 지금까지의 홀인원 기록이 모두 들어가요. 공유 창이 안 열리면 아래 <strong>홀인원 기록 글 복사</strong>로 글자로 보내실 수 있어요.</p>
     <div id="hioShareBody"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
@@ -8141,6 +8144,9 @@ table.sum-table {
   // 홀인원 기록 자료전송 — 홀인원 탭의 📤 자료전송 버튼과 모달 닫기
   document.getElementById('btnHioShare').onclick = openHioShareModal;
   document.getElementById('btnCloseHioShare').onclick = () => {
+    document.getElementById('hioShareModal').classList.remove('open');
+  };
+  document.getElementById('btnCloseHioShareTop').onclick = () => {
     document.getElementById('hioShareModal').classList.remove('open');
   };
   document.getElementById('hioShareModal').addEventListener('click', (e) => {
