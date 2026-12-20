@@ -2320,15 +2320,32 @@
 .hio-total-chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   border: 1px solid var(--gold);
   background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 8px 14px;
+  min-height: 44px;
   font-size: 13.5px;
   font-weight: 700;
+  font-family: inherit;
+  line-height: 1.2;
   box-shadow: var(--shadow);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+.hio-total-chip:active {
+  transform: scale(0.97);
+  background: var(--gold-soft);
+}
+.hio-total-chip:focus-visible {
+  outline: 2px solid #8A5A00;
+  outline-offset: 2px;
 }
 .hio-total-chip strong {
   color: var(--gold);
@@ -2352,10 +2369,23 @@
   font-size: 24px;
   line-height: 1;
   flex: 0 0 auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .hio-item-main {
   flex: 1 1 auto;
   min-width: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hio-item-ico:active,
+.hio-item-main:active {
+  opacity: 0.5;
+}
+.hio-item-main:focus-visible {
+  outline: 2px solid #8A5A00;
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 .hio-item-title {
   display: flex;
@@ -4027,7 +4057,7 @@ table.sum-table {
       <h2 id="hioShareTitle" style="margin:0;">🎯 홀인원 기록 자료전송</h2>
       <button type="button" class="btn btn-ghost btn-sm" id="btnCloseHioShareTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="홀인원 기록 자료전송 창 닫기">닫기</button>
     </div>
-    <p class="sub">아래 홀인원 기록 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 이름별 누적 횟수와 지금까지의 홀인원 기록이 모두 들어가요. 공유 창이 안 열리면 아래 <strong>홀인원 기록 글 복사</strong>로 글자로 보내실 수 있어요.</p>
+    <p class="sub" id="hioShareSub">아래 홀인원 기록 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 이름별 누적 횟수와 지금까지의 홀인원 기록이 모두 들어가요. 공유 창이 안 열리면 아래 <strong>홀인원 기록 글 복사</strong>로 글자로 보내실 수 있어요.</p>
     <div id="hioShareBody"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button class="btn btn-ghost" style="flex:1;" id="btnCloseHioShare">닫기</button>
@@ -5716,9 +5746,13 @@ table.sum-table {
     if (totalsEl) {
       const ranked = hioTotals(list);
       totalsEl.innerHTML = ranked.map(([name, n]) =>
-        `<span class="hio-total-chip">🏆 ${escapeHTML(name)} <strong>${n}회</strong></span>`
+        `<button type="button" class="hio-total-chip" data-hio-player="${escapeHTML(name)}" aria-label="${escapeHTML(name)} 홀인원 기록만 자료전송">🏆 ${escapeHTML(name)} <strong>${n}회</strong></button>`
       ).join('');
       totalsEl.classList.toggle('hidden', ranked.length === 0);
+      // 이름별 누적 칩을 누르면 그 선수의 홀인원 기록만 모아 자료전송 창을 연다.
+      totalsEl.querySelectorAll('.hio-total-chip').forEach(chip => {
+        chip.addEventListener('click', () => openHioShareModal(chip.dataset.hioPlayer));
+      });
     }
     // 사라진 기록의 선택 표시는 버린다.
     const aliveKeys = new Set(list.map(item => item.key));
@@ -5747,12 +5781,12 @@ table.sum-table {
       if (dateText) metaParts.push(dateText);
       if (item.live) metaParts.push('진행 중 라운딩');
       return `
-      <div class="hio-item${checked ? ' selected' : ''}">
+      <div class="hio-item${checked ? ' selected' : ''}" data-hio-player="${escapeHTML(playerName)}">
         <label class="hio-check-wrap">
           <input type="checkbox" class="hio-check" data-key="${escapeHTML(item.key)}" ${checked ? 'checked' : ''} aria-label="${escapeHTML(playerName)} ${item.course}코스 ${item.hole}홀 홀인원 기록 선택">
         </label>
         <div class="hio-item-ico" aria-hidden="true">🏆</div>
-        <div class="hio-item-main">
+        <div class="hio-item-main" role="button" tabindex="0" aria-label="${escapeHTML(playerName)} 홀인원 기록만 자료전송">
           <div class="hio-item-title"><span class="hio-item-player">${escapeHTML(playerName)}</span><span class="hio-item-badge">홀인원</span></div>
           <div class="hio-item-sub">${metaParts.join(' · ')}</div>
         </div>
@@ -5765,6 +5799,22 @@ table.sum-table {
         if (box.checked) selectedHoleInOneKeys.add(box.dataset.key);
         else selectedHoleInOneKeys.delete(box.dataset.key);
         renderHoleInOnes();
+      });
+    });
+    // 왼쪽 체크박스(삭제 선택)를 뺀 카드 본문(아이콘·이름·구장 줄)을 누르면
+    // 그 선수의 홀인원 기록만 모아 자료전송 창을 연다.
+    el.querySelectorAll('.hio-item').forEach(card => {
+      const player = card.dataset.hioPlayer;
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.hio-check-wrap')) return;
+        openHioShareModal(player);
+      });
+      const main = card.querySelector('.hio-item-main');
+      if (main) main.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openHioShareModal(player);
+        }
       });
     });
     const selectAllBtn = document.getElementById('btnHioSelectAll');
@@ -7783,10 +7833,15 @@ table.sum-table {
     return formatDate(iso).slice(0, 10);
   }
 
-  function hioImageFileName() {
+  function hioImageFileName(playerName) {
     const d = new Date();
     const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    return `파크골프-홀인원기록-${ymd}.png`;
+    const who = typeof playerName === 'string'
+      ? playerName.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, '')
+      : '';
+    return who
+      ? `파크골프-홀인원기록-${who}-${ymd}.png`
+      : `파크골프-홀인원기록-${ymd}.png`;
   }
 
   function hioMetaParts(item) {
@@ -7800,34 +7855,65 @@ table.sum-table {
   }
 
   // 홀인원 기록 글 — 이미지 공유가 안 될 때의 대비책으로 쓴다.
-  function buildHioText(list) {
+  // playerName 을 주면 그 선수의 기록만 담는다.
+  function buildHioText(list, playerName) {
+    const personal = typeof playerName === 'string' && playerName.trim() ? playerName.trim() : null;
     const totals = hioTotals(list);
     const lines = ['🎯 파크골프 홀인원 기록'];
-    lines.push(`총 ${list.length}회 · ${totals.length}명`);
-    lines.push('');
-    lines.push('🏆 이름별 누적 횟수');
-    totals.forEach(([name, n]) => lines.push(`· ${name} ${n}회`));
-    lines.push('');
-    lines.push('🎯 홀인원 목록');
-    list.forEach((item, idx) => {
-      lines.push(`${idx + 1}. ${hioPlayerName(item)} · ${hioMetaParts(item).join(' · ')}`);
-    });
+    if (personal) {
+      lines.push(`🏆 ${personal} · 총 ${list.length}회`);
+      const venueNames = [...new Set(list.map(item => item.venue).filter(Boolean))];
+      const dates = list.map(item => hioDateShort(item.date)).filter(Boolean).sort();
+      const period = dates.length ? (dates[0] === dates[dates.length - 1] ? dates[0] : `${dates[0]} ~ ${dates[dates.length - 1]}`) : '';
+      const subParts = [];
+      if (venueNames.length) subParts.push(venueNames.join(', '));
+      if (period) subParts.push(period);
+      if (subParts.length) lines.push(subParts.join(' · '));
+      lines.push('');
+      lines.push('🎯 홀인원 상세 기록');
+      list.forEach((item, idx) => {
+        const parts = [item.venue ? `⛳ ${item.venue}` : '⛳ 구장 미지정'];
+        parts.push(`${item.course}코스 ${item.hole}홀`);
+        const dateText = hioDateShort(item.date);
+        if (dateText) parts.push(dateText);
+        if (item.live) parts.push('진행 중 라운딩');
+        lines.push(`${idx + 1}. ${parts.join(' · ')}`);
+      });
+    } else {
+      lines.push(`총 ${list.length}회 · ${totals.length}명`);
+      lines.push('');
+      lines.push('🏆 이름별 누적 횟수');
+      totals.forEach(([name, n]) => lines.push(`· ${name} ${n}회`));
+      lines.push('');
+      lines.push('🎯 홀인원 목록');
+      list.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${hioPlayerName(item)} · ${hioMetaParts(item).join(' · ')}`);
+      });
+    }
     lines.push('');
     lines.push('축하합니다! 🎉 · 파크골프 채점표');
     return lines.join('\n');
   }
 
-  // 홀인원 기록 이미지 — 이름별 누적 횟수와 홀인원 목록을 한 장의 세로 카드로
-  // 그린다(폭 1080px 고해상도, 화면의 밝은 테마·금색과 같은 색).
-  function drawHioImage(list) {
+  // 홀인원 기록 이미지 — 한 장의 세로 카드로 그린다(폭 1080px 고해상도, 화면의
+  // 밝은 테마·금색과 같은 색). playerName 을 주면 그 선수 전용 이미지로,
+  // 다인 누적 비교 표 대신 총 횟수 배지와 상세 목록(구장·코스·홀·날짜)만 그린다.
+  function drawHioImage(list, playerName) {
+    const personal = typeof playerName === 'string' && playerName.trim() ? playerName.trim() : null;
     const totals = hioTotals(list);
     const W = 1080, PAD = 52, CW = W - PAD * 2;
     const headerH = 250, secTitleH = 78;
     const totalRowH = 78, totalGap = 12;
+    const badgeH = 104;
     const itemH = 120, itemGap = 14;
     let H = PAD + headerH + 36;
-    H += secTitleH + totals.length * (totalRowH + totalGap) + 26;
-    H += secTitleH + list.length * (itemH + itemGap) + 18;
+    if (personal) {
+      H += badgeH + 34;
+      H += secTitleH + list.length * (itemH + itemGap) + 18;
+    } else {
+      H += secTitleH + totals.length * (totalRowH + totalGap) + 26;
+      H += secTitleH + list.length * (itemH + itemGap) + 18;
+    }
     H += 84 + PAD;
 
     const canvas = document.createElement('canvas');
@@ -7874,11 +7960,12 @@ table.sum-table {
     ctx.fill();
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = font(800, 64);
-    ctx.fillText('🎯 홀인원 기록', PAD + 44, PAD + 78);
+    const titleText = personal ? `🎯 ${personal} 홀인원 기록` : '🎯 홀인원 기록';
+    ctx.font = font(800, fitSize(titleText, 800, 64, CW - 88));
+    ctx.fillText(titleText, PAD + 44, PAD + 78);
     ctx.fillStyle = '#FFF3D0';
     ctx.font = font(800, 46);
-    ctx.fillText(`총 ${list.length}회 · ${totals.length}명`, PAD + 44, PAD + 154);
+    ctx.fillText(personal ? `총 ${list.length}회` : `총 ${list.length}회 · ${totals.length}명`, PAD + 44, PAD + 154);
     // 구장과 기간
     const venueNames = [...new Set(list.map(item => item.venue).filter(Boolean))];
     const dates = list.map(item => hioDateShort(item.date)).filter(Boolean).sort();
@@ -7897,38 +7984,54 @@ table.sum-table {
 
     let y = PAD + headerH + 36;
 
-    // 1) 이름별 누적 횟수
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.ink;
-    ctx.font = font(800, 46);
-    ctx.fillText('🏆 이름별 누적 횟수', PAD, y + 30);
-    y += secTitleH;
-    totals.forEach(([name, n], idx) => {
-      const first = idx === 0;
-      rr(PAD, y, CW, totalRowH, 18);
-      ctx.fillStyle = first ? C.goldSoft : C.surface;
+    if (personal) {
+      // 한 사람 전용 — 다인 누적 비교 표 대신 그 선수의 총 홀인원 횟수 배지
+      rr(PAD, y, CW, badgeH, 24);
+      ctx.fillStyle = C.goldSoft;
       ctx.fill();
       ctx.strokeStyle = C.gold;
-      ctx.lineWidth = first ? 3 : 2;
+      ctx.lineWidth = 3;
       ctx.stroke();
       ctx.textAlign = 'left';
-      ctx.fillStyle = first ? C.goldInk : C.ink;
-      const nameText = (first ? '👑 ' : '🏆 ') + name;
-      ctx.font = font(800, fitSize(nameText, 800, 42, CW - 250));
-      ctx.fillText(nameText, PAD + 28, y + totalRowH / 2 + 1);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = C.goldDark;
+      ctx.fillStyle = C.goldInk;
+      const badgeText = `🏆 ${personal} · 총 ${list.length}회`;
+      ctx.font = font(900, fitSize(badgeText, 900, 50, CW - 80));
+      ctx.fillText(badgeText, PAD + 40, y + badgeH / 2 + 2);
+      y += badgeH + 34;
+    } else {
+      // 1) 이름별 누적 횟수
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink;
       ctx.font = font(800, 46);
-      ctx.fillText(`${n}회`, PAD + CW - 28, y + totalRowH / 2 + 1);
-      y += totalRowH + totalGap;
-    });
-    y += 14;
+      ctx.fillText('🏆 이름별 누적 횟수', PAD, y + 30);
+      y += secTitleH;
+      totals.forEach(([name, n], idx) => {
+        const first = idx === 0;
+        rr(PAD, y, CW, totalRowH, 18);
+        ctx.fillStyle = first ? C.goldSoft : C.surface;
+        ctx.fill();
+        ctx.strokeStyle = C.gold;
+        ctx.lineWidth = first ? 3 : 2;
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = first ? C.goldInk : C.ink;
+        const nameText = (first ? '👑 ' : '🏆 ') + name;
+        ctx.font = font(800, fitSize(nameText, 800, 42, CW - 250));
+        ctx.fillText(nameText, PAD + 28, y + totalRowH / 2 + 1);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = C.goldDark;
+        ctx.font = font(800, 46);
+        ctx.fillText(`${n}회`, PAD + CW - 28, y + totalRowH / 2 + 1);
+        y += totalRowH + totalGap;
+      });
+      y += 14;
+    }
 
-    // 2) 홀인원 목록
+    // 2) 홀인원 목록 — 한 사람 전용이면 그 선수의 상세 목록
     ctx.textAlign = 'left';
     ctx.fillStyle = C.ink;
     ctx.font = font(800, 46);
-    ctx.fillText('🎯 홀인원 목록', PAD, y + 30);
+    ctx.fillText(personal ? '🎯 홀인원 상세 기록' : '🎯 홀인원 목록', PAD, y + 30);
     y += secTitleH;
     list.forEach(item => {
       rr(PAD, y, CW, itemH, 20);
@@ -7950,31 +8053,63 @@ table.sum-table {
       ctx.fillStyle = C.goldInk;
       ctx.font = font(800, 38);
       ctx.fillText('🏆', cx, cy + 2);
-      // 이름 + 배지
-      ctx.textAlign = 'left';
-      const name = hioPlayerName(item);
-      const nameSize = fitSize(name, 800, 44, CW - 220);
-      ctx.fillStyle = C.ink;
-      ctx.font = font(800, nameSize);
-      ctx.fillText(name, PAD + 124, y + 44);
-      const nameW = ctx.measureText(name).width;
-      const bx = PAD + 124 + nameW + 14;
-      rr(bx, y + 22, 104, 42, 21);
-      ctx.fillStyle = C.goldSoft;
-      ctx.fill();
-      ctx.strokeStyle = C.gold;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = C.goldInk;
-      ctx.font = font(800, 25);
-      ctx.textAlign = 'center';
-      ctx.fillText('홀인원', bx + 52, y + 44);
-      // 구장 · 코스 · 홀 · 날짜
-      ctx.textAlign = 'left';
-      const sub = hioMetaParts(item).join(' · ');
-      ctx.fillStyle = C.muted;
-      ctx.font = font(600, fitSize(sub, 600, 33, CW - 160));
-      ctx.fillText(sub, PAD + 124, y + 88);
+      if (personal) {
+        // 구장 + 홀인원 배지
+        ctx.textAlign = 'left';
+        const venueText = item.venue ? `⛳ ${item.venue}` : '⛳ 구장 미지정';
+        const venueSize = fitSize(venueText, 800, 44, CW - 290);
+        ctx.fillStyle = C.ink;
+        ctx.font = font(800, venueSize);
+        ctx.fillText(venueText, PAD + 124, y + 44);
+        const venueW = ctx.measureText(venueText).width;
+        const bx = PAD + 124 + venueW + 14;
+        rr(bx, y + 22, 104, 42, 21);
+        ctx.fillStyle = C.goldSoft;
+        ctx.fill();
+        ctx.strokeStyle = C.gold;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = C.goldInk;
+        ctx.font = font(800, 25);
+        ctx.textAlign = 'center';
+        ctx.fillText('홀인원', bx + 52, y + 44);
+        // 코스 · 홀 · 날짜
+        ctx.textAlign = 'left';
+        const detailParts = [`${item.course}코스 ${item.hole}홀`];
+        const detailDate = hioDateShort(item.date);
+        if (detailDate) detailParts.push(detailDate);
+        if (item.live) detailParts.push('진행 중 라운딩');
+        const detailText = detailParts.join(' · ');
+        ctx.fillStyle = C.muted;
+        ctx.font = font(600, fitSize(detailText, 600, 33, CW - 160));
+        ctx.fillText(detailText, PAD + 124, y + 88);
+      } else {
+        // 이름 + 배지
+        ctx.textAlign = 'left';
+        const name = hioPlayerName(item);
+        const nameSize = fitSize(name, 800, 44, CW - 220);
+        ctx.fillStyle = C.ink;
+        ctx.font = font(800, nameSize);
+        ctx.fillText(name, PAD + 124, y + 44);
+        const nameW = ctx.measureText(name).width;
+        const bx = PAD + 124 + nameW + 14;
+        rr(bx, y + 22, 104, 42, 21);
+        ctx.fillStyle = C.goldSoft;
+        ctx.fill();
+        ctx.strokeStyle = C.gold;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = C.goldInk;
+        ctx.font = font(800, 25);
+        ctx.textAlign = 'center';
+        ctx.fillText('홀인원', bx + 52, y + 44);
+        // 구장 · 코스 · 홀 · 날짜
+        ctx.textAlign = 'left';
+        const sub = hioMetaParts(item).join(' · ');
+        ctx.fillStyle = C.muted;
+        ctx.font = font(600, fitSize(sub, 600, 33, CW - 160));
+        ctx.fillText(sub, PAD + 124, y + 88);
+      }
       y += itemH + itemGap;
     });
     y += 8;
@@ -7986,11 +8121,11 @@ table.sum-table {
     return canvas;
   }
 
-  function hioImageBlob(list) {
+  function hioImageBlob(list, playerName) {
     return new Promise(resolve => {
       let canvas;
       try {
-        canvas = drawHioImage(list);
+        canvas = drawHioImage(list, playerName);
       } catch {
         resolve(null);
         return;
@@ -8010,15 +8145,20 @@ table.sum-table {
     });
   }
 
-  function buildHioSendBoxHTML(list) {
+  function buildHioSendBoxHTML(list, playerName) {
+    const personal = typeof playerName === 'string' && playerName.trim() ? playerName.trim() : null;
     const totals = hioTotals(list);
+    const summary = personal
+      ? `<span class="send-recipient"><strong>${escapeHTML(personal)} · ${list.length}건</strong></span>`
+      : `<span class="send-recipient"><strong>${list.length}건 · ${totals.length}명</strong></span>`;
+    const imgLabel = personal ? `${escapeHTML(personal)} 홀인원 기록 이미지` : '홀인원 기록 이미지';
     return `
-      <div class="send-recipients"><span class="send-recipients-label">보낼 홀인원 기록</span><span class="send-recipient"><strong>${list.length}건 · ${totals.length}명</strong></span></div>
+      <div class="send-recipients"><span class="send-recipients-label">보낼 홀인원 기록</span>${summary}</div>
       <div class="send-preview-wrap">
-        <img class="send-preview-img" alt="보낼 홀인원 기록 이미지 미리보기">
+        <img class="send-preview-img" alt="${imgLabel} 미리보기">
         <div class="send-preview-loading">홀인원 기록 이미지를 만드는 중…</div>
       </div>
-      <a class="btn btn-primary send-image-btn" role="button" download aria-disabled="true" aria-label="홀인원 기록 이미지 자료전송">📤 자료전송</a>
+      <a class="btn btn-primary send-image-btn" role="button" download aria-disabled="true" aria-label="${imgLabel} 자료전송">📤 자료전송</a>
       <div class="send-after-note">누르면 기기 공유 창이 열려요. <strong>카카오톡</strong>을 골라 보내 주세요. 공유 창이 안 열리면 아래 <strong>홀인원 기록 글 복사</strong>로 글자로 보내실 수 있어요.</div>
       <details class="send-fallback">
         <summary class="send-fallback-title">공유 창이 안 열렸나요? — 홀인원 기록 글 복사 · 이미지 저장</summary>
@@ -8031,16 +8171,16 @@ table.sum-table {
     `;
   }
 
-  function fillHioFallback(container, list, blobUrl) {
+  function fillHioFallback(container, list, blobUrl, playerName) {
     const box = container.querySelector('.send-fallback');
     if (!box) return;
-    const text = buildHioText(list);
+    const text = buildHioText(list, playerName);
     const area = box.querySelector('.send-fallback-text');
     if (area && area.value !== text) area.value = text;
     if (blobUrl) {
       box.querySelectorAll('.send-fallback-save').forEach(a => {
         a.href = blobUrl;
-        a.download = hioImageFileName();
+        a.download = hioImageFileName(playerName);
         a.classList.remove('hidden');
       });
     }
@@ -8051,14 +8191,16 @@ table.sum-table {
     }
   }
 
-  function bindHioSendBox(container, list) {
+  function bindHioSendBox(container, list, playerName) {
     const img = container.querySelector('.send-preview-img');
     const loading = container.querySelector('.send-preview-loading');
     const btn = container.querySelector('.send-image-btn');
     const fallback = container.querySelector('.send-fallback');
+    const personal = typeof playerName === 'string' && playerName.trim() ? playerName.trim() : null;
+    const shareTitle = personal ? `${personal} 홀인원 기록` : '홀인원 기록';
     let blob = null;
 
-    fillHioFallback(container, list, null);
+    fillHioFallback(container, list, null, playerName);
 
     // 📤 자료전송 — 모바일 브라우저(Safari·Chrome)에서는 navigator.share 로
     // 홀인원 기록 이미지를 공유한다. files 와 함께 text 를 넘기면 일부 카톡 공유에서
@@ -8070,11 +8212,11 @@ table.sum-table {
         showToast('홀인원 기록 이미지를 만드는 중이에요. 잠시 후 다시 눌러 주세요.');
         return;
       }
-      const file = new File([blob], hioImageFileName(), { type: 'image/png' });
+      const file = new File([blob], hioImageFileName(playerName), { type: 'image/png' });
       if (canShareScoreFile(file)) {
         e.preventDefault();
         try {
-          await navigator.share({ files: [file], title: '홀인원 기록' });
+          await navigator.share({ files: [file], title: shareTitle });
         } catch (err) {
           openSendFallback(container);
           if (err && err.name === 'AbortError') {
@@ -8089,20 +8231,20 @@ table.sum-table {
       showToast('이미지를 저장하거나 홀인원 기록 글을 복사해서 보내 주세요.');
     };
 
-    hioImageBlob(list).then(b => {
+    hioImageBlob(list, playerName).then(b => {
       blob = b;
       if (b && img) {
         const url = URL.createObjectURL(b);
         img.src = url;
         img.classList.add('ready');
         if (loading) loading.remove();
-        fillHioFallback(container, list, url);
+        fillHioFallback(container, list, url, playerName);
         if (btn) {
           btn.href = url;
-          btn.download = hioImageFileName();
+          btn.download = hioImageFileName(playerName);
           btn.removeAttribute('aria-disabled');
         }
-        const file = new File([b], hioImageFileName(), { type: 'image/png' });
+        const file = new File([b], hioImageFileName(playerName), { type: 'image/png' });
         if (!canShareScoreFile(file)) openSendFallback(container);
       } else if (loading) {
         loading.textContent = '이미지를 만들지 못했어요. 아래 홀인원 기록 글 복사를 이용해 주세요.';
@@ -8111,16 +8253,30 @@ table.sum-table {
     });
   }
 
-  // 홀인원 기록 탭 → 📤 자료전송 → 홀인원 기록 자료전송 모달
-  function openHioShareModal() {
-    const list = collectHoleInOnes();
-    if (list.length === 0) {
+  // 홀인원 기록 탭 → 📤 자료전송(전체) · 이름별 누적 칩·목록 카드 클릭(그 선수만)
+  function openHioShareModal(playerName) {
+    const all = collectHoleInOnes();
+    if (all.length === 0) {
       showToast('아직 홀인원 기록이 없어요.');
       return;
     }
+    const filterName = typeof playerName === 'string' && playerName.trim() ? playerName.trim() : null;
+    const list = filterName ? all.filter(item => hioPlayerName(item) === filterName) : all;
+    if (list.length === 0) {
+      showToast(filterName ? `${filterName} 님의 홀인원 기록이 없어요.` : '아직 홀인원 기록이 없어요.');
+      return;
+    }
+    const titleEl = document.getElementById('hioShareTitle');
+    if (titleEl) titleEl.textContent = filterName ? `🎯 ${filterName} 홀인원 기록` : '🎯 홀인원 기록 자료전송';
+    const subEl = document.getElementById('hioShareSub');
+    if (subEl) {
+      subEl.innerHTML = filterName
+        ? `아래 이미지는 <strong>${escapeHTML(filterName)}</strong> 님의 홀인원 기록만 담았어요. <strong>📤 자료전송</strong>을 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 보내 주세요(자동 전송은 안 돼요). 공유 창이 안 열리면 아래 <strong>홀인원 기록 글 복사</strong>로 글자로 보내실 수 있어요.`
+        : '아래 홀인원 기록 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 이름별 누적 횟수와 지금까지의 홀인원 기록이 모두 들어가요. 공유 창이 안 열리면 아래 <strong>홀인원 기록 글 복사</strong>로 글자로 보내실 수 있어요.';
+    }
     const body = document.getElementById('hioShareBody');
-    body.innerHTML = buildHioSendBoxHTML(list);
-    bindHioSendBox(body, list);
+    body.innerHTML = buildHioSendBoxHTML(list, filterName);
+    bindHioSendBox(body, list, filterName);
     document.getElementById('hioShareModal').classList.add('open');
   }
 
@@ -8142,7 +8298,7 @@ table.sum-table {
   });
 
   // 홀인원 기록 자료전송 — 홀인원 탭의 📤 자료전송 버튼과 모달 닫기
-  document.getElementById('btnHioShare').onclick = openHioShareModal;
+  document.getElementById('btnHioShare').onclick = () => openHioShareModal();
   document.getElementById('btnCloseHioShare').onclick = () => {
     document.getElementById('hioShareModal').classList.remove('open');
   };
