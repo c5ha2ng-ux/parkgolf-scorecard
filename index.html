@@ -3630,6 +3630,191 @@ table.sum-table {
   font-size: 14.5px;
   font-weight: 800;
 }
+/* 선수 모임(v45) — 모임명 입력·빠른 선택·전체/모임별 보기·모임 배지 */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.contact-group-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.contact-group-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+.contact-group-input::placeholder {
+  color: var(--muted);
+  font-weight: 600;
+}
+.contact-group-input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 1.5px var(--green) inset;
+}
+.contact-group-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.contact-group-quick-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 2px;
+}
+.contact-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.contact-group-chip {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.contact-group-chip:active { transform: scale(0.97); }
+.contact-group-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #FFFFFF;
+}
+.players-view-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.view-toggle {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.view-toggle-btn {
+  min-height: 44px;
+  min-width: 78px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.view-toggle-btn.active {
+  background: var(--green);
+  color: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(27, 94, 58, 0.24);
+}
+.players-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.filter-chip {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.filter-chip:active { transform: scale(0.97); }
+.filter-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #FFFFFF;
+}
+.contact-section-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 2px 4px;
+  border-bottom: 1.5px solid var(--green-line);
+}
+.contact-section-head:first-child { margin-top: 0; }
+.contact-section-name {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.contact-section-count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.contact-group-badge {
+  flex: 0 0 auto;
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 선수 수정 모달 — 이름·모임명 */
+#contactEditModal { z-index: 125; }
+.contact-edit-modal .btn { min-height: 44px; }
+.contact-edit-modal .field input {
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.contact-edit-modal .contact-group-quick { margin-top: 2px; }
+.setup-chip-group {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.72;
+}
 /* 새 라운딩 선수 입력 — 입력칸 이름 다 지우기 */
 .setup-clear-row {
   display: flex;
@@ -4008,7 +4193,7 @@ table.sum-table {
     <div id="holeInOneList"></div>
   </section>
 
-  <!-- TAB 5: 선수 목록 (이름만 — 누르면 수정·삭제) -->
+  <!-- TAB 5: 선수 목록 (이름만 — 누르면 수정·삭제, 모임명으로 나눠 보기) -->
   <section id="tabPlayers" class="hidden">
     <div class="card">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
@@ -4018,10 +4203,23 @@ table.sum-table {
       <div class="contact-form">
         <div class="contact-form-row">
           <input id="contactNameInput" class="contact-name-input" placeholder="선수 이름" maxlength="20" autocomplete="off" aria-label="선수 이름">
-          <button type="button" class="btn btn-ghost contact-cancel-btn hidden" id="btnContactCancelEdit">취소</button>
           <button type="button" class="btn btn-primary contact-save-btn" id="btnContactSave">선수 추가</button>
         </div>
+        <div class="contact-group-row">
+          <input id="contactGroupInput" class="contact-group-input" placeholder="모임명 (선택, 예: 수성클럽)" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="모임명 (선택 입력)" list="contactGroupOptions">
+        </div>
+        <div id="contactGroupQuick" class="contact-group-quick hidden" aria-label="저장된 모임명 빠른 선택">
+          <span class="contact-group-quick-label">모임 빠른 선택</span>
+          <div class="contact-group-chips" id="contactGroupChips"></div>
+        </div>
       </div>
+      <div class="players-view-row">
+        <div class="view-toggle" role="group" aria-label="선수 보기 방식">
+          <button type="button" class="view-toggle-btn active" id="btnPlayersViewAll" data-view="all" aria-pressed="true">전체</button>
+          <button type="button" class="view-toggle-btn" id="btnPlayersViewGroup" data-view="group" aria-pressed="false">모임별</button>
+        </div>
+      </div>
+      <div id="playersFilterChips" class="players-filter-chips hidden" role="group" aria-label="모임으로 걸러 보기"></div>
       <div id="playerContactList" class="contact-grid"></div>
     </div>
   </section>
@@ -4174,6 +4372,35 @@ table.sum-table {
   </div>
 </div>
 
+<!-- Modal 3-3: 선수 수정 (이름·모임명) -->
+<div class="modal-backdrop" id="contactEditModal" role="dialog" aria-modal="true" aria-labelledby="contactEditTitle">
+  <div class="modal contact-edit-modal">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+      <h2 id="contactEditTitle" style="margin:0;">✏️ 선수 수정</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnContactEditCloseTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="선수 수정 창 닫기">닫기</button>
+    </div>
+    <p class="sub">이름과 모임명을 고친 뒤 <strong>저장</strong>을 누르세요. 모임명을 비우면 모임 없음(미분류)이 돼요.</p>
+    <div class="field">
+      <label for="editContactName">이름</label>
+      <input id="editContactName" placeholder="선수 이름" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="editContactGroup">모임명 (선택)</label>
+      <input id="editContactGroup" placeholder="모임명 (선택, 예: 수성클럽)" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" list="contactGroupOptions">
+    </div>
+    <div id="editGroupQuick" class="contact-group-quick hidden" aria-label="저장된 모임명 빠른 선택">
+      <span class="contact-group-quick-label">모임 빠른 선택</span>
+      <div class="contact-group-chips" id="editGroupChips"></div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-ghost" style="flex:1;" id="btnContactEditClose">닫기</button>
+      <button type="button" class="btn btn-primary" style="flex:1.4;" id="btnContactEditSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="contactGroupOptions"></datalist>
+
 <!-- Modal 4: Rules -->
 <div class="modal-backdrop" id="rulesModal">
   <div class="rules-sheet">
@@ -4226,8 +4453,10 @@ table.sum-table {
   let savedHoleInOnes = [];  // 영구 홀인원 기록 (라운딩을 지워도 남는다)
   let deletedHoleInOneKeys = new Set();  // 사용자가 지운 홀인원 기록 키 (다시 나타나지 않는다)
   let savedContacts = [];    // 선수 목록 (이름만 보여 준다 — 예전에 저장해 둔 전화번호는 서버에 그대로 남는다)
-  let editingContactId = null; // 선수 목록에서 수정 중인 선수 id
+  let editingContactId = null; // 선수 수정 모달에서 고쳐 저장할 선수 id
   let openedContactId = null;  // 선수 목록에서 눌러 수정·삭제 버튼을 펼쳐 둔 선수 id
+  let playersViewMode = 'all';     // 선수 탭 보기: 'all' 전체 | 'group' 모임별
+  let playersGroupFilter = 'all';  // 모임 거르기: 'all' 전체 | 'none' 미지정 | 'g:' + 모임명
   let selectedHoleInOneKeys = new Set(); // 홀인원 탭에서 삭제하려고 고른 기록 키
   let selectedRoundIds = new Set();      // 기록 탭에서 삭제하려고 고른 저장 기록 id
   let selectedBestIds = new Set();       // 최저타 기념 탭에서 삭제하려고 고른 기록 id
@@ -4303,7 +4532,7 @@ table.sum-table {
     const raw = webRead(WEB_KEYS.contacts, []);
     if (!Array.isArray(raw)) return [];
     return raw.filter(c => c && typeof c.id === 'string' && typeof c.name === 'string' && c.name.trim())
-      .map(c => ({ id: c.id, name: c.name, phone: typeof c.phone === 'string' ? c.phone : '' }));
+      .map(c => ({ id: c.id, name: c.name, phone: typeof c.phone === 'string' ? c.phone : '', group: typeof c.group === 'string' ? c.group.trim() : '' }));
   }
   function webState() {
     const rounds = webList(WEB_KEYS.roundIds, WEB_KEYS.roundPrefix);
@@ -4532,12 +4761,14 @@ table.sum-table {
         const name = String(b.name || '').trim().slice(0, 20);
         if (!name) return null;
         const phone = String(b.phone || '').replace(/[^0-9+\-]/g, '').slice(0, 20);
+        // v45 모임명(선택) — 보낸 적이 있을 때만 바꾼다(옛 화면이 보내지 않으면 기존 모임을 지킨다).
+        const group = Object.prototype.hasOwnProperty.call(b, 'group') ? String(b.group || '').trim().slice(0, 20) : null;
         const contacts = webContacts();
         let existing = b.id ? contacts.find(c => c.id === b.id) : null;
         if (!existing) existing = contacts.find(c => c.name === name);
         // 전화번호는 이 화면에서 더 이상 보내지 않는다 — 있던 번호는 그대로 두고, 새 선수는 빈 번호로.
-        if (existing) { existing.name = name; if (phone) existing.phone = phone; }
-        else contacts.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, phone });
+        if (existing) { existing.name = name; if (phone) existing.phone = phone; if (group !== null) existing.group = group; }
+        else contacts.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, phone, group: group || '' });
         webWrite(WEB_KEYS.contacts, contacts);
         return webState();
       }
@@ -6680,7 +6911,7 @@ table.sum-table {
       document.getElementById('tabHoleInOne').classList.toggle('hidden', t !== 'holeinone');
       document.getElementById('tabPlayers').classList.toggle('hidden', t !== 'players');
       renderSavedLists();
-      if (t === 'players') { openedContactId = editingContactId || null; renderPlayerContacts(); }
+      if (t === 'players') { openedContactId = null; renderPlayerContacts(); }
       requestAnimationFrame(fitScoreTables);
       if (window.__paintScrollCue) window.__paintScrollCue();
       if (t !== 'score') refreshFromServer();
@@ -7183,26 +7414,115 @@ table.sum-table {
     return savedContacts.find(c => c && String(c.name || '').trim() === key) || null;
   }
 
-  function renderPlayerContacts() {
-    const listEl = document.getElementById('playerContactList');
-    const countEl = document.getElementById('playerContactCount');
-    if (countEl) countEl.textContent = `${savedContacts.length}명`;
-    renderSetupChips();
-    if (!listEl) return;
-    // 열려 있던 선수가 목록에서 사라졌으면 접는다.
-    if (openedContactId && !savedContacts.some(c => c && String(c.id) === String(openedContactId))) {
-      openedContactId = null;
+  // ── 선수 모임(그룹) 도우미 ────────────────────────────────────────────
+  // 선수 객체의 group(문자열, 없으면 "")으로 모임을 구분한다. 기존 선수는
+  // group이 없어도 빈 문자열로 읽어 '모임 미지정'으로 자연스럽게 보인다.
+  function contactGroupOf(c) {
+    return c && typeof c.group === 'string' ? c.group.trim() : '';
+  }
+
+  function savedGroupNames() {
+    const out = [];
+    for (const c of savedContacts) {
+      const g = contactGroupOf(c);
+      if (g && !out.includes(g)) out.push(g);
     }
-    if (savedContacts.length === 0) {
-      listEl.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:22px 10px; color:var(--muted); font-size:14px;">아직 저장된 선수가 없어요.<br>위에서 선수 이름을 넣고 <strong>선수 추가</strong>를 눌러 주세요.</div>`;
+    return out;
+  }
+
+  // <datalist> — 저장된 모임명 자동 완성
+  function fillGroupOptions(groups) {
+    const dl = document.getElementById('contactGroupOptions');
+    if (dl) dl.innerHTML = groups.map(g => `<option value="${escapeHTML(g)}"></option>`).join('');
+  }
+
+  // 빠른 선택 칩의 켜짐 상태를 입력칸 글자와 맞춘다.
+  function syncGroupChipActive(containerId, inputId) {
+    const input = document.getElementById(inputId);
+    const box = document.getElementById(containerId);
+    if (!input || !box) return;
+    const val = input.value.trim();
+    box.querySelectorAll('.contact-group-chip').forEach(ch => {
+      const on = ch.dataset.group === val;
+      ch.classList.toggle('active', on);
+      ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  // 저장된 모임명을 한 번에 고르는 칩 — 누르면 입력칸에 넣고, 같은 칩을 다시 누르면 비운다.
+  function renderGroupChips(container, inputId, groups) {
+    if (!container) return;
+    container.innerHTML = groups.map(g => `
+      <button type="button" class="contact-group-chip" data-group="${escapeHTML(g)}" aria-pressed="false" aria-label="모임명 ${escapeHTML(g)} 넣기">${escapeHTML(g)}</button>
+    `).join('');
+    container.querySelectorAll('.contact-group-chip').forEach(ch => {
+      ch.onclick = () => {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        input.value = input.value.trim() === ch.dataset.group ? '' : ch.dataset.group;
+        syncGroupChipActive(container.id, inputId);
+        try { input.focus(); } catch {}
+      };
+    });
+    syncGroupChipActive(container.id, inputId);
+  }
+
+  function renderGroupQuickControls(groups) {
+    fillGroupOptions(groups);
+    const regQuick = document.getElementById('contactGroupQuick');
+    const regChips = document.getElementById('contactGroupChips');
+    if (regQuick && regChips) {
+      regQuick.classList.toggle('hidden', groups.length === 0);
+      renderGroupChips(regChips, 'contactGroupInput', groups);
+    }
+    const editQuick = document.getElementById('editGroupQuick');
+    const editChips = document.getElementById('editGroupChips');
+    if (editQuick && editChips) {
+      editQuick.classList.toggle('hidden', groups.length === 0);
+      renderGroupChips(editChips, 'editContactGroup', groups);
+    }
+  }
+
+  // ── 전체 / 모임별 보기 전환과 모임 거르기 칩 ──────────────────────────
+  function renderPlayerGroupControls(groups) {
+    const allBtn = document.getElementById('btnPlayersViewAll');
+    const grpBtn = document.getElementById('btnPlayersViewGroup');
+    if (allBtn) {
+      allBtn.classList.toggle('active', playersViewMode === 'all');
+      allBtn.setAttribute('aria-pressed', playersViewMode === 'all' ? 'true' : 'false');
+    }
+    if (grpBtn) {
+      grpBtn.classList.toggle('active', playersViewMode === 'group');
+      grpBtn.setAttribute('aria-pressed', playersViewMode === 'group' ? 'true' : 'false');
+    }
+    const bar = document.getElementById('playersFilterChips');
+    if (!bar) return;
+    const anyUngrouped = savedContacts.some(c => !contactGroupOf(c));
+    if (groups.length === 0) {
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
       return;
     }
-    listEl.innerHTML = savedContacts.map(c => {
-      const isOpen = String(openedContactId) === String(c.id);
-      const isEditing = String(editingContactId) === String(c.id);
-      return `
-      <div class="contact-item${isOpen ? ' selected' : ''}${isEditing ? ' editing' : ''}" data-id="${escapeHTML(c.id)}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}" aria-label="${escapeHTML(c.name)} 선수${isOpen ? ' — 수정·삭제·닫기 버튼 펼침' : ' 선택'}">
+    const chips = [{ key: 'all', label: '전체' }]
+      .concat(groups.map(g => ({ key: 'g:' + g, label: g })))
+      .concat(anyUngrouped ? [{ key: 'none', label: '미지정' }] : []);
+    bar.classList.remove('hidden');
+    bar.innerHTML = chips.map(ch => `<button type="button" class="filter-chip${playersGroupFilter === ch.key ? ' active' : ''}" data-filter="${escapeHTML(ch.key)}" aria-pressed="${playersGroupFilter === ch.key ? 'true' : 'false'}">${escapeHTML(ch.label)}</button>`).join('');
+    bar.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.onclick = () => {
+        playersGroupFilter = btn.dataset.filter;
+        renderPlayerContacts();
+      };
+    });
+  }
+
+  function contactItemHTML(c, showGroupBadge) {
+    const isOpen = String(openedContactId) === String(c.id);
+    const group = contactGroupOf(c);
+    return `
+      <div class="contact-item${isOpen ? ' selected' : ''}" data-id="${escapeHTML(c.id)}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}" aria-label="${escapeHTML(c.name)} 선수${group ? ' · ' + escapeHTML(group) + ' 모임' : ''}${isOpen ? ' — 수정·삭제·닫기 버튼 펼침' : ' 선택'}">
         <div class="contact-name">${escapeHTML(c.name)}</div>
+        ${showGroupBadge && group ? `<div class="contact-group-badge">${escapeHTML(group)}</div>` : ''}
         <div class="contact-actions">
           <button type="button" class="btn btn-ghost contact-edit-btn" data-id="${escapeHTML(c.id)}" aria-label="${escapeHTML(c.name)} 선수 수정">✏️ 수정</button>
           <button type="button" class="btn btn-danger contact-del-btn" data-id="${escapeHTML(c.id)}" aria-label="${escapeHTML(c.name)} 선수 삭제">🗑️ 삭제</button>
@@ -7210,14 +7530,78 @@ table.sum-table {
         </div>
       </div>
     `;
-    }).join('');
+  }
+
+  function renderPlayerContacts() {
+    const listEl = document.getElementById('playerContactList');
+    const countEl = document.getElementById('playerContactCount');
+    const groups = savedGroupNames();
+    // 고른 모임이 사라졌으면(이름 변경·삭제) 전체로 되돌린다.
+    if (playersGroupFilter.startsWith('g:') && !groups.includes(playersGroupFilter.slice(2))) {
+      playersGroupFilter = 'all';
+    }
+    if (playersGroupFilter === 'none' && !savedContacts.some(c => !contactGroupOf(c))) {
+      playersGroupFilter = 'all';
+    }
+    renderPlayerGroupControls(groups);
+    renderGroupQuickControls(groups);
+
+    // 거르기 — 전체 / 특정 모임 / 미지정
+    const filterGroup = playersGroupFilter.startsWith('g:') ? playersGroupFilter.slice(2) : null;
+    let shown = savedContacts;
+    if (playersGroupFilter === 'none') shown = savedContacts.filter(c => !contactGroupOf(c));
+    else if (filterGroup !== null) shown = savedContacts.filter(c => contactGroupOf(c) === filterGroup);
+
+    if (countEl) {
+      countEl.textContent = playersGroupFilter === 'all'
+        ? `${savedContacts.length}명`
+        : `${shown.length}명 / 전체 ${savedContacts.length}명`;
+    }
+    renderSetupChips();
+    if (!listEl) return;
+    // 열려 있던 선수가 목록에서 사라졌으면 접는다.
+    if (openedContactId && !savedContacts.some(c => c && String(c.id) === String(openedContactId))) {
+      openedContactId = null;
+    }
+    if (savedContacts.length === 0) {
+      listEl.classList.remove('view-group');
+      listEl.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:22px 10px; color:var(--muted); font-size:14px;">아직 저장된 선수가 없어요.<br>위에서 선수 이름을 넣고 <strong>선수 추가</strong>를 눌러 주세요.</div>`;
+      return;
+    }
+
+    if (playersViewMode === 'group') {
+      // 모임별 섹션 — 모임은 처음 등장한 순서, 모임 없는 선수는 맨 아래 '모임 미지정'
+      const sections = [];
+      const sectionGroups = playersGroupFilter === 'all' ? groups
+        : (filterGroup !== null ? [filterGroup] : []);
+      for (const g of sectionGroups) {
+        const items = savedContacts.filter(c => contactGroupOf(c) === g);
+        if (items.length) sections.push({ key: g, label: g, items });
+      }
+      if (playersGroupFilter === 'all' || playersGroupFilter === 'none') {
+        const rest = savedContacts.filter(c => !contactGroupOf(c));
+        if (rest.length) sections.push({ key: '', label: '모임 미지정', items: rest });
+      }
+      listEl.classList.add('view-group');
+      listEl.innerHTML = sections.map(sec => `
+        <div class="contact-section-head" data-group="${escapeHTML(sec.key)}">
+          <span class="contact-section-name">${escapeHTML(sec.label)}</span>
+          <span class="contact-section-count">${sec.items.length}명</span>
+        </div>
+        ${sec.items.map(c => contactItemHTML(c, false)).join('')}
+      `).join('');
+    } else {
+      listEl.classList.remove('view-group');
+      const showBadge = playersGroupFilter === 'all';
+      listEl.innerHTML = shown.map(c => contactItemHTML(c, showBadge)).join('');
+    }
+
+    // 카드를 누르면 그 선수만 [수정][삭제][닫기]를 펼친다 (기존 동작 그대로).
     listEl.querySelectorAll('.contact-item').forEach(item => {
       item.onclick = (e) => {
         if (e.target.closest('.contact-actions')) return;
         const id = item.dataset.id;
-        const same = String(openedContactId) === String(id);
-        if (editingContactId) closeEditContact();
-        openedContactId = same ? null : id;
+        openedContactId = String(openedContactId) === String(id) ? null : id;
         renderPlayerContacts();
       };
       item.onkeydown = (e) => {
@@ -7229,13 +7613,12 @@ table.sum-table {
     listEl.querySelectorAll('.contact-edit-btn').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
-        startEditContact(btn.dataset.id);
+        openContactEditModal(btn.dataset.id);
       };
     });
     listEl.querySelectorAll('.contact-close-btn').forEach(btn => {
       btn.onclick = (e) => {
         e.stopPropagation();
-        if (editingContactId) closeEditContact();
         openedContactId = null;
         renderPlayerContacts();
       };
@@ -7256,7 +7639,6 @@ table.sum-table {
               showToast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
               return;
             }
-            if (editingContactId) closeEditContact();
             if (String(openedContactId) === String(c.id)) openedContactId = null;
             applyServerState(res);
             showToast(`"${c.name}" 선수를 삭제했어요.`);
@@ -7267,47 +7649,97 @@ table.sum-table {
     });
   }
 
-  // 수정 칸을 비워 기본 상태로 되돌린다(목록은 다시 그리지 않는다).
-  function closeEditContact() {
+  // ── 선수 수정 모달 — 이름과 모임명을 함께 고친다 ──────────────────────
+  // 모든 새 창에 닫기 버튼을 둔다. 모달 여백(.modal-backdrop)이 피클 하단
+  // 바로가기·홈 인디케이터를 피하므로 닫기·저장 버튼이 그 위에 겹치지 않는다.
+  function closeContactEditModal() {
+    const modal = document.getElementById('contactEditModal');
+    if (modal) modal.classList.remove('open');
     editingContactId = null;
-    const nameInput = document.getElementById('contactNameInput');
-    if (nameInput) nameInput.value = '';
-    const saveBtn = document.getElementById('btnContactSave');
-    if (saveBtn) saveBtn.textContent = '선수 추가';
-    const cancelBtn = document.getElementById('btnContactCancelEdit');
-    if (cancelBtn) cancelBtn.classList.add('hidden');
   }
 
-  function startEditContact(id) {
+  function openContactEditModal(id) {
     const c = savedContacts.find(x => x && String(x.id) === String(id));
     if (!c) return;
     editingContactId = c.id;
-    openedContactId = c.id;
-    const nameInput = document.getElementById('contactNameInput');
-    nameInput.value = c.name || '';
-    document.getElementById('btnContactSave').textContent = '수정 저장';
-    document.getElementById('btnContactCancelEdit').classList.remove('hidden');
-    renderPlayerContacts();
-    nameInput.focus();
-    try { nameInput.setSelectionRange(nameInput.value.length, nameInput.value.length); } catch {}
-    try { nameInput.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {}
+    document.getElementById('editContactName').value = c.name || '';
+    document.getElementById('editContactGroup').value = contactGroupOf(c);
+    renderGroupQuickControls(savedGroupNames());
+    syncGroupChipActive('editGroupChips', 'editContactGroup');
+    document.getElementById('contactEditModal').classList.add('open');
   }
 
-  function cancelEditContact() {
-    closeEditContact();
+  document.getElementById('btnContactEditClose').onclick = closeContactEditModal;
+  document.getElementById('btnContactEditCloseTop').onclick = closeContactEditModal;
+  document.getElementById('btnContactEditSave').onclick = async () => {
+    if (!editingContactId) return;
+    const nameInput = document.getElementById('editContactName');
+    const groupInput = document.getElementById('editContactGroup');
+    const name = nameInput.value.trim();
+    const group = groupInput.value.trim();
+    if (!name) {
+      showToast('선수 이름을 입력해 주세요.');
+      nameInput.focus();
+      return;
+    }
+    const btn = document.getElementById('btnContactEditSave');
+    btn.disabled = true;
+    // 전화번호는 보내지 않는다 — 서버에 저장된 기존 번호는 그대로 남는다.
+    const res = await apiSend('POST', 'api/contacts', {
+      id: editingContactId,
+      name,
+      group
+    });
+    btn.disabled = false;
+    if (!res) {
+      showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    applyServerState(res);
     openedContactId = null;
+    closeContactEditModal();
     renderPlayerContacts();
-  }
+    showToast(group ? `"${name}" 선수 정보를 고쳤어요 (${group} 모임).` : `"${name}" 선수 정보를 고쳤어요.`);
+  };
+  document.getElementById('editContactName').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    document.getElementById('btnContactEditSave').click();
+  });
+  document.getElementById('editContactGroup').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    document.getElementById('btnContactEditSave').click();
+  });
+  document.getElementById('editContactGroup').addEventListener('input', () => syncGroupChipActive('editGroupChips', 'editContactGroup'));
 
-  document.getElementById('btnContactCancelEdit').onclick = cancelEditContact;
+  // 전체 / 모임별 보기 전환
+  document.getElementById('btnPlayersViewAll').onclick = () => {
+    playersViewMode = 'all';
+    renderPlayerContacts();
+  };
+  document.getElementById('btnPlayersViewGroup').onclick = () => {
+    playersViewMode = 'group';
+    renderPlayerContacts();
+  };
+
+  // 선수 등록 칸 — 이름 + 모임명(선택). 빈칸이면 모임 없음(미분류).
   document.getElementById('contactNameInput').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.isComposing) return;
     e.preventDefault();
     document.getElementById('btnContactSave').click();
   });
+  document.getElementById('contactGroupInput').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    document.getElementById('btnContactSave').click();
+  });
+  document.getElementById('contactGroupInput').addEventListener('input', () => syncGroupChipActive('contactGroupChips', 'contactGroupInput'));
   document.getElementById('btnContactSave').onclick = async () => {
     const nameInput = document.getElementById('contactNameInput');
+    const groupInput = document.getElementById('contactGroupInput');
     const name = nameInput.value.trim();
+    const group = groupInput.value.trim();
     if (!name) {
       showToast('선수 이름을 입력해 주세요.');
       nameInput.focus();
@@ -7315,21 +7747,24 @@ table.sum-table {
     }
     const btn = document.getElementById('btnContactSave');
     btn.disabled = true;
-    const editingId = editingContactId;
     // 전화번호는 이 화면에서 더 이상 보내지 않는다 — 서버에 저장된 기존 번호는 그대로 남는다.
-    const res = await apiSend('POST', 'api/contacts', {
-      id: editingId || undefined,
-      name
-    });
+    const res = await apiSend('POST', 'api/contacts', { name, group });
     btn.disabled = false;
     if (!res) {
       showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
       return;
     }
-    const wasEditing = Boolean(editingId);
     applyServerState(res);
-    cancelEditContact();
-    showToast(wasEditing ? `"${name}" 선수 이름을 고쳤어요.` : `"${name}" 선수를 목록에 저장했어요.`);
+    nameInput.value = '';
+    groupInput.value = '';
+    syncGroupChipActive('contactGroupChips', 'contactGroupInput');
+    // 새 선수가 지금 거르기 화면에 보이도록 — 다른 모임을 걸러 두었으면 전체로 돌린다.
+    if ((playersGroupFilter === 'none' && group) ||
+        (playersGroupFilter.startsWith('g:') && playersGroupFilter.slice(2) !== group)) {
+      playersGroupFilter = 'all';
+    }
+    renderPlayerContacts();
+    showToast(group ? `"${name}" 선수를 "${group}" 모임으로 저장했어요.` : `"${name}" 선수를 목록에 저장했어요.`);
   };
 
   // 새 라운딩 선수 입력 — 저장된 선수를 눌러 빈 칸에 넣는다.
@@ -7338,9 +7773,12 @@ table.sum-table {
     const chips = document.getElementById('setupPlayerChips');
     if (!pick || !chips) return;
     pick.classList.toggle('hidden', savedContacts.length === 0);
-    chips.innerHTML = savedContacts.map(c => `
-      <button type="button" class="setup-chip" data-name="${escapeHTML(c.name)}" aria-label="선수 목록에서 ${escapeHTML(c.name)} 넣기">${escapeHTML(c.name)}</button>
-    `).join('');
+    chips.innerHTML = savedContacts.map(c => {
+      const group = contactGroupOf(c);
+      return `
+      <button type="button" class="setup-chip" data-name="${escapeHTML(c.name)}" data-group="${escapeHTML(group)}" aria-label="선수 목록에서 ${escapeHTML(c.name)}${group ? ' (' + escapeHTML(group) + ' 모임)' : ''} 넣기">${escapeHTML(c.name)}${group ? `<span class="setup-chip-group">${escapeHTML(group)}</span>` : ''}</button>
+    `;
+    }).join('');
     chips.querySelectorAll('.setup-chip').forEach(chip => {
       chip.onclick = () => {
         const name = chip.dataset.name;
@@ -7878,7 +8316,7 @@ table.sum-table {
     document.getElementById('tabBest').classList.add('hidden');
     document.getElementById('tabHoleInOne').classList.add('hidden');
     document.getElementById('tabPlayers').classList.remove('hidden');
-    closeEditContact();
+    closeContactEditModal();
     openedContactId = null;
     renderPlayerContacts();
     if (prefillName) {
