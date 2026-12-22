@@ -3871,6 +3871,9 @@ table.sum-table {
   max-height: 100%;
 }
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B5E3F">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 <div class="app-shell">
@@ -8674,6 +8677,17 @@ table.sum-table {
     }
   }
   boot();
+})();
+</script>
+<script>
+// 홈 화면 추가(안드로이드 TWA·PWA)용 서비스 워커 — 실패해도 앱 동작에는 영향 없음
+(function () {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', function () {
+      try { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (e) {}
+    });
+  } catch (e) {}
 })();
 </script>
 </body>
