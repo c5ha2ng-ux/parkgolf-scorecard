@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
+<meta name="pg-version" content="v46">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -626,9 +627,12 @@
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
+    -webkit-user-drag: none;
   }
   .course-strip,
   .hole-dots { touch-action: pan-y; }
+  .course-strip.dragging,
+  .hole-dots.dragging { touch-action: none; }
   .course-pill.drag-over,
   .hole-dot.drag-over {
     position: relative;
@@ -4453,6 +4457,8 @@ table.sum-table {
   let savedHoleInOnes = [];  // 영구 홀인원 기록 (라운딩을 지워도 남는다)
   let deletedHoleInOneKeys = new Set();  // 사용자가 지운 홀인원 기록 키 (다시 나타나지 않는다)
   let savedContacts = [];    // 선수 목록 (이름만 보여 준다 — 예전에 저장해 둔 전화번호는 서버에 그대로 남는다)
+  let contactsLoaded = false;     // 선수 목록을 한 번이라도 받아 왔는지 (처음 [] 는 '아직 모름')
+  let contactsLoadFailed = false; // 불러오기 실패 — '선수 없음'과 구분해서 보여 준다
   let editingContactId = null; // 선수 수정 모달에서 고쳐 저장할 선수 id
   let openedContactId = null;  // 선수 목록에서 눌러 수정·삭제 버튼을 펼쳐 둔 선수 id
   let playersViewMode = 'all';     // 선수 탭 보기: 'all' 전체 | 'group' 모임별
@@ -4499,7 +4505,9 @@ table.sum-table {
     bestPrefix: 'pg_best_item_v1_',
     hio: 'pg_hio_records_v1',
     hioDeleted: 'pg_hio_deleted_v1',
-    contacts: 'pg_contacts_v1'
+    contacts: 'pg_contacts_v1',
+    contactsBackup: 'pg_contacts_backup_v1',
+    contactsSeeded: 'pg_contacts_seeded_v1'
   };
   function webRead(key, fallback) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
@@ -4528,11 +4536,49 @@ table.sum-table {
     const raw = webRead(WEB_KEYS.hioDeleted, []);
     return new Set(Array.isArray(raw) ? raw.filter(k => typeof k === 'string') : []);
   }
-  function webContacts() {
-    const raw = webRead(WEB_KEYS.contacts, []);
+  function webNormalizeContacts(raw) {
     if (!Array.isArray(raw)) return [];
     return raw.filter(c => c && typeof c.id === 'string' && typeof c.name === 'string' && c.name.trim())
       .map(c => ({ id: c.id, name: c.name, phone: typeof c.phone === 'string' ? c.phone : '', group: typeof c.group === 'string' ? c.group.trim() : '' }));
+  }
+  // 안전장치(v46): 저장값이 깨졌거나 비어 있는데 백업에 선수가 남아 있으면 백업으로 되살린다.
+  function webContacts() {
+    let mainOk = false, main = [];
+    try {
+      const rawMain = localStorage.getItem(WEB_KEYS.contacts);
+      if (rawMain !== null) {
+        const parsed = JSON.parse(rawMain);
+        if (Array.isArray(parsed)) { mainOk = true; main = webNormalizeContacts(parsed); }
+      }
+    } catch (e) { mainOk = false; }
+    if (mainOk && main.length > 0) return main;
+    let backup = [];
+    try {
+      backup = webNormalizeContacts(JSON.parse(localStorage.getItem(WEB_KEYS.contactsBackup) || '[]'));
+    } catch (e) { backup = []; }
+    if (backup.length > 0) {
+      try { localStorage.setItem(WEB_KEYS.contacts, JSON.stringify(backup)); } catch (e) {}
+      return backup;
+    }
+    return mainOk ? main : [];
+  }
+  // 원본과 백업을 함께 쓴다. 빈 목록을 쓰는 건 사용자가 마지막 선수를 직접 지운 경우뿐이고,
+  // 그때는 백업도 함께 비워 지운 선수가 되살아나지 않는다.
+  function webWriteContacts(list) {
+    const arr = webNormalizeContacts(list);
+    webWrite(WEB_KEYS.contacts, arr);
+    webWrite(WEB_KEYS.contactsBackup, arr);
+  }
+  // 웹 버전도 미니앱의 기본 선수 9명과 같은 목록으로 시작한다(이 브라우저에서 한 번만).
+  const WEB_SEED_CONTACTS = ['최프로', '장프로', '곽프로', '서프로', '김시열경기이사님', '장종강부회장님', '신동일', '마용훈', '한영호'];
+  function webEnsureSeedContacts() {
+    try {
+      if (localStorage.getItem(WEB_KEYS.contactsSeeded)) return;
+      if (localStorage.getItem(WEB_KEYS.contacts) === null) {
+        webWriteContacts(WEB_SEED_CONTACTS.map((name, i) => ({ id: 'c_seed_' + (i + 1), name, phone: '', group: '' })));
+      }
+      localStorage.setItem(WEB_KEYS.contactsSeeded, '1');
+    } catch (e) {}
   }
   function webState() {
     const rounds = webList(WEB_KEYS.roundIds, WEB_KEYS.roundPrefix);
@@ -4728,7 +4774,7 @@ table.sum-table {
   }
   async function apiGet(path) {
     try {
-      if (path === 'api/data') { webBackfillHio(); return webState(); }
+      if (path === 'api/data') { webBackfillHio(); webEnsureSeedContacts(); return webState(); }
       if (path === 'api/load') return { ok: true };
       return null;
     } catch { backendOk = false; return null; }
@@ -4769,13 +4815,13 @@ table.sum-table {
         // 전화번호는 이 화면에서 더 이상 보내지 않는다 — 있던 번호는 그대로 두고, 새 선수는 빈 번호로.
         if (existing) { existing.name = name; if (phone) existing.phone = phone; if (group !== null) existing.group = group; }
         else contacts.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, phone, group: group || '' });
-        webWrite(WEB_KEYS.contacts, contacts);
+        webWriteContacts(contacts);
         return webState();
       }
       m = /^api\/contacts\/(.+)$/.exec(path);
       if (method === 'DELETE' && m) {
         const id = decodeURIComponent(m[1]);
-        webWrite(WEB_KEYS.contacts, webContacts().filter(c => c.id !== id));
+        webWriteContacts(webContacts().filter(c => c.id !== id));
         return webState();
       }
       return null;
@@ -4783,13 +4829,25 @@ table.sum-table {
   }
 
   // 백엔드가 준 내 기록으로 화면 상태를 맞춘다.
-  function applyServerState(data) {
+  // opts.allowEmptyContacts: 사용자가 선수를 직접 지워 응답이 빈 목록이 된 경우에만 true.
+  function applyServerState(data, opts) {
     if (!data) return;
     if (Array.isArray(data.rounds)) savedRounds = data.rounds;
     if (Array.isArray(data.bests)) savedBests = data.bests;
     if (Array.isArray(data.holeInOnes)) savedHoleInOnes = data.holeInOnes;
     if (Array.isArray(data.holeInOneDeleted)) deletedHoleInOneKeys = new Set(data.holeInOneDeleted);
-    if (Array.isArray(data.contacts)) savedContacts = data.contacts;
+    if (Array.isArray(data.contacts)) {
+      // 안전장치(v46): 빈 목록·오류 응답 하나로 저장된 선수 목록을 지우지 않는다.
+      //  - 목록이 비어 있지 않으면 그대로 반영
+      //  - 비어 있으면 (a) 사용자가 직접 지운 응답이거나 (b) 아직 목록을 받은 적이 없을 때만 반영
+      const incoming = data.contacts;
+      const allowEmpty = !!(opts && opts.allowEmptyContacts);
+      if (incoming.length > 0 || allowEmpty || !contactsLoaded) {
+        savedContacts = incoming;
+        contactsLoaded = true;
+        contactsLoadFailed = false;
+      }
+    }
     if (!data.active) return;
     if (!active || active.id !== data.active.id) {
       active = data.active;
@@ -4829,8 +4887,16 @@ table.sum-table {
   }
 
   async function refreshFromServer() {
-    const data = await apiGet('api/data');
+    let data = await apiGet('api/data');
     if (!data) return;
+    // 안전장치(v46): 목록이 비어 있는 응답 한 번으로 기존 선수 목록을 지우지 않는다.
+    // 잠시 뒤 한 번 더 물어보고, 그래도 비어 있으면 들고 있던 목록을 그대로 둔다.
+    if (Array.isArray(data.contacts) && data.contacts.length === 0 && savedContacts.length > 0) {
+      await new Promise((r) => setTimeout(r, 600));
+      const again = await apiGet('api/data');
+      if (again && Array.isArray(again.contacts) && again.contacts.length > 0) data = again;
+      else return;
+    }
     applyServerState(data);
     renderAll();
   }
@@ -7565,6 +7631,22 @@ table.sum-table {
     }
     if (savedContacts.length === 0) {
       listEl.classList.remove('view-group');
+      if (contactsLoadFailed) {
+        // 불러오기 실패 — '저장된 선수가 없다'가 아니라 '아직 못 불러왔다'를 분명히 보여 준다.
+        listEl.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:22px 10px; color:var(--muted); font-size:14px;">선수 목록을 불러오지 못했어요.<br>저장된 선수는 그대로 있으니 잠시 뒤 다시 불러와 주세요.<br><br><button type="button" id="btnRetryContacts" class="btn btn-ghost" style="min-height:44px; padding:0 16px;">🔄 다시 불러오기</button></div>`;
+        const retry = document.getElementById('btnRetryContacts');
+        if (retry) retry.onclick = async () => {
+          retry.disabled = true;
+          retry.textContent = '불러오는 중…';
+          await refreshFromServer();
+          if (contactsLoadFailed) { retry.disabled = false; retry.textContent = '🔄 다시 불러오기'; }
+        };
+        return;
+      }
+      if (!contactsLoaded) {
+        listEl.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:22px 10px; color:var(--muted); font-size:14px;">선수 목록을 불러오는 중이에요…</div>`;
+        return;
+      }
       listEl.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:22px 10px; color:var(--muted); font-size:14px;">아직 저장된 선수가 없어요.<br>위에서 선수 이름을 넣고 <strong>선수 추가</strong>를 눌러 주세요.</div>`;
       return;
     }
@@ -7640,7 +7722,8 @@ table.sum-table {
               return;
             }
             if (String(openedContactId) === String(c.id)) openedContactId = null;
-            applyServerState(res);
+            // 사용자가 직접 지운 응답이므로 빈 목록(마지막 선수 삭제)도 그대로 반영한다.
+            applyServerState(res, { allowEmptyContacts: true });
             showToast(`"${c.name}" 선수를 삭제했어요.`);
             renderPlayerContacts();
           }
@@ -8880,14 +8963,19 @@ table.sum-table {
   // 톡 누르기는 예전처럼 onclick 이 바로 선택한다.
   // 꾹 누르거나(190ms) 가로로 8px 넘게 밀면 드래그 모드로 들어가
   // 손가락 위 말풍선(C코스·7홀)을 보며 칸을 옮기고, 손을 떼면 마지막 칸으로 확정한다.
+  // v46: 터치는 Touch Events(passive:false + preventDefault)로 처리한다.
+  //  iOS Safari·WKWebView 는 touch-action: pan-y 스트립에서 Pointer Events 로 가로 드래그하면
+  //  중간에 pointercancel 이 뜨거나 setPointerCapture 뒤 이벤트가 끊겨 꾹 눌러 드래그가
+  //  먹지 않았다. 포인터 이벤트는 마우스·펜에만 쓴다.
   (function bindStripDrag() {
     const LONG_PRESS_MS = 190;
     const MOVE_START_PX = 8;
     const SCROLL_CANCEL_PX = 14;
+    const MAX_DRAG_MS = 12000;      // touchend 를 놓쳐도 드래그 상태가 남지 않게 하는 안전장치
     const bubble = document.getElementById('dragBubble');
     let press = null;               // 진행 중인 누름/드래그
     let suppressClickUntil = 0;     // 드래그로 확정한 직후 합성 click 무시
-    let lastTouchAt = 0;            // 구형 브라우저에서 터치 뒤 합성 mouse 이벤트 무시
+    let lastTouchAt = 0;            // 터치 뒤 합성 mouse 이벤트 무시
 
     function cellsOf(container) {
       return container.querySelectorAll(container.id === 'courseStrip' ? '.course-pill' : '.hole-dot');
@@ -8945,7 +9033,11 @@ table.sum-table {
       }
     }
     function stopPress() {
-      if (press && press.timer) clearTimeout(press.timer);
+      if (press) {
+        if (press.timer) clearTimeout(press.timer);
+        if (press.watchdog) clearTimeout(press.watchdog);
+        try { press.container.classList.remove('dragging'); } catch (e) {}
+      }
       clearVisuals();
       press = null;
     }
@@ -8953,15 +9045,19 @@ table.sum-table {
       if (!press || press.drag) return;
       press.drag = true;
       if (press.timer) { clearTimeout(press.timer); press.timer = null; }
-      if (press.pointerId != null) {
+      // 터치에는 setPointerCapture 를 쓰지 않는다(iOS Safari 에서 캡처 뒤 이벤트가 끊긴다).
+      if (!press.touch && press.pointerId != null) {
         try { press.container.setPointerCapture(press.pointerId); } catch (e) {}
       }
+      press.watchdog = setTimeout(() => { if (press && press.drag) stopPress(); }, MAX_DRAG_MS);
+      try { press.container.classList.add('dragging'); } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
       setTarget(press.container, nearestIdx(press.container, x));
     }
-    function beginPress(container, cell, x, y, pointerId, touchLike) {
+    function beginPress(container, cell, x, y, pointerId, isTouch) {
       stopPress();
-      press = { container, cell: null, idx: -1, drag: false, timer: null, pointerId, touchLike: !!touchLike, startX: x, startY: y, lastX: x, lastY: y };
+      press = { container, cell: null, idx: -1, drag: false, timer: null, watchdog: null,
+                pointerId, touch: !!isTouch, startX: x, startY: y, lastX: x, lastY: y };
       press.idx = cellIndex(container, cell);
       press.timer = setTimeout(() => {
         if (press && !press.drag) enterDrag(press.lastX);
@@ -8989,78 +9085,107 @@ table.sum-table {
       const container = press.container;
       const idx = press.idx;
       stopPress();
-      suppressClickUntil = Date.now() + 450;
+      suppressClickUntil = Date.now() + 550;
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
       if (idx < 0) return;
       if (container.id === 'courseStrip') selectCourseTab(idx);
       else selectHoleTab(idx);
     }
 
-    function bind(container) {
+    // ── 터치: Touch Events (iOS Safari·WKWebView 포함) ────────────────────
+    // touchstart 는 기본 동작(톡 누르기 → click)을 막지 않는다.
+    // 드래그로 들어가는 순간부터 touchmove 를 preventDefault 해 스크롤·제스처를 막는다.
+    function onDocTouchStart(e) {
+      lastTouchAt = Date.now();
+      if (e.touches.length !== 1) { stopPress(); return; }
+      if (press && !press.touch) return;
+      const target = e.target;
+      let container = null, selector = '';
+      for (const c of [document.getElementById('courseStrip'), document.getElementById('holeDots')]) {
+        if (c && target && c.contains(target)) {
+          container = c;
+          selector = c.id === 'courseStrip' ? '.course-pill' : '.hole-dot';
+          break;
+        }
+      }
+      if (!container) return;
+      const cell = target && target.closest ? target.closest(selector) : null;
+      if (!cell || !container.contains(cell)) return;
+      const t = e.touches[0];
+      beginPress(container, cell, t.clientX, t.clientY, null, true);
+    }
+    function onDocTouchMove(e) {
+      if (!press || !press.touch) return;
+      if (!e.touches.length) return;
+      const t = e.touches[0];
+      const dx = t.clientX - press.startX, dy = t.clientY - press.startY;
+      const goesDrag = press.drag || (Math.abs(dx) >= MOVE_START_PX && Math.abs(dx) >= Math.abs(dy));
+      if (goesDrag && e.cancelable) e.preventDefault();   // iOS 스크롤·바운스 차단
+      movePress(t.clientX, t.clientY);
+    }
+    function onDocTouchEnd(e) {
+      lastTouchAt = Date.now();
+      if (!press || !press.touch) return;
+      if (press.drag && e.cancelable) e.preventDefault();  // 합성 click 차단
+      finishPress();
+    }
+    function onDocTouchCancel() {
+      lastTouchAt = Date.now();
+      if (!press || !press.touch) return;
+      stopPress();
+    }
+    document.addEventListener('touchstart', onDocTouchStart, { passive: true, capture: true });
+    document.addEventListener('touchmove', onDocTouchMove, { passive: false, capture: true });
+    document.addEventListener('touchend', onDocTouchEnd, { passive: false, capture: true });
+    document.addEventListener('touchcancel', onDocTouchCancel, { passive: true, capture: true });
+    window.addEventListener('blur', () => { if (press) stopPress(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && press) stopPress();
+    });
+
+    // ── 마우스·펜: Pointer Events (없는 브라우저는 mouse 이벤트) ─────────
+    function bindMouse(container) {
       if (!container) return;
       const selector = container.id === 'courseStrip' ? '.course-pill' : '.hole-dot';
       if (window.PointerEvent) {
         container.addEventListener('pointerdown', (e) => {
-          if (press) return;
+          if (e.pointerType === 'touch') return;          // 터치는 Touch Events 가 처리
+          if (press || Date.now() - lastTouchAt < 800) return;
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           const cell = e.target && e.target.closest ? e.target.closest(selector) : null;
           if (!cell || !container.contains(cell)) return;
-          beginPress(container, cell, e.clientX, e.clientY, e.pointerId, e.pointerType !== 'mouse');
+          e.preventDefault();
+          beginPress(container, cell, e.clientX, e.clientY, e.pointerId, false);
         });
         container.addEventListener('pointermove', (e) => {
-          if (!press || press.pointerId !== e.pointerId) return;
-          if (press.drag && press.touchLike && e.cancelable) e.preventDefault();
+          if (!press || press.touch || press.pointerId !== e.pointerId) return;
           movePress(e.clientX, e.clientY);
         });
         container.addEventListener('pointerup', (e) => {
-          if (!press || press.pointerId !== e.pointerId) return;
+          if (!press || press.touch || press.pointerId !== e.pointerId) return;
           finishPress();
         });
         container.addEventListener('pointercancel', (e) => {
-          if (!press || press.pointerId !== e.pointerId) return;
+          if (!press || press.touch || press.pointerId !== e.pointerId) return;
           stopPress();
         });
       } else {
-        // 포인터 이벤트가 없는 오래된 브라우저 — 터치·마우스 이벤트로 같은 동작
-        container.addEventListener('touchstart', (e) => {
-          if (press || e.touches.length !== 1) return;
-          const t = e.touches[0];
-          const cell = e.target && e.target.closest ? e.target.closest(selector) : null;
-          if (!cell) return;
-          beginPress(container, cell, t.clientX, t.clientY, null, true);
-        }, { passive: true });
-        container.addEventListener('touchmove', (e) => {
-          if (!press || !e.touches.length) return;
-          if (press.drag && e.cancelable) e.preventDefault();
-          movePress(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: false });
-        container.addEventListener('touchend', () => {
-          lastTouchAt = Date.now();
-          finishPress();
-        }, { passive: true });
-        container.addEventListener('touchcancel', () => {
-          lastTouchAt = Date.now();
-          stopPress();
-        }, { passive: true });
         container.addEventListener('mousedown', (e) => {
           if (press || e.button !== 0 || Date.now() - lastTouchAt < 800) return;
           const cell = e.target && e.target.closest ? e.target.closest(selector) : null;
-          if (!cell) return;
+          if (!cell || !container.contains(cell)) return;
+          e.preventDefault();
           beginPress(container, cell, e.clientX, e.clientY, null, false);
         });
         document.addEventListener('mousemove', (e) => {
-          if (!press || press.pointerId != null || press.touchLike) return;
+          if (!press || press.touch) return;
           movePress(e.clientX, e.clientY);
         });
         document.addEventListener('mouseup', () => {
-          if (!press || press.touchLike) return;
+          if (!press || press.touch) return;
           finishPress();
         });
       }
-      // iOS Safari — 드래그 중 화면 스크롤을 막는다 (passive: false)
-      container.addEventListener('touchmove', (e) => {
-        if (press && press.drag && e.cancelable) e.preventDefault();
-      }, { passive: false });
       // 드래그로 확정한 직후 브라우저가 보내는 합성 click 은 무시
       container.addEventListener('click', (e) => {
         if (Date.now() < suppressClickUntil) {
@@ -9071,8 +9196,8 @@ table.sum-table {
       }, true);
     }
 
-    bind(document.getElementById('courseStrip'));
-    bind(document.getElementById('holeDots'));
+    bindMouse(document.getElementById('courseStrip'));
+    bindMouse(document.getElementById('holeDots'));
   })();
 
   // Boot
@@ -9084,13 +9209,23 @@ table.sum-table {
     if (cached && Array.isArray(cached.players) && cached.players.length) active = cached;
     if (active) renderAll();
 
-    const data = await apiGet('api/data');
+    // 안전장치(v46): 잠깐의 네트워크 실패로 선수 목록을 '없음'으로 오해하지 않게 몇 번 더 시도한다.
+    let data = await apiGet('api/data');
+    if (!data) {
+      for (const wait of [600, 1400, 2400]) {
+        await new Promise((r) => setTimeout(r, wait));
+        data = await apiGet('api/data');
+        if (data) break;
+      }
+    }
     if (data) {
       applyServerState(data);
       if (!data.active) {
         if (active && hasAnyScore(active)) scheduleSaveActive(0);
         else active = null;
       }
+    } else {
+      contactsLoadFailed = true;
     }
 
     if (!active || !Array.isArray(active.players) || active.players.length === 0) {
@@ -9123,7 +9258,21 @@ table.sum-table {
   try {
     if (!('serviceWorker' in navigator)) return;
     window.addEventListener('load', function () {
-      try { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (e) {}
+      try {
+        // updateViaCache:'none' — 새 배포가 있으면 HTTP 캐시를 건너뛰고 바로 새 sw.js·페이지를 받는다.
+        navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              }
+            });
+          });
+        }).catch(function () {});
+      } catch (e) {}
     });
   } catch (e) {}
 })();
