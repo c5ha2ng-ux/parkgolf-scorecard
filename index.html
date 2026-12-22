@@ -615,7 +615,75 @@
     box-shadow: var(--cc-bar-ring, inset 0 0 0 0 transparent);
   }
 
-  /* 진행률 한 줄 */
+  /* ===== 코스·홀 꾹 눌러 드래그 선택 =====
+     톡 누르기는 예전처럼 바로 선택되고, 꾹 누르거나(190ms) 가로로 8px 넘게 밀면
+     드래그 모드로 들어간다. 드래그 중에는 손가락 위에 큼직한 말풍선(C코스·7홀)이 뜨고
+     가리키는 칸에 금색 테두리를 그린다. 크기·배치는 바꾸지 않는다. */
+  .course-strip,
+  .hole-dots,
+  .course-pill,
+  .hole-dot {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .course-strip,
+  .hole-dots { touch-action: pan-y; }
+  .course-pill.drag-over,
+  .hole-dot.drag-over {
+    position: relative;
+    z-index: 3;
+    outline: 3px solid #f59e0b;
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 999px rgba(245, 158, 11, 0.16);
+  }
+  .drag-bubble {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9995;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 104px;
+    padding: 11px 20px 12px;
+    border-radius: 17px;
+    border: 2px solid #f59e0b;
+    background: #14251b;
+    color: #fff;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), 0 0 0 5px rgba(245, 158, 11, 0.22);
+    transform: translate(-50%, -100%);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .drag-bubble.show { display: flex; }
+  .drag-bubble::after {
+    content: '';
+    position: absolute;
+    left: var(--drag-arrow-x, 50%);
+    top: 100%;
+    width: 0;
+    height: 0;
+    margin-left: -9px;
+    border: 9px solid transparent;
+    border-top-color: #14251b;
+  }
+  .drag-bubble.below { transform: translate(-50%, 0); }
+  .drag-bubble.below::after {
+    top: auto;
+    bottom: 100%;
+    border-top-color: transparent;
+    border-bottom-color: #14251b;
+  }
+
   .hole-progress {
     font-size: 10.5px;
     line-height: 1.2;
@@ -4135,6 +4203,7 @@ table.sum-table {
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="drag-bubble" id="dragBubble" aria-hidden="true"></div>
 
 <script>
 (() => {
@@ -5337,6 +5406,25 @@ table.sum-table {
     return `${players.slice(0, 2).join(' · ')} 외 ${players.length - 2}명`;
   }
 
+  // 코스·홀 탭 선택 — 톡 누르기(onclick)와 꾹 눌러 드래그가 같은 로직을 쓴다
+  function selectCourseTab(cIdx) {
+    if (!(cIdx >= 0 && cIdx < COURSES.length)) return;
+    if (cIdx !== selectedCourse) {
+      selectedCourse = cIdx;
+      selectedHole = firstOpenHole(cIdx);
+    }
+    selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
+    obPending = false;
+    renderAll();
+  }
+  function selectHoleTab(h) {
+    if (!(h >= 0 && h < HOLES_PER_COURSE)) return;
+    selectedHole = h;
+    selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
+    obPending = false;
+    renderAll();
+  }
+
   // Rendering
   function renderAll() {
     if (!active) return;
@@ -5355,16 +5443,7 @@ table.sum-table {
       return `<button type="button" class="course-pill ${idx === selectedCourse ? 'active' : ''} ${done ? 'done' : ''}" data-c="${idx}" data-course="${c}" role="tab" aria-selected="${idx === selectedCourse}" aria-label="${c}코스">${c}코스</button>`;
     }).join('');
     strip.querySelectorAll('.course-pill').forEach(btn => {
-      btn.onclick = () => {
-        const cIdx = +btn.dataset.c;
-        if (cIdx !== selectedCourse) {
-          selectedCourse = cIdx;
-          selectedHole = firstOpenHole(cIdx);
-        }
-        selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
-        obPending = false;
-        renderAll();
-      };
+      btn.onclick = () => selectCourseTab(+btn.dataset.c);
     });
 
     // Hole dots
@@ -5374,12 +5453,7 @@ table.sum-table {
       return `<button type="button" role="tab" aria-selected="${h === selectedHole}" aria-label="${h + 1}홀" class="hole-dot ${h === selectedHole ? 'active' : ''} ${filled ? 'filled' : ''}" data-h="${h}">${h + 1}</button>`;
     }).join('');
     dots.querySelectorAll('.hole-dot').forEach(btn => {
-      btn.onclick = () => {
-        selectedHole = +btn.dataset.h;
-        selectedPlayer = firstOpenPlayer(selectedCourse, selectedHole);
-        obPending = false;
-        renderAll();
-      };
+      btn.onclick = () => selectHoleTab(+btn.dataset.h);
     });
 
     document.getElementById('holeProgress').textContent = `${countFilledHoles(active)} / 54홀 기록`;
@@ -8360,6 +8434,205 @@ table.sum-table {
     refreshFromServer();
   });
   window.addEventListener('pagehide', () => { flushActive(); });
+
+  // ===== 코스·홀 꾹 눌러 드래그 선택 =====
+  // 톡 누르기는 예전처럼 onclick 이 바로 선택한다.
+  // 꾹 누르거나(190ms) 가로로 8px 넘게 밀면 드래그 모드로 들어가
+  // 손가락 위 말풍선(C코스·7홀)을 보며 칸을 옮기고, 손을 떼면 마지막 칸으로 확정한다.
+  (function bindStripDrag() {
+    const LONG_PRESS_MS = 190;
+    const MOVE_START_PX = 8;
+    const SCROLL_CANCEL_PX = 14;
+    const bubble = document.getElementById('dragBubble');
+    let press = null;               // 진행 중인 누름/드래그
+    let suppressClickUntil = 0;     // 드래그로 확정한 직후 합성 click 무시
+    let lastTouchAt = 0;            // 구형 브라우저에서 터치 뒤 합성 mouse 이벤트 무시
+
+    function cellsOf(container) {
+      return container.querySelectorAll(container.id === 'courseStrip' ? '.course-pill' : '.hole-dot');
+    }
+    function cellIndex(container, cell) {
+      if (!cell) return -1;
+      return +(container.id === 'courseStrip' ? cell.dataset.c : cell.dataset.h);
+    }
+    function cellLabel(container, idx) {
+      return container.id === 'courseStrip' ? COURSES[idx] + '코스' : (idx + 1) + '홀';
+    }
+    function nearestIdx(container, x) {
+      const cells = cellsOf(container);
+      let best = 0, bestDist = Infinity;
+      for (let i = 0; i < cells.length; i++) {
+        const r = cells[i].getBoundingClientRect();
+        if (x >= r.left && x <= r.right) return i;
+        const d = x < r.left ? r.left - x : x - r.right;
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      return best;
+    }
+    function placeBubble(container, idx, cell) {
+      if (!bubble) return;
+      const r = cell.getBoundingClientRect();
+      bubble.textContent = cellLabel(container, idx);
+      bubble.classList.add('show');
+      const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+      const cx = r.left + r.width / 2;
+      const left = Math.min(Math.max(cx, bw / 2 + 6), window.innerWidth - bw / 2 - 6);
+      const gap = 12;
+      let top = r.top - gap, below = false;
+      if (top - bh < 4) { below = true; top = r.bottom + gap; }
+      bubble.classList.toggle('below', below);
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+      const arrowX = Math.min(Math.max(cx - (left - bw / 2), 18), bw - 18);
+      bubble.style.setProperty('--drag-arrow-x', arrowX + 'px');
+    }
+    function setTarget(container, idx) {
+      if (!press || idx < 0) return;
+      const cell = cellsOf(container)[idx];
+      if (!cell) return;
+      if (press.cell && press.cell !== cell) press.cell.classList.remove('drag-over');
+      press.idx = idx;
+      press.cell = cell;
+      cell.classList.add('drag-over');
+      placeBubble(container, idx, cell);
+    }
+    function clearVisuals() {
+      if (press && press.cell) press.cell.classList.remove('drag-over');
+      if (bubble) {
+        bubble.classList.remove('show', 'below');
+        bubble.style.removeProperty('--drag-arrow-x');
+      }
+    }
+    function stopPress() {
+      if (press && press.timer) clearTimeout(press.timer);
+      clearVisuals();
+      press = null;
+    }
+    function enterDrag(x) {
+      if (!press || press.drag) return;
+      press.drag = true;
+      if (press.timer) { clearTimeout(press.timer); press.timer = null; }
+      if (press.pointerId != null) {
+        try { press.container.setPointerCapture(press.pointerId); } catch (e) {}
+      }
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      setTarget(press.container, nearestIdx(press.container, x));
+    }
+    function beginPress(container, cell, x, y, pointerId, touchLike) {
+      stopPress();
+      press = { container, cell: null, idx: -1, drag: false, timer: null, pointerId, touchLike: !!touchLike, startX: x, startY: y, lastX: x, lastY: y };
+      press.idx = cellIndex(container, cell);
+      press.timer = setTimeout(() => {
+        if (press && !press.drag) enterDrag(press.lastX);
+      }, LONG_PRESS_MS);
+    }
+    function movePress(x, y) {
+      if (!press) return;
+      press.lastX = x; press.lastY = y;
+      const dx = x - press.startX, dy = y - press.startY;
+      if (!press.drag) {
+        if (Math.abs(dx) >= MOVE_START_PX && Math.abs(dx) >= Math.abs(dy)) {
+          enterDrag(x);
+        } else if (Math.abs(dy) > SCROLL_CANCEL_PX && Math.abs(dy) > Math.abs(dx)) {
+          stopPress();   // 세로 스크롤 의도 — 드래그가 아니다
+          return;
+        } else {
+          return;
+        }
+      }
+      setTarget(press.container, nearestIdx(press.container, x));
+    }
+    function finishPress() {
+      if (!press) return;
+      if (!press.drag) { stopPress(); return; }
+      const container = press.container;
+      const idx = press.idx;
+      stopPress();
+      suppressClickUntil = Date.now() + 450;
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      if (idx < 0) return;
+      if (container.id === 'courseStrip') selectCourseTab(idx);
+      else selectHoleTab(idx);
+    }
+
+    function bind(container) {
+      if (!container) return;
+      const selector = container.id === 'courseStrip' ? '.course-pill' : '.hole-dot';
+      if (window.PointerEvent) {
+        container.addEventListener('pointerdown', (e) => {
+          if (press) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          const cell = e.target && e.target.closest ? e.target.closest(selector) : null;
+          if (!cell || !container.contains(cell)) return;
+          beginPress(container, cell, e.clientX, e.clientY, e.pointerId, e.pointerType !== 'mouse');
+        });
+        container.addEventListener('pointermove', (e) => {
+          if (!press || press.pointerId !== e.pointerId) return;
+          if (press.drag && press.touchLike && e.cancelable) e.preventDefault();
+          movePress(e.clientX, e.clientY);
+        });
+        container.addEventListener('pointerup', (e) => {
+          if (!press || press.pointerId !== e.pointerId) return;
+          finishPress();
+        });
+        container.addEventListener('pointercancel', (e) => {
+          if (!press || press.pointerId !== e.pointerId) return;
+          stopPress();
+        });
+      } else {
+        // 포인터 이벤트가 없는 오래된 브라우저 — 터치·마우스 이벤트로 같은 동작
+        container.addEventListener('touchstart', (e) => {
+          if (press || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const cell = e.target && e.target.closest ? e.target.closest(selector) : null;
+          if (!cell) return;
+          beginPress(container, cell, t.clientX, t.clientY, null, true);
+        }, { passive: true });
+        container.addEventListener('touchmove', (e) => {
+          if (!press || !e.touches.length) return;
+          if (press.drag && e.cancelable) e.preventDefault();
+          movePress(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        container.addEventListener('touchend', () => {
+          lastTouchAt = Date.now();
+          finishPress();
+        }, { passive: true });
+        container.addEventListener('touchcancel', () => {
+          lastTouchAt = Date.now();
+          stopPress();
+        }, { passive: true });
+        container.addEventListener('mousedown', (e) => {
+          if (press || e.button !== 0 || Date.now() - lastTouchAt < 800) return;
+          const cell = e.target && e.target.closest ? e.target.closest(selector) : null;
+          if (!cell) return;
+          beginPress(container, cell, e.clientX, e.clientY, null, false);
+        });
+        document.addEventListener('mousemove', (e) => {
+          if (!press || press.pointerId != null || press.touchLike) return;
+          movePress(e.clientX, e.clientY);
+        });
+        document.addEventListener('mouseup', () => {
+          if (!press || press.touchLike) return;
+          finishPress();
+        });
+      }
+      // iOS Safari — 드래그 중 화면 스크롤을 막는다 (passive: false)
+      container.addEventListener('touchmove', (e) => {
+        if (press && press.drag && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      // 드래그로 확정한 직후 브라우저가 보내는 합성 click 은 무시
+      container.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          suppressClickUntil = 0;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    bind(document.getElementById('courseStrip'));
+    bind(document.getElementById('holeDots'));
+  })();
 
   // Boot
   async function boot() {
