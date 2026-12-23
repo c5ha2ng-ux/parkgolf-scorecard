@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v48">
+<meta name="pg-version" content="v49">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -3765,8 +3765,11 @@ table.sum-table {
   margin-top: 8px;
 }
 .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 44px;
-  padding: 8px 13px;
+  padding: 8px 11px 8px 13px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
@@ -3774,6 +3777,8 @@ table.sum-table {
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -3781,6 +3786,31 @@ table.sum-table {
 .filter-chip.active {
   background: var(--green);
   border-color: var(--green);
+  color: #FFFFFF;
+}
+/* v49 — 모임별 인원수: 칩 이름 옆에 작은 숫자 배지로 표시 */
+.chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip-count {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: 21px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.filter-chip.active .chip-count {
+  background: rgba(255, 255, 255, 0.24);
   color: #FFFFFF;
 }
 .contact-section-head {
@@ -3804,11 +3834,18 @@ table.sum-table {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* v49 — 모임별 섹션 헤더 인원수('3명')를 작은 배지로 또렷하게 */
 .contact-section-count {
   flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
   font-size: 12px;
   font-weight: 800;
-  color: var(--muted);
+  line-height: 1.45;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .contact-group-badge {
   flex: 0 1 auto;
@@ -7763,17 +7800,27 @@ table.sum-table {
     }
     const bar = document.getElementById('playersFilterChips');
     if (!bar) return;
-    const anyUngrouped = savedContacts.some(c => !contactGroupOf(c));
+    // v49 — 모임별 인원수: 지금 savedContacts 를 그대로 세어 칩에 배지로 붙인다.
+    // 이 함수는 renderPlayerContacts() 안에서 매번 다시 그리므로, 선수 추가·삭제·수정이나
+    // 모임 이름 변경·병합·삭제 뒤에도 숫자가 즉시 맞춰진다.
+    const countByGroup = new Map();
+    for (const c of savedContacts) {
+      const g = contactGroupOf(c);
+      countByGroup.set(g, (countByGroup.get(g) || 0) + 1);
+    }
+    const totalCount = savedContacts.length;
+    const ungroupedCount = countByGroup.get('') || 0;
+    const anyUngrouped = ungroupedCount > 0;
     if (groups.length === 0) {
       bar.classList.add('hidden');
       bar.innerHTML = '';
       return;
     }
-    const chips = [{ key: 'all', label: '전체' }]
-      .concat(groups.map(g => ({ key: 'g:' + g, label: g })))
-      .concat(anyUngrouped ? [{ key: 'none', label: '미지정' }] : []);
+    const chips = [{ key: 'all', label: '전체', count: totalCount }]
+      .concat(groups.map(g => ({ key: 'g:' + g, label: g, count: countByGroup.get(g) || 0 })))
+      .concat(anyUngrouped ? [{ key: 'none', label: '미지정', count: ungroupedCount }] : []);
     bar.classList.remove('hidden');
-    bar.innerHTML = chips.map(ch => `<button type="button" class="filter-chip${playersGroupFilter === ch.key ? ' active' : ''}" data-filter="${escapeHTML(ch.key)}" aria-pressed="${playersGroupFilter === ch.key ? 'true' : 'false'}">${escapeHTML(ch.label)}</button>`).join('');
+    bar.innerHTML = chips.map(ch => `<button type="button" class="filter-chip${playersGroupFilter === ch.key ? ' active' : ''}" data-filter="${escapeHTML(ch.key)}" data-count="${ch.count}" aria-pressed="${playersGroupFilter === ch.key ? 'true' : 'false'}" aria-label="${escapeHTML(ch.label)} ${ch.count}명"><span class="chip-label">${escapeHTML(ch.label)}</span> <span class="chip-count">${ch.count}</span></button>`).join('');
     bar.querySelectorAll('.filter-chip').forEach(btn => {
       btn.onclick = () => {
         playersGroupFilter = btn.dataset.filter;
