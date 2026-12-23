@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v51">
+<meta name="pg-version" content="v52">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -3880,6 +3880,109 @@ table.sum-table {
 .contacts-share-modal .send-image-btn { min-height: 50px; font-size: 16px; }
 .contacts-share-modal .send-after-note { margin-top: 6px; }
 .contacts-share-modal .send-fallback { margin-top: 10px; }
+/* v52 — 성적 자료전송에 함께 보낼 선수 명단(모임별 선택) 섹션 */
+.send-roster {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--bg);
+  padding: 9px 12px 10px;
+  margin: 0 0 12px;
+}
+.send-roster-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 2px;
+  line-height: 1.4;
+}
+.send-roster-title .send-roster-opt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.send-roster-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.send-roster-toggle input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--green);
+}
+.send-roster-disabled-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  padding-bottom: 4px;
+}
+.send-roster-disabled-note.hidden { display: none; }
+.send-roster-body { margin-top: 2px; }
+.send-roster-body.hidden { display: none; }
+.send-roster-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.send-roster-chips .filter-chip { padding: 8px 11px 8px 13px; }
+.send-roster-summary {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 6px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.send-roster-summary.empty { color: var(--muted); }
+.send-roster-list {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  padding: 7px 9px;
+  max-height: 92px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 7px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.send-roster-group-line { margin-bottom: 3px; }
+.send-roster-group-line:last-child { margin-bottom: 0; }
+.send-roster-group-name {
+  font-weight: 800;
+  color: var(--green-dark);
+}
+.send-roster-empty {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 7px 0;
+}
+.send-roster-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.send-roster-json-row { margin-top: 8px; }
+.send-roster-json-row .btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.send-roster-json-row .btn.hidden { display: none; }
 /* 가져오기 결과 — 몇 명이 새로 들어오고 지워진 선수가 0명인지 한눈에 */
 .import-result-rows {
   display: flex;
@@ -4660,14 +4763,17 @@ table.sum-table {
   </div>
 </div>
 
-<!-- Modal 2-2: 저장 후 성적 자료전송 (성적표 이미지) -->
+<!-- Modal 2-2: 저장 후 성적 자료전송 (성적표 이미지 + 함께 보낼 선수 명단 · v52) -->
 <div class="modal-backdrop" id="sendScoreModal">
   <div class="modal">
-    <h2>오늘 성적 자료전송</h2>
-    <p class="sub">아래 성적표 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 같이 친 선수 전원의 기록이 그대로 들어가요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>로 성적을 글자로 보내실 수 있어요.</p>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+      <h2 style="margin:0;">오늘 성적 자료전송</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseSendScoreTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="오늘 성적 자료전송 창 닫기">닫기</button>
+    </div>
+    <p class="sub">아래 성적표 이미지를 <strong>📤 자료전송</strong>으로 보내세요. 누르면 기기 공유 창이 열려요 — <strong>카카오톡</strong>을 골라 받는 분께 보내 주세요(자동 전송은 안 돼요). 이미지에는 같이 친 선수 전원의 기록이 그대로 들어가요. 함께 보낼 <strong>선수 명단</strong>을 고르면 <strong>성적 글</strong> 끝에 함께 담겨요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>로 성적을 글자로 보내실 수 있어요.</p>
     <div id="sendScoreList"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="btn btn-ghost" style="flex:1;" id="btnCloseSendScore">닫기</button>
+      <button class="btn btn-ghost" style="flex:1; min-height:44px;" id="btnCloseSendScore">닫기</button>
     </div>
   </div>
 </div>
@@ -6933,7 +7039,7 @@ table.sum-table {
       sendBox.innerHTML = `
         <div class="summary-block">
           <div class="summary-title">성적 자료전송</div>
-          <div class="send-note">📤 자료전송을 누르면 기록된 화면 그대로 만든 성적표 이미지가 공유 창으로 열려요. <strong>카카오톡</strong>을 골라 보내 주세요. 이미지에는 같이 친 선수 전원의 기록이 들어가요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>를 이용해 주세요.</div>
+          <div class="send-note">📤 자료전송을 누르면 기록된 화면 그대로 만든 성적표 이미지가 공유 창으로 열려요. <strong>카카오톡</strong>을 골라 보내 주세요. 이미지에는 같이 친 선수 전원의 기록이 들어가요. 함께 보낼 <strong>선수 명단</strong>을 고르면 <strong>성적 글</strong> 끝에 함께 담겨요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>를 이용해 주세요.</div>
           ${buildSendBoxHTML(item)}
         </div>`;
       bindSendBox(sendBox, item, () => {
@@ -8538,7 +8644,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 51,
+      version: 52,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
@@ -9221,6 +9327,204 @@ table.sum-table {
     });
   }
 
+  // ── v52: 성적 자료전송에 함께 보낼 선수 명단(모임별 선택) ──────────────
+  // v51의 선수 자료 공유와 같은 규칙 — null = 전체, Set(모임명 | '') 은 모임별
+  // 선택(''는 모임 미지정). 고른 모임 선수의 이름·모임만 성적 글 끝에 덧붙인다.
+  // 전화번호는 성적 글에도 선수 자료(.json)에도 넣지 않는다.
+  const sendBoxStates = new WeakMap();
+
+  function rosterGroupKeys() {
+    const keys = savedGroupNames();
+    if (savedContacts.some(c => !contactGroupOf(c))) keys.push('');
+    return keys;
+  }
+
+  function rosterSelectedContacts(sel) {
+    if (sel === null) return savedContacts.slice();
+    return savedContacts.filter(c => sel.has(contactGroupOf(c)));
+  }
+
+  function rosterSelectionLabel(list) {
+    const parts = savedGroupNames().filter(g => list.some(c => contactGroupOf(c) === g));
+    if (list.some(c => !contactGroupOf(c))) parts.push('미지정');
+    return parts.join(' + ');
+  }
+
+  // 성적 글 끝에 붙는 선수 명단 줄 — '[선수 명단 — 합기도 (3명)]' 형식
+  function rosterTextLines(list) {
+    const lines = [];
+    for (const g of savedGroupNames()) {
+      const names = list.filter(c => contactGroupOf(c) === g).map(c => c.name);
+      if (names.length) {
+        lines.push(`[선수 명단 — ${g} (${names.length}명)]`);
+        lines.push(names.join(', '));
+      }
+    }
+    const rest = list.filter(c => !contactGroupOf(c)).map(c => c.name);
+    if (rest.length) {
+      lines.push(`[선수 명단 — 미지정 (${rest.length}명)]`);
+      lines.push(rest.join(', '));
+    }
+    return lines;
+  }
+
+  function buildScoreShareText(round, rosterList) {
+    const base = buildScoreText(round);
+    if (!rosterList || rosterList.length === 0) return base;
+    const lines = rosterTextLines(rosterList);
+    if (lines.length === 0) return base;
+    return base + '\n\n' + lines.join('\n');
+  }
+
+  function sendBoxRosterList(container) {
+    const st = sendBoxStates.get(container);
+    if (!st || !st.on) return null;
+    return rosterSelectedContacts(st.sel);
+  }
+
+  function buildSendBoxScoreText(container, round) {
+    return buildScoreShareText(round, sendBoxRosterList(container));
+  }
+
+  function renderSendRoster(container, round) {
+    const box = container.querySelector('[data-send-roster]');
+    if (!box) return;
+    const st = sendBoxStates.get(container) || { on: false, sel: null };
+    sendBoxStates.set(container, st);
+    const total = savedContacts.length;
+    const check = box.querySelector('.send-roster-check');
+    const body = box.querySelector('.send-roster-body');
+    const disabledNote = box.querySelector('.send-roster-disabled-note');
+    if (check) { check.checked = !!st.on && total > 0; check.disabled = total === 0; }
+    if (disabledNote) disabledNote.classList.toggle('hidden', total > 0);
+    if (body) body.classList.toggle('hidden', !st.on || total === 0);
+    if (st.on && total > 0) {
+      const keys = rosterGroupKeys();
+      // 전체(null) 아니면 고른 모임 Set — 없어진 모임 키는 거르고, 모든 모임을 다 골랐으면 전체로 본다.
+      if (st.sel !== null) {
+        const kept = new Set([...st.sel].filter(k => keys.includes(k)));
+        st.sel = (keys.length > 0 && keys.every(k => kept.has(k))) ? null : kept;
+      }
+      const allOn = st.sel === null;
+      const sel = st.sel;
+      const list = rosterSelectedContacts(sel);
+      const countByGroup = new Map();
+      let ungrouped = 0;
+      for (const c of savedContacts) {
+        const g = contactGroupOf(c);
+        if (g) countByGroup.set(g, (countByGroup.get(g) || 0) + 1);
+        else ungrouped += 1;
+      }
+      const chips = [{
+        key: 'all', label: '전체', count: total, on: allOn,
+        aria: `전체 ${total}명 선택`
+      }];
+      for (const g of savedGroupNames()) {
+        const n = countByGroup.get(g) || 0;
+        const on = !allOn && sel.has(g);
+        chips.push({ key: 'g:' + g, label: g, count: n, on, aria: `${g} ${n}명 ${on ? '선택됨' : '선택'}` });
+      }
+      if (ungrouped > 0) {
+        const on = !allOn && sel.has('');
+        chips.push({ key: 'none', label: '미지정', count: ungrouped, on, aria: `미지정 ${ungrouped}명 ${on ? '선택됨' : '선택'}` });
+      }
+      const bar = box.querySelector('.send-roster-chips');
+      if (bar) {
+        bar.innerHTML = chips.map(ch => `<button type="button" class="filter-chip send-roster-chip${ch.on ? ' active' : ''}" data-key="${escapeHTML(ch.key)}" aria-pressed="${ch.on ? 'true' : 'false'}" aria-label="${escapeHTML(ch.aria)}"><span class="chip-label">${escapeHTML(ch.label)}</span> <span class="chip-count">${escapeHTML(ch.count)}</span></button>`).join('');
+        bar.querySelectorAll('.send-roster-chip').forEach(btn => {
+          btn.onclick = () => {
+            const key = btn.dataset.key;
+            if (key === 'all') {
+              st.sel = null;
+            } else {
+              const g = key === 'none' ? '' : key.slice(2);
+              // 전체 상태에서 모임을 누르면 '그 모임만' 선택으로 시작한다(v51과 같은 규칙).
+              const cur = st.sel === null ? new Set() : new Set(st.sel);
+              if (cur.has(g)) cur.delete(g);
+              else cur.add(g);
+              st.sel = (keys.length > 0 && keys.every(k => cur.has(k))) ? null : cur;
+            }
+            renderSendRoster(container, round);
+          };
+        });
+      }
+
+      const summary = box.querySelector('.send-roster-summary');
+      if (summary) {
+        if (list.length === 0) {
+          summary.textContent = '함께 포함: 0명 — 모임을 하나 이상 선택해 주세요';
+          summary.classList.add('empty');
+        } else if (allOn) {
+          summary.textContent = `함께 포함: 전체 ${total}명`;
+          summary.classList.remove('empty');
+        } else {
+          summary.textContent = `함께 포함: ${list.length}명 (${rosterSelectionLabel(list)})`;
+          summary.classList.remove('empty');
+        }
+      }
+
+      const listEl = box.querySelector('.send-roster-list');
+      if (listEl) {
+        if (list.length === 0) {
+          listEl.innerHTML = '<div class="send-roster-empty">선택된 선수가 없어요. 모임을 하나 이상 선택해 주세요.</div>';
+        } else {
+          const blocks = [];
+          for (const g of savedGroupNames()) {
+            const names = list.filter(c => contactGroupOf(c) === g).map(c => c.name);
+            if (names.length) blocks.push(`<div class="send-roster-group-line"><span class="send-roster-group-name">${escapeHTML(g)}</span> · ${escapeHTML(names.join(', '))}</div>`);
+          }
+          const rest = list.filter(c => !contactGroupOf(c)).map(c => c.name);
+          if (rest.length) blocks.push(`<div class="send-roster-group-line"><span class="send-roster-group-name">미지정</span> · ${escapeHTML(rest.join(', '))}</div>`);
+          listEl.innerHTML = blocks.join('');
+        }
+      }
+
+      // 선수 자료(.json) — v51 선수 자료와 같은 형식(POST api/contacts/import 로 가져오기).
+      const jsonLink = box.querySelector('.send-roster-json');
+      if (jsonLink) {
+        if (st._jsonUrl) { try { URL.revokeObjectURL(st._jsonUrl); } catch {} st._jsonUrl = null; }
+        if (list.length === 0) {
+          jsonLink.classList.add('hidden');
+          jsonLink.removeAttribute('href');
+          jsonLink.removeAttribute('download');
+        } else {
+          const blob = new Blob([JSON.stringify(buildContactsShareData(list), null, 2)], { type: 'application/json' });
+          st._jsonUrl = URL.createObjectURL(blob);
+          jsonLink.href = st._jsonUrl;
+          jsonLink.download = contactsShareFileName(list);
+          jsonLink.classList.remove('hidden');
+        }
+      }
+    } else {
+      // OFF — 선수 자료(.json) 링크도 숨긴다(빈 명단·미포함 상태).
+      const jsonLink = box.querySelector('.send-roster-json');
+      if (jsonLink) {
+        if (st._jsonUrl) { try { URL.revokeObjectURL(st._jsonUrl); } catch {} st._jsonUrl = null; }
+        jsonLink.classList.add('hidden');
+        jsonLink.removeAttribute('href');
+        jsonLink.removeAttribute('download');
+      }
+    }
+
+    // 성적 글 — 명단 포함/미포함에 맞춰 다시 채운다(아래 '성적 글 복사'와 같은 내용).
+    const area = container.querySelector('.send-fallback-text');
+    if (area) {
+      const text = buildSendBoxScoreText(container, round);
+      if (area.value !== text) area.value = text;
+    }
+    const note = container.querySelector('.send-after-note');
+    if (note) {
+      const list = sendBoxRosterList(container);
+      if (list && list.length > 0) {
+        note.innerHTML = '📤 자료전송은 <strong>성적표 이미지</strong>를 보내요. 함께 고른 <strong>선수 명단</strong>은 아래 <strong>성적 글 복사</strong>에 성적과 함께 들어 있어요.';
+      } else if (st.on && total > 0) {
+        note.innerHTML = '모임을 하나 이상 고르면 아래 <strong>성적 글 복사</strong> 끝에 선수 명단이 함께 들어가요. 📤 자료전송은 성적표 이미지를 보내요.';
+      } else {
+        note.innerHTML = '누르면 기기 공유 창이 열려요. <strong>카카오톡</strong>을 골라 보내 주세요. 공유 창이 안 열리면 아래 <strong>성적 글 복사</strong>로 성적을 글자로 보내실 수 있어요.';
+      }
+    }
+  }
+
   // 자료전송 상자 — 받는 분 확인(선수 이름만), 성적표 이미지 미리보기,
   // 📤 자료전송 링크 하나. 링크는 성적표 이미지의 blob: 주소를 가진
   // <a download> 로, 누르면 기기의 공유 창(카카오톡·메시지·이미지 저장)이 열린다.
@@ -9233,6 +9537,21 @@ table.sum-table {
     ).join('');
     return `
       <div class="send-recipients"><span class="send-recipients-label">받는 분 확인</span>${recipients}</div>
+      <div class="send-roster" data-send-roster>
+        <div class="send-roster-title">👥 함께 보낼 선수 명단 <span class="send-roster-opt">(선택)</span></div>
+        <label class="send-roster-toggle">
+          <input type="checkbox" class="send-roster-check" aria-label="선수 명단 같이 넣기">
+          <span>선수 명단 같이 넣기</span>
+        </label>
+        <div class="send-roster-disabled-note hidden">저장된 선수가 없어요. 👥 선수 탭에서 선수를 추가하면 함께 넣을 수 있어요.</div>
+        <div class="send-roster-body hidden">
+          <div class="send-roster-chips" role="group" aria-label="함께 보낼 모임 선택 — 전체 또는 모임별로 고르기"></div>
+          <div class="send-roster-summary" aria-live="polite"></div>
+          <div class="send-roster-list" aria-label="함께 넣을 선수"></div>
+          <div class="send-roster-note">선수 명단은 아래 <strong>성적 글</strong> 끝에 이름·모임만 담겨요(전화번호는 넣지 않아요). 성적표 이미지는 그대로 보내요.</div>
+          <div class="send-roster-json-row"><a class="btn btn-ghost btn-sm send-roster-json hidden" role="button" download aria-label="선수 자료(.json)도 함께 저장·공유">👥 선수 자료(.json)도 함께 저장·공유</a></div>
+        </div>
+      </div>
       <div class="send-preview-wrap">
         <img class="send-preview-img" alt="보낼 성적표 이미지 미리보기">
         <div class="send-preview-loading">성적표 이미지를 만드는 중…</div>
@@ -9269,7 +9588,7 @@ table.sum-table {
   function fillSendFallback(container, round, blobUrl) {
     const box = container.querySelector('.send-fallback');
     if (!box) return;
-    const text = buildScoreText(round);
+    const text = buildSendBoxScoreText(container, round);
     const area = box.querySelector('.send-fallback-text');
     if (area && area.value !== text) area.value = text;
     if (blobUrl) {
@@ -9282,7 +9601,7 @@ table.sum-table {
     const copyBtn = box.querySelector('.send-fallback-copy');
     if (copyBtn && !copyBtn.dataset.bound) {
       copyBtn.dataset.bound = '1';
-      copyBtn.onclick = () => copyScoreText(text, box.querySelector('.send-fallback-text'));
+      copyBtn.onclick = () => copyScoreText(buildSendBoxScoreText(container, round), box.querySelector('.send-fallback-text'));
     }
   }
 
@@ -9308,6 +9627,23 @@ table.sum-table {
     const btn = container.querySelector('.send-image-btn');
     const fallback = container.querySelector('.send-fallback');
     let blob = null;
+
+    // v52 — 함께 보낼 선수 명단(선택). 열 때마다 미포함(OFF)·전체 선택으로 시작한다.
+    sendBoxStates.set(container, { on: false, sel: null });
+    const rosterCheck = container.querySelector('.send-roster-check');
+    if (rosterCheck) {
+      rosterCheck.onchange = () => {
+        const st = sendBoxStates.get(container);
+        st.on = !!rosterCheck.checked;
+        if (st.on) st.sel = null;
+        renderSendRoster(container, round);
+        if (st.on) {
+          const fb = container.querySelector('.send-fallback');
+          if (fb) fb.open = true;
+        }
+      };
+    }
+    renderSendRoster(container, round);
 
     fillSendFallback(container, round, null);
 
@@ -9867,6 +10203,9 @@ table.sum-table {
     document.getElementById('sendScoreModal').classList.add('open');
   }
   document.getElementById('btnCloseSendScore').onclick = () => {
+    document.getElementById('sendScoreModal').classList.remove('open');
+  };
+  document.getElementById('btnCloseSendScoreTop').onclick = () => {
     document.getElementById('sendScoreModal').classList.remove('open');
   };
   document.getElementById('sendScoreModal').addEventListener('click', (e) => {
