@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v46">
+<meta name="pg-version" content="v47">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -4045,6 +4045,130 @@ table.sum-table {
 }
 .btn-hio:focus-visible { outline: 2px solid #8A5A00; outline-offset: 2px; }
 
+/* 모임 관리(v47) — 선수 탭의 모임 관리 버튼·모임별 헤더 수정 버튼·모임 관리 모달 */
+.players-manage-btn {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.contact-section-head { gap: 6px; }
+.contact-section-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.contact-section-edit-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#groupManageModal { z-index: 125; }
+.group-manage-modal .btn { min-height: 44px; }
+.group-manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.group-manage-empty {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.group-manage-row {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--bg);
+  padding: 10px 12px;
+}
+.group-manage-row.editing {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1.5px var(--green) inset;
+}
+.group-manage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.group-manage-info {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.group-manage-name {
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-manage-count {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.group-manage-btns {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.group-manage-btns .btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.group-rename-panel {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.group-rename-panel .field { margin-bottom: 6px; }
+.group-rename-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+.group-rename-input:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 1.5px var(--green) inset;
+}
+.group-rename-hint {
+  min-height: 16px;
+  margin: 0 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.group-rename-hint.merge { color: var(--gold); }
+.group-rename-actions { display: flex; gap: 8px; }
+.group-rename-actions .btn { flex: 1 1 0; min-height: 44px; font-weight: 800; }
 /* ── 피클 앱 하단 바로가기·홈 인디케이터를 피하는 모달 여백 ── */
 .modal-backdrop {
   padding: 16px 16px calc(84px + env(safe-area-inset-bottom, 0px));
@@ -4222,6 +4346,7 @@ table.sum-table {
           <button type="button" class="view-toggle-btn active" id="btnPlayersViewAll" data-view="all" aria-pressed="true">전체</button>
           <button type="button" class="view-toggle-btn" id="btnPlayersViewGroup" data-view="group" aria-pressed="false">모임별</button>
         </div>
+        <button type="button" class="btn btn-ghost players-manage-btn" id="btnGroupManage" aria-label="모임 관리 — 모임 이름 수정·삭제">⚙️ 모임 관리</button>
       </div>
       <div id="playersFilterChips" class="players-filter-chips hidden" role="group" aria-label="모임으로 걸러 보기"></div>
       <div id="playerContactList" class="contact-grid"></div>
@@ -4399,6 +4524,21 @@ table.sum-table {
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button type="button" class="btn btn-ghost" style="flex:1;" id="btnContactEditClose">닫기</button>
       <button type="button" class="btn btn-primary" style="flex:1.4;" id="btnContactEditSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3-4: 모임 관리 (이름 일괄 수정·삭제 — 선수는 지워지지 않음) -->
+<div class="modal-backdrop" id="groupManageModal" role="dialog" aria-modal="true" aria-labelledby="groupManageTitle">
+  <div class="modal group-manage-modal">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+      <h2 id="groupManageTitle" style="margin:0;">⚙️ 모임 관리</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnGroupManageCloseTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="모임 관리 창 닫기">닫기</button>
+    </div>
+    <p class="sub">모임 이름을 바꾸면 그 모임 선수 전원의 모임명이 한 번에 바뀌어요. 모임을 삭제해도 <strong>선수는 삭제하지 않고 '모임 미지정'으로만 옮깁니다.</strong></p>
+    <div id="groupManageList" class="group-manage-list"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-ghost" style="flex:1;" id="btnGroupManageClose">닫기</button>
     </div>
   </div>
 </div>
@@ -4817,6 +4957,36 @@ table.sum-table {
         else contacts.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, phone, group: group || '' });
         webWriteContacts(contacts);
         return webState();
+      }
+      // v47 모임 관리 — 모임 이름 일괄 수정·삭제(원본+백업 동시 저장)
+      if (method === 'POST' && path === 'api/groups/rename') {
+        const from = String(b.from || '').trim().slice(0, 20);
+        const to = String(b.to || '').trim().slice(0, 20);
+        if (!from || !to) return null;
+        const contacts = webContacts();
+        let existingNew = 0;
+        if (to !== from) existingNew = contacts.filter(c => (c.group || '').trim() === to).length;
+        let moved = 0;
+        for (const c of contacts) {
+          if ((c.group || '').trim() === from) { c.group = to; moved++; }
+        }
+        if (moved) webWriteContacts(contacts);
+        const state = webState();
+        state.groupRename = { from, to, moved, merged: !!(to !== from && existingNew > 0 && moved > 0), mergedWith: existingNew };
+        return state;
+      }
+      if (method === 'POST' && path === 'api/groups/delete') {
+        const name = String(b.name !== undefined ? b.name : (b.group || '')).trim().slice(0, 20);
+        if (!name) return null;
+        const contacts = webContacts();
+        let moved = 0;
+        for (const c of contacts) {
+          if ((c.group || '').trim() === name) { c.group = ''; moved++; }
+        }
+        if (moved) webWriteContacts(contacts);
+        const state = webState();
+        state.groupDelete = { name, moved };
+        return state;
       }
       m = /^api\/contacts\/(.+)$/.exec(path);
       if (method === 'DELETE' && m) {
@@ -7667,8 +7837,11 @@ table.sum-table {
       listEl.classList.add('view-group');
       listEl.innerHTML = sections.map(sec => `
         <div class="contact-section-head" data-group="${escapeHTML(sec.key)}">
-          <span class="contact-section-name">${escapeHTML(sec.label)}</span>
-          <span class="contact-section-count">${sec.items.length}명</span>
+          <span class="contact-section-main">
+            <span class="contact-section-name">${escapeHTML(sec.label)}</span>
+            <span class="contact-section-count">${sec.items.length}명</span>
+          </span>
+          ${sec.key ? `<button type="button" class="btn btn-ghost contact-section-edit-btn" data-group="${escapeHTML(sec.key)}" aria-label="${escapeHTML(sec.label)} 모임 이름 수정·삭제">수정</button>` : ''}
         </div>
         ${sec.items.map(c => contactItemHTML(c, false)).join('')}
       `).join('');
@@ -7728,6 +7901,12 @@ table.sum-table {
             renderPlayerContacts();
           }
         });
+      };
+    });
+    listEl.querySelectorAll('.contact-section-edit-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        openGroupManageModal(btn.dataset.group);
       };
     });
   }
@@ -7795,6 +7974,193 @@ table.sum-table {
     document.getElementById('btnContactEditSave').click();
   });
   document.getElementById('editContactGroup').addEventListener('input', () => syncGroupChipActive('editGroupChips', 'editContactGroup'));
+
+
+  // ── 모임 관리(v47) — 모임 이름 일괄 수정·삭제 ────────────────────────
+  // 이름을 바꾸면 그 모임 선수 전원의 group 이 한 번에 바뀌고, 이미 있는 모임명으로
+  // 바꾸면 그 모임으로 합쳐진다. 삭제는 선수를 한 명도 지우지 않고 group 을
+  // ""(모임 미지정)로 옮긴다. 모임명은 20자·앞뒤 공백 제거(선수 수정·등록과 같은 규칙).
+  const GROUP_NAME_MAX = 20;
+  let groupManageEditing = null;   // 모임 관리 모달에서 이름 수정 칸을 펼쳐 둔 모임명
+
+  function groupManageCounts() {
+    const groups = savedGroupNames();
+    const counts = new Map(groups.map(g => [g, 0]));
+    for (const c of savedContacts) {
+      const g = contactGroupOf(c);
+      if (g) counts.set(g, (counts.get(g) || 0) + 1);
+    }
+    return counts;
+  }
+
+  function closeGroupManageModal() {
+    const modal = document.getElementById('groupManageModal');
+    if (modal) modal.classList.remove('open');
+    groupManageEditing = null;
+  }
+
+  function openGroupManageModal(editingGroup) {
+    groupManageEditing = editingGroup || null;
+    renderGroupManageList();
+    const modal = document.getElementById('groupManageModal');
+    if (modal) modal.classList.add('open');
+    if (groupManageEditing) {
+      const input = document.getElementById('groupRenameInput');
+      if (input) { try { input.focus(); input.select(); } catch {} }
+    }
+  }
+
+  function renderGroupManageList() {
+    const listEl = document.getElementById('groupManageList');
+    if (!listEl) return;
+    const counts = groupManageCounts();
+    if (counts.size === 0) {
+      groupManageEditing = null;
+      listEl.innerHTML = `<div class="group-manage-empty">아직 등록된 모임이 없어요.<br>선수 탭에서 선수를 추가할 때 모임명을 넣으면 여기에 모임이 생겨요.</div>`;
+      return;
+    }
+    // 이름이 바뀌거나 지워진 모임이 수정 칸에 남아 있으면 접는다.
+    if (groupManageEditing && !counts.has(groupManageEditing)) groupManageEditing = null;
+    listEl.innerHTML = [...counts.entries()].map(([g, n]) => {
+      const editing = groupManageEditing === g;
+      return `
+      <div class="group-manage-row${editing ? ' editing' : ''}" data-group="${escapeHTML(g)}" data-count="${n}">
+        <div class="group-manage-top">
+          <div class="group-manage-info">
+            <span class="group-manage-name">${escapeHTML(g)}</span>
+            <span class="group-manage-count">${n}명</span>
+          </div>
+          <div class="group-manage-btns">
+            <button type="button" class="btn btn-ghost group-rename-btn" data-group="${escapeHTML(g)}" aria-label="${escapeHTML(g)} 모임 이름 수정">✏️ 이름 수정</button>
+            <button type="button" class="btn btn-danger group-delete-btn" data-group="${escapeHTML(g)}" aria-label="${escapeHTML(g)} 모임 삭제">🗑️ 삭제</button>
+          </div>
+        </div>
+        ${editing ? `
+        <div class="group-rename-panel">
+          <div class="field">
+            <label for="groupRenameInput">새 모임명 (${escapeHTML(g)} →)</label>
+            <input id="groupRenameInput" class="group-rename-input" value="${escapeHTML(g)}" maxlength="${GROUP_NAME_MAX}" placeholder="새 모임명" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="새 모임명">
+          </div>
+          <div class="group-rename-hint" id="groupRenameHint" aria-live="polite"></div>
+          <div class="group-rename-actions">
+            <button type="button" class="btn btn-ghost" id="btnGroupRenameCancel">취소</button>
+            <button type="button" class="btn btn-primary" id="btnGroupRenameSave">저장</button>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+
+    const input = document.getElementById('groupRenameInput');
+    const hint = document.getElementById('groupRenameHint');
+    const paintRenameHint = () => {
+      if (!input || !hint || !groupManageEditing) return;
+      const from = groupManageEditing;
+      const to = input.value.trim().slice(0, GROUP_NAME_MAX);
+      const total = counts.get(from) || 0;
+      if (!to) {
+        hint.textContent = '새 모임명을 입력해 주세요.';
+        hint.classList.remove('merge');
+      } else if (to === from) {
+        hint.textContent = '지금 모임 이름이에요.';
+        hint.classList.remove('merge');
+      } else if (counts.has(to)) {
+        hint.textContent = `이미 있는 "${to}" 모임으로 합쳐져요 — 합친 뒤 ${(counts.get(to) || 0) + total}명`;
+        hint.classList.add('merge');
+      } else {
+        hint.textContent = `${total}명 선수의 모임명이 한 번에 "${to}"(으)로 바뀌어요.`;
+        hint.classList.remove('merge');
+      }
+    };
+
+    const saveRename = async () => {
+      const from = groupManageEditing;
+      const inp = document.getElementById('groupRenameInput');
+      const btn = document.getElementById('btnGroupRenameSave');
+      if (!from || !inp || !btn || btn.disabled) return;
+      const to = inp.value.trim().slice(0, GROUP_NAME_MAX);
+      if (!to) {
+        showToast('새 모임명을 입력해 주세요.');
+        inp.focus();
+        return;
+      }
+      if (to === from) {
+        showToast('지금과 같은 모임 이름이에요.');
+        return;
+      }
+      const merged = counts.has(to);
+      const moved = counts.get(from) || 0;
+      btn.disabled = true;
+      const res = await apiSend('POST', 'api/groups/rename', { from, to });
+      btn.disabled = false;
+      if (!res) {
+        showToast('모임 이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      applyServerState(res);
+      if (playersGroupFilter === 'g:' + from) playersGroupFilter = 'g:' + to;
+      groupManageEditing = null;
+      renderPlayerContacts();
+      renderGroupManageList();
+      showToast(merged
+        ? `"${from}" 모임을 "${to}" 모임으로 합쳤어요 (선수 ${moved}명).`
+        : `모임 이름을 "${from}" → "${to}"(으)로 바꿨어요 (선수 ${moved}명).`);
+    };
+
+    if (input) {
+      paintRenameHint();
+      input.addEventListener('input', paintRenameHint);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveRename(); }
+        if (e.key === 'Escape') { groupManageEditing = null; renderGroupManageList(); }
+      });
+    }
+    const cancelBtn = document.getElementById('btnGroupRenameCancel');
+    if (cancelBtn) cancelBtn.onclick = () => { groupManageEditing = null; renderGroupManageList(); };
+    const saveBtn = document.getElementById('btnGroupRenameSave');
+    if (saveBtn) saveBtn.onclick = saveRename;
+
+    listEl.querySelectorAll('.group-rename-btn').forEach(btn => {
+      btn.onclick = () => {
+        groupManageEditing = btn.dataset.group;
+        renderGroupManageList();
+        const inp = document.getElementById('groupRenameInput');
+        if (inp) { try { inp.focus(); inp.select(); } catch {} }
+      };
+    });
+    listEl.querySelectorAll('.group-delete-btn').forEach(btn => {
+      btn.onclick = () => {
+        const g = btn.dataset.group;
+        const n = counts.get(g) || 0;
+        // 2단계 확인(잠금 해제 스위치) — 선수는 지워지지 않고 '모임 미지정'으로만 옮긴다.
+        dangerModal.open({
+          title: '이 모임을 삭제할까요?',
+          message: `"${g}" 모임을 삭제해요. 선수는 삭제하지 않고 '모임 미지정'으로만 옮깁니다.`,
+          target: `👥 ${g} · ${n}명`,
+          confirmLabel: '모임 삭제하기',
+          onConfirm: async () => {
+            const res = await apiSend('POST', 'api/groups/delete', { name: g });
+            if (!res) {
+              showToast('모임을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+              return;
+            }
+            applyServerState(res);
+            if (playersGroupFilter === 'g:' + g) playersGroupFilter = 'all';
+            if (groupManageEditing === g) groupManageEditing = null;
+            renderPlayerContacts();
+            renderGroupManageList();
+            showToast(`"${g}" 모임을 삭제했어요. 선수 ${n}명은 '모임 미지정'으로 옮겼어요.`);
+          }
+        });
+      };
+    });
+  }
+
+  document.getElementById('btnGroupManage').onclick = () => openGroupManageModal(null);
+  document.getElementById('btnGroupManageClose').onclick = closeGroupManageModal;
+  document.getElementById('btnGroupManageCloseTop').onclick = closeGroupManageModal;
+  document.getElementById('groupManageModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeGroupManageModal();
+  });
 
   // 전체 / 모임별 보기 전환
   document.getElementById('btnPlayersViewAll').onclick = () => {
