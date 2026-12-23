@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v50">
+<meta name="pg-version" content="v51">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -3813,6 +3813,104 @@ table.sum-table {
   background: rgba(255, 255, 255, 0.24);
   color: #FFFFFF;
 }
+/* v51 — 선수 탭 [📤 자료전송][📥 가져오기] + 모임별 선택 공유 모달 */
+.players-share-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.players-share-row .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.contacts-share-modal h2 { font-size: 19px; }
+.contacts-share-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.contacts-share-modal p.sub { margin-bottom: 10px; }
+.contacts-share-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.contacts-share-chips .filter-chip { padding: 8px 11px 8px 13px; }
+.contacts-share-summary {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 8px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.contacts-share-summary.empty { color: var(--muted); }
+.contacts-share-list {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 8px 10px;
+  max-height: 100px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin-bottom: 12px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.contacts-share-group-line { margin-bottom: 3px; }
+.contacts-share-group-line:last-child { margin-bottom: 0; }
+.contacts-share-group-name {
+  font-weight: 800;
+  color: var(--green-dark);
+}
+.contacts-share-empty {
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 8px 0;
+}
+.contacts-share-modal .send-image-btn { min-height: 50px; font-size: 16px; }
+.contacts-share-modal .send-after-note { margin-top: 6px; }
+.contacts-share-modal .send-fallback { margin-top: 10px; }
+/* 가져오기 결과 — 몇 명이 새로 들어오고 지워진 선수가 0명인지 한눈에 */
+.import-result-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.import-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg);
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.import-result-row strong {
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.import-result-row.total {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+.import-result-row.total strong { color: var(--green-dark); }
 .contact-section-head {
   grid-column: 1 / -1;
   display: flex;
@@ -4463,6 +4561,11 @@ table.sum-table {
         </div>
         <button type="button" class="btn btn-ghost players-manage-btn" id="btnGroupManage" aria-label="모임 관리 — 모임 이름 수정·삭제">⚙️ 모임 관리</button>
       </div>
+      <div class="players-share-row">
+        <button type="button" class="btn btn-primary players-share-btn" id="btnContactsShare" aria-label="선수 자료 공유 — 모임을 골라 선수 자료 전송">📤 자료전송</button>
+        <button type="button" class="btn btn-ghost players-import-btn" id="btnContactsImport" aria-label="선수 자료 가져오기 — 공유받은 선수 자료 불러오기">📥 가져오기</button>
+        <input type="file" id="contactsImportInput" class="hidden" accept=".json,application/json,.txt,text/plain" aria-label="공유받은 선수 자료 파일 선택">
+      </div>
       <div id="playersFilterChips" class="players-filter-chips hidden" role="group" aria-label="모임으로 걸러 보기"></div>
       <div id="playerContactList" class="contact-grid"></div>
     </div>
@@ -4657,6 +4760,47 @@ table.sum-table {
     <div id="groupManageList" class="group-manage-list"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
       <button type="button" class="btn btn-ghost" style="flex:1;" id="btnGroupManageClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3-5: 선수 자료 공유 (모임별 선택 자료전송 · v51) -->
+<div class="modal-backdrop" id="contactsShareModal" role="dialog" aria-modal="true" aria-labelledby="contactsShareTitle">
+  <div class="modal contacts-share-modal">
+    <div class="contacts-share-head">
+      <h2 id="contactsShareTitle" style="margin:0;">👥 선수 자료 공유</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseContactsShareTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="선수 자료 공유 창 닫기">닫기</button>
+    </div>
+    <p class="sub">공유할 <strong>모임</strong>을 골라 주세요. 고른 모임의 선수만 자료에 담겨요. <strong>📤 자료전송</strong>을 누르면 기기 공유 창에서 <strong>카카오톡</strong>으로 보낼 수 있어요(자동 전송은 안 돼요).</p>
+    <div id="contactsShareChips" class="contacts-share-chips" role="group" aria-label="공유할 모임 선택 — 전체 또는 모임별로 고르기"></div>
+    <div id="contactsShareSummary" class="contacts-share-summary" aria-live="polite"></div>
+    <div id="contactsShareList" class="contacts-share-list" aria-label="공유에 포함되는 선수"></div>
+    <a class="btn btn-primary send-image-btn" id="btnContactsShareSend" role="button" download aria-disabled="true" aria-label="선수 자료 자료전송">📤 자료전송</a>
+    <div class="send-after-note">누르면 기기 공유 창이 열려요. 공유 창이 안 열리면 아래 <strong>선수 자료 글 복사</strong>를 이용해 주세요.</div>
+    <details class="send-fallback">
+      <summary class="send-fallback-title">공유 창이 안 열렸나요? — 글 복사 · 파일 저장</summary>
+      <div class="send-fallback-btns">
+        <a class="btn btn-primary btn-sm send-fallback-save hidden" download aria-label="선수 자료 파일 저장">💾 파일 저장</a>
+        <button type="button" class="btn btn-ghost btn-sm send-fallback-copy">선수 자료 글 복사</button>
+      </div>
+      <textarea class="send-fallback-text" readonly rows="8" aria-label="복사할 선수 자료 글"></textarea>
+    </details>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-ghost" style="flex:1; min-height:44px;" id="btnCloseContactsShare">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3-6: 선수 자료 가져오기 결과 (v51) -->
+<div class="modal-backdrop" id="contactsImportResultModal" role="dialog" aria-modal="true" aria-labelledby="contactsImportResultTitle">
+  <div class="modal contacts-import-result-modal">
+    <div class="contacts-share-head">
+      <h2 id="contactsImportResultTitle" style="margin:0;">📥 선수 자료 가져오기</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnCloseContactsImportTop" style="min-height:44px; min-width:44px; padding:8px 12px; font-size:13px;" aria-label="선수 자료 가져오기 결과 창 닫기">닫기</button>
+    </div>
+    <div id="contactsImportResultBody"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button class="btn btn-primary" style="flex:1; min-height:44px;" id="btnCloseContactsImport">확인</button>
     </div>
   </div>
 </div>
@@ -5075,6 +5219,53 @@ table.sum-table {
         else contacts.push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, phone, group: group || '' });
         webWriteContacts(contacts);
         return webState();
+      }
+      // v51 선수 자료 가져오기 — 공유받은 선수를 기존 목록에 안전하게 병합(app.py 와 같은 규칙)
+      if (method === 'POST' && path === 'api/contacts/import') {
+        const rawList = Array.isArray(b.contacts) ? b.contacts : [];
+        const incoming = [];
+        for (const item of rawList.slice(0, 2000)) {
+          if (!item || typeof item !== 'object') continue;
+          const name = String(item.name || '').trim().slice(0, 20);
+          if (!name) continue;
+          const phone = String(item.phone || '').replace(/[^0-9+\-]/g, '').slice(0, 20);
+          const group = String(item.group || '').trim().slice(0, 20);
+          const cid = typeof item.id === 'string' ? item.id : '';
+          incoming.push({ id: cid, name, phone, group });
+        }
+        if (!incoming.length) return null;
+        const contacts = webContacts();
+        const before = contacts.length;
+        const usedIds = new Set(contacts.map(c => c.id));
+        const gOf = c => (c.group || '').trim();
+        let added = 0, updated = 0, unchanged = 0;
+        for (const inc of incoming) {
+          let ex = null;
+          if (inc.id) ex = contacts.find(c => c.id === inc.id && c.name === inc.name) || null;
+          if (!ex) ex = contacts.find(c => c.name === inc.name && gOf(c) === inc.group) || null;
+          if (!ex && inc.group) ex = contacts.find(c => c.name === inc.name && !gOf(c)) || null;
+          if (!ex && !inc.group) ex = contacts.find(c => c.name === inc.name) || null;
+          if (ex) {
+            let changed = false;
+            if (inc.phone && !ex.phone) { ex.phone = inc.phone; changed = true; }
+            if (inc.group && !gOf(ex)) { ex.group = inc.group; changed = true; }
+            if (changed) updated++; else unchanged++;
+          } else {
+            let cid = inc.id;
+            if (!cid || usedIds.has(cid)) {
+              let base = Date.now(), bump = 0, cand = 'c_' + base;
+              while (usedIds.has(cand)) { bump += 1; cand = 'c_' + (base + bump); }
+              cid = cand;
+            }
+            usedIds.add(cid);
+            contacts.push({ id: cid, name: inc.name, phone: inc.phone, group: inc.group });
+            added++;
+          }
+        }
+        if (added || updated) webWriteContacts(contacts);
+        const state = webState();
+        state.contactImport = { received: incoming.length, added, updated, unchanged, deleted: 0, before, after: contacts.length };
+        return state;
       }
       // v47 모임 관리 — 모임 이름 일괄 수정·삭제(원본+백업 동시 저장)
       if (method === 'POST' && path === 'api/groups/rename') {
@@ -8301,6 +8492,280 @@ table.sum-table {
   document.getElementById('btnGroupManageCloseTop').onclick = closeGroupManageModal;
   document.getElementById('groupManageModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeGroupManageModal();
+  });
+
+  // ── v51: 선수 자료 공유(모임별 선택) · 가져오기(안전 병합) ──────────────
+  // 선수 탭의 📤 자료전송 → 공유할 모임(전체/모임별/미지정)을 골라 그 모임 선수만
+  // JSON 선수 자료 파일(파크골프-선수자료-….json)로 만들어 기기 공유 창으로 보낸다.
+  // 📥 가져오기 → 공유받은 파일의 선수를 기존 목록에 '안전하게 병합'한다:
+  //   기존 선수는 한 명도 지우지 않고, 모임이 다르면 덮어쓰지 않고 새 선수로 더한다.
+  const CONTACTS_SHARE_APP = 'parkgolf-scorecard';
+  const CONTACTS_SHARE_KIND = 'contacts';
+  let contactsShareSelection = null; // null = 전체, 아니면 Set(모임명 | '') — ''는 모임 미지정
+  let contactsShareBlobUrl = null;
+
+  function contactsShareKeys() {
+    const keys = savedGroupNames();
+    if (savedContacts.some(c => !contactGroupOf(c))) keys.push('');
+    return keys;
+  }
+
+  function contactsShareSelected() {
+    if (contactsShareSelection === null) return savedContacts.slice();
+    return savedContacts.filter(c => contactsShareSelection.has(contactGroupOf(c)));
+  }
+
+  function contactsShareSelectionLabel(list) {
+    const parts = savedGroupNames().filter(g => list.some(c => contactGroupOf(c) === g));
+    if (list.some(c => !contactGroupOf(c))) parts.push('미지정');
+    return parts.join(' + ');
+  }
+
+  function contactsShareFileName(list) {
+    const d = new Date();
+    const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const isAll = list.length === savedContacts.length;
+    const label = isAll ? '전체' : contactsShareSelectionLabel(list).split(' + ').join('-');
+    const tag = (label || '선수').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, '');
+    return `파크골프-선수자료-${tag}-${ymd}.json`;
+  }
+
+  // 공유 파일에 담는 선수 자료 — 화면에 보이는 이름·모임만 담는다.
+  // 저장돼 있던 전화번호는 밖으로 내보내지 않는다.
+  function buildContactsShareData(list) {
+    const groups = savedGroupNames().filter(g => list.some(c => contactGroupOf(c) === g));
+    if (list.some(c => !contactGroupOf(c))) groups.push('');
+    return {
+      app: CONTACTS_SHARE_APP,
+      kind: CONTACTS_SHARE_KIND,
+      version: 51,
+      exportedAt: new Date().toISOString(),
+      count: list.length,
+      groups,
+      contacts: list.map(c => ({ id: c.id, name: c.name, group: contactGroupOf(c) }))
+    };
+  }
+
+  function buildContactsShareText(list) {
+    const label = list.length === savedContacts.length ? '전체' : contactsShareSelectionLabel(list);
+    const lines = [`👥 파크골프 선수 자료 · ${label} (${list.length}명)`];
+    for (const g of savedGroupNames()) {
+      const names = list.filter(c => contactGroupOf(c) === g).map(c => c.name);
+      if (names.length) lines.push(`[${g}] ${names.join(', ')}`);
+    }
+    const rest = list.filter(c => !contactGroupOf(c)).map(c => c.name);
+    if (rest.length) lines.push(`[미지정] ${rest.join(', ')}`);
+    lines.push('');
+    lines.push('선수 탭의 📥 가져오기로 불러올 수 있어요. · 파크골프 채점표');
+    return lines.join('\n');
+  }
+
+  function renderContactsShareModal() {
+    const keys = contactsShareKeys();
+    // 전체(null) 아니면 고른 모임 Set — 없어진 모임 키는 거르고, 모든 모임을 다 골랐으면 전체로 본다.
+    if (contactsShareSelection !== null) {
+      const kept = new Set([...contactsShareSelection].filter(k => keys.includes(k)));
+      contactsShareSelection = (keys.length > 0 && keys.every(k => kept.has(k))) ? null : kept;
+    }
+    const total = savedContacts.length;
+    const allOn = contactsShareSelection === null;
+    const sel = contactsShareSelection;
+    const list = contactsShareSelected();
+    const bar = document.getElementById('contactsShareChips');
+    const countByGroup = new Map();
+    let ungrouped = 0;
+    for (const c of savedContacts) {
+      const g = contactGroupOf(c);
+      if (g) countByGroup.set(g, (countByGroup.get(g) || 0) + 1);
+      else ungrouped += 1;
+    }
+    const chips = [{
+      key: 'all', label: '전체', count: total, on: allOn,
+      aria: `전체 ${total}명 선택`
+    }];
+    for (const g of savedGroupNames()) {
+      const n = countByGroup.get(g) || 0;
+      const on = !allOn && sel.has(g);
+      chips.push({ key: 'g:' + g, label: g, count: n, on, aria: `${g} ${n}명 ${on ? '선택됨' : '선택'}` });
+    }
+    if (ungrouped > 0) {
+      const on = !allOn && sel.has('');
+      chips.push({ key: 'none', label: '미지정', count: ungrouped, on, aria: `미지정 ${ungrouped}명 ${on ? '선택됨' : '선택'}` });
+    }
+    if (bar) {
+      bar.innerHTML = chips.map(ch => `<button type="button" class="filter-chip contacts-share-chip${ch.on ? ' active' : ''}" data-key="${escapeHTML(ch.key)}" aria-pressed="${ch.on ? 'true' : 'false'}" aria-label="${escapeHTML(ch.aria)}"><span class="chip-label">${escapeHTML(ch.label)}</span> <span class="chip-count">${ch.count}</span></button>`).join('');
+      bar.querySelectorAll('.contacts-share-chip').forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.dataset.key;
+          if (key === 'all') {
+            contactsShareSelection = null;
+          } else {
+            const g = key === 'none' ? '' : key.slice(2);
+            // 전체 상태에서 모임을 누르면 '그 모임만' 선택으로 시작한다.
+            const cur = contactsShareSelection === null ? new Set() : new Set(contactsShareSelection);
+            if (cur.has(g)) cur.delete(g);
+            else cur.add(g);
+            contactsShareSelection = (keys.length > 0 && keys.every(k => cur.has(k))) ? null : cur;
+          }
+          renderContactsShareModal();
+        };
+      });
+    }
+
+    const summary = document.getElementById('contactsShareSummary');
+    if (summary) {
+      if (list.length === 0) {
+        summary.textContent = '선택한 선수: 0명 — 모임을 하나 이상 선택해 주세요';
+        summary.classList.add('empty');
+      } else if (allOn) {
+        summary.textContent = `전체 ${total}명`;
+        summary.classList.remove('empty');
+      } else {
+        summary.textContent = `선택한 선수: ${list.length}명 (${contactsShareSelectionLabel(list)})`;
+        summary.classList.remove('empty');
+      }
+    }
+
+    const listEl = document.getElementById('contactsShareList');
+    if (listEl) {
+      if (list.length === 0) {
+        listEl.innerHTML = '<div class="contacts-share-empty">선택된 선수가 없어요.</div>';
+      } else {
+        const blocks = [];
+        for (const g of savedGroupNames()) {
+          const names = list.filter(c => contactGroupOf(c) === g).map(c => c.name);
+          if (names.length) blocks.push(`<div class="contacts-share-group-line"><span class="contacts-share-group-name">${escapeHTML(g)}</span> · ${escapeHTML(names.join(', '))}</div>`);
+        }
+        const rest = list.filter(c => !contactGroupOf(c)).map(c => c.name);
+        if (rest.length) blocks.push(`<div class="contacts-share-group-line"><span class="contacts-share-group-name">미지정</span> · ${escapeHTML(rest.join(', '))}</div>`);
+        listEl.innerHTML = blocks.join('');
+      }
+    }
+
+    // 공유 링크(blob:)와 대비책 글 상자 갱신
+    if (contactsShareBlobUrl) { try { URL.revokeObjectURL(contactsShareBlobUrl); } catch {} contactsShareBlobUrl = null; }
+    const btn = document.getElementById('btnContactsShareSend');
+    const saveLink = document.querySelector('#contactsShareModal .send-fallback-save');
+    const area = document.querySelector('#contactsShareModal .send-fallback-text');
+    if (list.length === 0) {
+      if (btn) { btn.removeAttribute('href'); btn.removeAttribute('download'); btn.setAttribute('aria-disabled', 'true'); }
+      if (saveLink) { saveLink.classList.add('hidden'); saveLink.removeAttribute('href'); }
+      if (area) area.value = '';
+      return;
+    }
+    if (area) area.value = buildContactsShareText(list);
+    const copyBtn = document.querySelector('#contactsShareModal .send-fallback-copy');
+    if (copyBtn && !copyBtn.dataset.bound) {
+      copyBtn.dataset.bound = '1';
+      copyBtn.onclick = () => copyScoreText(buildContactsShareText(contactsShareSelected()), document.querySelector('#contactsShareModal .send-fallback-text'), '선수 자료 글을 복사했어요. 카톡에 붙여넣어 보내 주세요.');
+    }
+    const blob = new Blob([JSON.stringify(buildContactsShareData(list), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    contactsShareBlobUrl = url;
+    const fname = contactsShareFileName(list);
+    if (btn) { btn.href = url; btn.download = fname; btn.removeAttribute('aria-disabled'); }
+    if (saveLink) { saveLink.href = url; saveLink.download = fname; saveLink.classList.remove('hidden'); }
+  }
+
+  function openContactsShareModal() {
+    if (savedContacts.length === 0) {
+      showToast('공유할 선수가 없어요. 먼저 선수를 추가해 주세요.');
+      return;
+    }
+    contactsShareSelection = null; // 열 때는 항상 '전체'로 시작
+    renderContactsShareModal();
+    document.getElementById('contactsShareModal').classList.add('open');
+  }
+
+  function closeContactsShareModal() {
+    document.getElementById('contactsShareModal').classList.remove('open');
+  }
+  document.getElementById('btnContactsShare').onclick = openContactsShareModal;
+  document.getElementById('btnCloseContactsShare').onclick = closeContactsShareModal;
+  document.getElementById('btnCloseContactsShareTop').onclick = closeContactsShareModal;
+  document.getElementById('contactsShareModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeContactsShareModal();
+  });
+  document.getElementById('btnContactsShareSend').onclick = (e) => {
+    const btn = e.currentTarget;
+    if (btn.getAttribute('aria-disabled') === 'true' || !btn.getAttribute('href')) {
+      e.preventDefault();
+      showToast('공유할 모임을 하나 이상 선택해 주세요.');
+    }
+  };
+
+  // ── 선수 자료 가져오기 — 공유받은 .json 파일을 기존 목록에 안전하게 병합 ──
+  function closeContactsImportResultModal() {
+    document.getElementById('contactsImportResultModal').classList.remove('open');
+  }
+  document.getElementById('btnCloseContactsImport').onclick = closeContactsImportResultModal;
+  document.getElementById('btnCloseContactsImportTop').onclick = closeContactsImportResultModal;
+  document.getElementById('contactsImportResultModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeContactsImportResultModal();
+  });
+
+  document.getElementById('btnContactsImport').onclick = () => {
+    const input = document.getElementById('contactsImportInput');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  };
+
+  document.getElementById('contactsImportInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    let text = '';
+    try { text = await file.text(); } catch { showToast('파일을 읽지 못했어요.'); return; }
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch {}
+    const rawList = Array.isArray(parsed) ? parsed
+      : (parsed && Array.isArray(parsed.contacts) ? parsed.contacts : null);
+    if (!rawList) {
+      showToast('선수 자료 파일이 아니에요. 공유받은 .json 파일을 골라 주세요.');
+      return;
+    }
+    const incoming = [];
+    for (const item of rawList.slice(0, 2000)) {
+      if (!item || typeof item !== 'object') continue;
+      const name = String(item.name || '').trim().slice(0, 20);
+      if (!name) continue;
+      const group = String(item.group || '').trim().slice(0, 20);
+      const phone = String(item.phone || '').replace(/[^0-9+\-]/g, '').slice(0, 20);
+      const id = typeof item.id === 'string' ? item.id : '';
+      incoming.push({ id, name, phone, group });
+    }
+    if (incoming.length === 0) {
+      showToast('불러올 선수가 없어요.');
+      return;
+    }
+    const res = await apiSend('POST', 'api/contacts/import', { contacts: incoming });
+    if (!res) {
+      showToast('선수 자료를 가져오지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    applyServerState(res, { allowEmptyContacts: true });
+    renderPlayerContacts();
+    const sum = res.contactImport || {};
+    const body = document.getElementById('contactsImportResultBody');
+    if (body) {
+      const rows = [
+        ['받은 선수', `${sum.received || incoming.length}명`],
+        ['새로 추가', `${sum.added || 0}명`],
+        ['정보 채움', `${sum.updated || 0}명`],
+        ['이미 있어 그대로', `${sum.unchanged || 0}명`],
+        ['지워진 선수', `${sum.deleted || 0}명`]
+      ];
+      const before = typeof sum.before === 'number' ? sum.before : 0;
+      const after = typeof sum.after === 'number' ? sum.after : savedContacts.length;
+      body.innerHTML = `
+        <p class="sub">공유받은 선수 자료를 기존 선수 목록에 합쳤어요. <strong>기존 선수는 한 명도 지우지 않았어요.</strong></p>
+        <div class="import-result-rows">
+          ${rows.map(r => `<div class="import-result-row"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join('')}
+          <div class="import-result-row total"><span>전체 선수</span><strong>${before}명 → ${after}명</strong></div>
+        </div>`;
+    }
+    document.getElementById('contactsImportResultModal').classList.add('open');
+    showToast(sum.added ? `선수 ${sum.added}명을 새로 추가했어요.` : '선수 자료를 확인했어요. 기존 선수는 그대로예요.');
   });
 
   // 전체 / 모임별 보기 전환
