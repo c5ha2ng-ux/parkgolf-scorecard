@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v49">
+<meta name="pg-version" content="v50">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -3886,17 +3886,65 @@ table.sum-table {
   font-weight: 700;
   opacity: 0.72;
 }
+/* v50 — 새 라운딩 선수 입력: [제목·닫기] → [선수 1~4 입력] → [확인(오케이)] 을
+   위쪽에 모아, 저장된 선수 칩(수십 명)을 스크롤하지 않고도 오케이를 바로 누르게 한다. */
+.setup-modal { padding: 12px 18px 18px; }
+.setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.setup-head h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.setup-head-max {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.setup-close-top {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.setup-modal p.sub { margin: 0 0 6px; font-size: 12.5px; line-height: 1.4; }
 /* 새 라운딩 선수 입력 — 입력칸 이름 다 지우기 */
 .setup-clear-row {
   display: flex;
   justify-content: flex-end;
-  margin: 2px 0 8px;
+  margin: 0 0 2px;
 }
 .setup-clear-btn {
-  min-height: 40px;
-  padding: 8px 16px;
-  font-size: 13.5px;
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 13px;
   font-weight: 800;
+}
+.setup-modal .field { margin-bottom: 6px; }
+.setup-modal .field label { margin-bottom: 2px; font-size: 12px; }
+.setup-modal .field input { padding: 8px 12px; }
+/* 확인 줄 — 선수 입력칸 바로 아래 (저장된 선수 칩 목록보다 위) */
+.setup-actions {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.setup-actions .btn { min-height: 46px; }
+.setup-actions .setup-cancel-btn { flex: 0.9; }
+.setup-actions .setup-voice-btn { flex: 1.4; white-space: nowrap; }
+.setup-actions .setup-ok-btn { flex: 1.1; }
+/* 저장된 선수 칩 목록 — 확인 줄 아래, 스크롤해서 고르는 영역 */
+.setup-modal .setup-pick-label {
+  margin: 6px 0 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
 }
 /* 새 라운딩 선수 입력 — 저장된 선수 칩 */
 .setup-pick-label {
@@ -4472,23 +4520,26 @@ table.sum-table {
 </div>
 
 <!-- Modal 1: Player Setup -->
-<div class="modal-backdrop" id="setupModal">
-  <div class="modal">
-    <h2>선수 이름 입력 (최대 4인)</h2>
+<div class="modal-backdrop" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <div class="modal setup-modal">
+    <div class="setup-head">
+      <h2 id="setupTitle">선수 이름 입력 <span class="setup-head-max">(최대 4인)</span></h2>
+      <button type="button" class="btn btn-ghost btn-sm setup-close-top" id="btnSetupCloseTop" aria-label="선수 입력 창 닫기">닫기</button>
+    </div>
     <p class="sub">참가할 선수 이름을 입력하고 <strong>오케이</strong>를 누르세요. 비워 둔 칸은 제외됩니다.</p>
     <div class="setup-clear-row"><button type="button" class="btn btn-ghost setup-clear-btn" id="btnSetupClearAll" aria-label="입력된 선수 이름 모두 지우기">다 지우기</button></div>
-    <div class="field"><label>선수 1</label><input id="pName0" placeholder="이름 입력 (예: 선수 1)" maxlength="14"></div>
-    <div class="field"><label>선수 2</label><input id="pName1" placeholder="선택 입력" maxlength="14"></div>
-    <div class="field"><label>선수 3</label><input id="pName2" placeholder="선택 입력" maxlength="14"></div>
-    <div class="field"><label>선수 4</label><input id="pName3" placeholder="선택 입력" maxlength="14"></div>
+    <div class="field"><label for="pName0">선수 1</label><input id="pName0" placeholder="이름 입력 (예: 선수 1)" maxlength="14"></div>
+    <div class="field"><label for="pName1">선수 2</label><input id="pName1" placeholder="선택 입력" maxlength="14"></div>
+    <div class="field"><label for="pName2">선수 3</label><input id="pName2" placeholder="선택 입력" maxlength="14"></div>
+    <div class="field"><label for="pName3">선수 4</label><input id="pName3" placeholder="선택 입력" maxlength="14"></div>
+    <div class="setup-actions">
+      <button type="button" class="btn btn-ghost setup-cancel-btn" id="btnSetupCancel">취소</button>
+      <button type="button" class="btn btn-ghost setup-voice-btn" id="btnSetupVoice">🎙️ "오케이" 말하기</button>
+      <button type="button" class="btn btn-primary setup-ok-btn" id="btnSetupOk">오케이</button>
+    </div>
     <div id="setupPlayerPick" class="hidden">
       <div class="setup-pick-label">저장된 선수 목록에서 골라 넣기</div>
       <div class="setup-chips" id="setupPlayerChips"></div>
-    </div>
-    <div style="display:flex; gap:8px; margin-top:14px;">
-      <button class="btn btn-ghost" style="flex:0.9;" id="btnSetupCancel">취소</button>
-      <button class="btn btn-ghost" style="flex:1.4; white-space:nowrap;" id="btnSetupVoice">🎙️ "오케이" 말하기</button>
-      <button class="btn btn-primary" style="flex:1.1;" id="btnSetupOk">오케이</button>
     </div>
   </div>
 </div>
@@ -7432,12 +7483,15 @@ table.sum-table {
     inputs[0].focus();
     showToast(hadName ? '선수 이름을 모두 지웠어요.' : '지울 선수 이름이 없어요.');
   };
-  // 취소 — 진행 중인 라운딩은 그대로 두고 설정 창만 닫는다
-  document.getElementById('btnSetupCancel').onclick = () => {
+  // 취소·닫기 — 진행 중인 라운딩은 그대로 두고 설정 창만 닫는다
+  function closeSetupModal() {
     if (setupRecognition) { try { setupRecognition.stop(); } catch {} setupRecognition = null; }
     pendingVenue = null;
     document.getElementById('setupModal').classList.remove('open');
-  };
+  }
+  document.getElementById('btnSetupCancel').onclick = closeSetupModal;
+  // v50 — 헤더의 상단 닫기 버튼(모든 새 창에 닫기 버튼 규칙)
+  document.getElementById('btnSetupCloseTop').onclick = closeSetupModal;
   // 새 라운딩 — 구장 선택을 먼저 열고, 고르거나 건너뛰면 선수 입력으로 이어진다.
   // (2단계 잠금은 '이 기록 삭제'에만 남긴다)
   document.getElementById('btnNewRound').onclick = () => {
