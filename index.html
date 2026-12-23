@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v47">
+<meta name="pg-version" content="v48">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -3574,20 +3574,23 @@ table.sum-table {
 .contact-form-row .contact-save-btn {
   min-width: 84px;
 }
+/* 선수 목록 v48 — 한 줄에 4명(4열). 390px 화면에서 카드 한 칸 ≈ 82px */
 .contact-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin-top: 12px;
 }
 .contact-item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  min-height: 46px;
-  padding: 10px 12px;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 3px;
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 11px;
   background: var(--surface);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -3600,20 +3603,39 @@ table.sum-table {
 .contact-name {
   flex: 1 1 100%;
   min-width: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 800;
+  line-height: 1.2;
   color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  letter-spacing: -0.2px;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.3px;
+}
+/* 좁은 화면(≤480px)에서만 긴 이름(6글자 이상, 예: 김시열경기이사님)의 글자를 줄여
+   두 줄로 깔끔하게 나눈다 — 넓은 화면에서는 다른 이름과 같은 13.5px 한 줄 */
+@media (max-width: 480px) {
+  .contact-name.long {
+    font-size: 12px;
+    letter-spacing: -0.4px;
+  }
 }
 .contact-item.selected {
   grid-column: 1 / -1;
+  justify-content: flex-start;
+  padding: 10px 12px;
   border-color: var(--green);
   box-shadow: 0 0 0 1.5px var(--green) inset;
   background: var(--green-soft);
   cursor: default;
+}
+.contact-item.selected .contact-name {
+  font-size: 14.5px;
+  text-align: left;
+  letter-spacing: -0.2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .contact-item.editing {
   border-color: var(--green-dark);
@@ -3789,20 +3811,28 @@ table.sum-table {
   color: var(--muted);
 }
 .contact-group-badge {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   display: inline-block;
+  min-width: 0;
   max-width: 100%;
-  margin-top: 3px;
-  padding: 2px 8px;
+  margin-top: 2px;
+  padding: 1px 5px;
   border-radius: 999px;
   background: var(--green-soft);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* 카드를 펼치면(selected) 모임 배지도 기존 크기로 돌아간다 */
+.contact-item.selected .contact-group-badge {
+  margin-top: 3px;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.45;
 }
 /* 선수 수정 모달 — 이름·모임명 */
 #contactEditModal { z-index: 125; }
@@ -7755,9 +7785,19 @@ table.sum-table {
   function contactItemHTML(c, showGroupBadge) {
     const isOpen = String(openedContactId) === String(c.id);
     const group = contactGroupOf(c);
+    // 4열(v48)에서 카드 한 칸(390px ≈ 82px)에 5글자까지는 한 줄, 6글자 이상은 글자를 줄여
+    // 두 줄로 나눈다 — “김시열 / 경기이사님”, “장종강 / 부회장님”처럼 3글자 이름 뒤에
+    // <wbr>를 넣어 끊는다(한국 이름은 3글자인 경우가 많고, 뒤는 직함·성명이 붙어 길다).
+    const nameChars = [...String(c.name || '')];
+    const isLong = nameChars.length >= 6;
+    const longName = isLong ? ' long' : '';
+    const cut = isLong ? Math.min(3, nameChars.length - 1) : nameChars.length;
+    const nameHTML = isLong
+      ? escapeHTML(nameChars.slice(0, cut).join('')) + '<wbr>' + escapeHTML(nameChars.slice(cut).join(''))
+      : escapeHTML(c.name);
     return `
       <div class="contact-item${isOpen ? ' selected' : ''}" data-id="${escapeHTML(c.id)}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}" aria-label="${escapeHTML(c.name)} 선수${group ? ' · ' + escapeHTML(group) + ' 모임' : ''}${isOpen ? ' — 수정·삭제·닫기 버튼 펼침' : ' 선택'}">
-        <div class="contact-name">${escapeHTML(c.name)}</div>
+        <div class="contact-name${longName}">${nameHTML}</div>
         ${showGroupBadge && group ? `<div class="contact-group-badge">${escapeHTML(group)}</div>` : ''}
         <div class="contact-actions">
           <button type="button" class="btn btn-ghost contact-edit-btn" data-id="${escapeHTML(c.id)}" aria-label="${escapeHTML(c.name)} 선수 수정">✏️ 수정</button>
