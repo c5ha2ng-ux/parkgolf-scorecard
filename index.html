@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v53">
+<meta name="pg-version" content="v54">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -4175,6 +4175,21 @@ table.sum-table {
 .setup-chip:active {
   transform: scale(0.97);
 }
+/* v54 — 새 라운딩 선수 칩: 최근·누적순 안내와 참여 횟수 표시 */
+.setup-pick-hint {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  opacity: 0.85;
+}
+.setup-chip-count {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
 /* 성적 자료전송 — 받는 분 확인·성적표 이미지 미리보기·자료전송 버튼 */
 .send-note {
   font-size: 12.5px;
@@ -4744,7 +4759,7 @@ table.sum-table {
       <button type="button" class="btn btn-primary setup-ok-btn" id="btnSetupOk">오케이</button>
     </div>
     <div id="setupPlayerPick" class="hidden">
-      <div class="setup-pick-label">저장된 선수 목록에서 골라 넣기</div>
+      <div class="setup-pick-label">저장된 선수 목록에서 골라 넣기 <span class="setup-pick-hint">최근·누적순</span></div>
       <div class="setup-chips" id="setupPlayerChips"></div>
     </div>
   </div>
@@ -8098,6 +8113,67 @@ table.sum-table {
     return (Array.isArray(list) ? list.slice() : []).sort(compareKoName);
   }
 
+  // ── v54: 새 라운딩 선수 칩 '최근·누적순' 정렬 ────────────────────────────
+  // 완료된 라운딩(savedRounds)과 진행 중 라운딩(active)에서 선수 이름별로
+  //  - lastTs: 가장 최근 함께 친 라운딩 시각(진행 중 라운딩은 가장 최근으로 취급)
+  //  - count : 누적 참여 라운딩 횟수
+  // 를 계산한다. 이름은 앞뒤 공백을 뗀 이름이 정확히 같을 때만 같은 선수로 본다.
+  // 저장 데이터(savedRounds·active·contacts)는 건드리지 않는다.
+  function roundLastTimeMs(r) {
+    if (!r || typeof r !== 'object') return 0;
+    let best = 0;
+    for (const field of ['savedAt', 'startedAt', 'updatedAt', 'createdAt', 'date']) {
+      const t = Date.parse(r[field]);
+      if (!isNaN(t) && t > best) best = t;
+    }
+    return best;
+  }
+
+  function buildPlayerUsageStats() {
+    const map = new Map();
+    const addRound = (r, activeRound) => {
+      if (!r || !Array.isArray(r.players)) return;
+      const ts = activeRound ? Infinity : roundLastTimeMs(r);
+      const seen = new Set();
+      for (const raw of r.players) {
+        const name = String(raw || '').trim();
+        if (!name || seen.has(name)) continue;
+        seen.add(name);
+        const cur = map.get(name) || { name, count: 0, lastTs: 0 };
+        cur.count += 1;
+        if (ts > cur.lastTs) cur.lastTs = ts;
+        map.set(name, cur);
+      }
+    };
+    for (const r of savedRounds) addRound(r, false);
+    // 진행 중 라운딩이 이미 완료 기록으로 저장된 경우(sourceActiveId)에는 두 번 세지 않는다.
+    if (active) {
+      const alreadySaved = active.id && savedRounds.some(r => r && r.sourceActiveId && String(r.sourceActiveId) === String(active.id));
+      if (!alreadySaved) addRound(active, true);
+    }
+    return map;
+  }
+
+  // 1) 최근 함께 친 사람 우선(lastTs 내림차순, 기록 없는 선수는 뒤로)
+  // 2) 같은 최근 시각이면 누적 참여 많은 순(count 내림차순)
+  // 3) 둘 다 같으면 가나다순(compareKoName)
+  function sortContactsForSetup(list, stats) {
+    const usage = stats || buildPlayerUsageStats();
+    return (Array.isArray(list) ? list.slice() : []).sort((a, b) => {
+      const an = String((a && a.name) || '').trim();
+      const bn = String((b && b.name) || '').trim();
+      const au = usage.get(an) || null;
+      const bu = usage.get(bn) || null;
+      const al = au ? au.lastTs : -Infinity;
+      const bl = bu ? bu.lastTs : -Infinity;
+      if (al !== bl) return bl > al ? 1 : -1;
+      const ac = au ? au.count : 0;
+      const bc = bu ? bu.count : 0;
+      if (ac !== bc) return bc - ac;
+      return compareKoName(a, b);
+    });
+  }
+
   function savedGroupNames() {
     const out = [];
     for (const c of savedContacts) {
@@ -8670,7 +8746,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 53,
+      version: 54,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
@@ -8960,11 +9036,19 @@ table.sum-table {
     const chips = document.getElementById('setupPlayerChips');
     if (!pick || !chips) return;
     pick.classList.toggle('hidden', savedContacts.length === 0);
-    // v53: 새 라운딩 선수 칩도 이름 가나다순
-    chips.innerHTML = sortContactsKo(savedContacts).map(c => {
+    // v54: 새 라운딩 선수 칩은 최근 함께 친 순 → 누적 참여 많은 순 → 가나다순
+    // (👥 선수 탭 전체·모임별, 자료전송, 성적 공유 명단은 v53 그대로 가나다순)
+    const usageStats = buildPlayerUsageStats();
+    chips.innerHTML = sortContactsForSetup(savedContacts, usageStats).map(c => {
       const group = contactGroupOf(c);
+      const u = usageStats.get(String(c.name || '').trim()) || null;
+      const hasUse = !!(u && u.count > 0);
+      const countHtml = hasUse ? `<span class="setup-chip-count">· ${u.count}회</span>` : '';
+      const tip = hasUse
+        ? `최근 라운딩 ${u.lastTs === Infinity ? '진행 중' : formatDate(new Date(u.lastTs).toISOString())} · 누적 ${u.count}회`
+        : '최근 라운딩 기록 없음';
       return `
-      <button type="button" class="setup-chip" data-name="${escapeHTML(c.name)}" data-group="${escapeHTML(group)}" aria-label="선수 목록에서 ${escapeHTML(c.name)}${group ? ' (' + escapeHTML(group) + ' 모임)' : ''} 넣기">${escapeHTML(c.name)}${group ? `<span class="setup-chip-group">${escapeHTML(group)}</span>` : ''}</button>
+      <button type="button" class="setup-chip" data-name="${escapeHTML(c.name)}" data-group="${escapeHTML(group)}" title="${escapeHTML(tip)}" aria-label="선수 목록에서 ${escapeHTML(c.name)}${group ? ' (' + escapeHTML(group) + ' 모임)' : ''} 넣기${hasUse ? ', 누적 ' + u.count + '회' : ''}">${escapeHTML(c.name)}${group ? `<span class="setup-chip-group">${escapeHTML(group)}</span>` : ''}${countHtml}</button>
     `;
     }).join('');
     chips.querySelectorAll('.setup-chip').forEach(chip => {
