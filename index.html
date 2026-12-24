@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v52">
+<meta name="pg-version" content="v53">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -8075,6 +8075,29 @@ table.sum-table {
     return c && typeof c.group === 'string' ? c.group.trim() : '';
   }
 
+  // ── v53: 저장 선수 목록 가나다(ㄱㄴㄷ) 순 정렬 ──────────────────────────
+  // 저장 데이터(savedContacts·서버 contacts)의 순서·ID·모임은 손대지 않고, 화면에
+  // 보여 주거나 공유 글로 내보낼 때만 이름을 한국어 가나다순으로 정렬한 새 목록을 만든다.
+  //  - 이름 앞뒤 공백은 비교할 때만 떼고 무시한다
+  //  - 이름이 같으면 모임명(가나다순) → id 순으로 자리를 정해(보조 정렬) 언제나 같은 순서가 되게 한다
+  function compareKoName(a, b) {
+    const an = String((a && a.name) || '').trim();
+    const bn = String((b && b.name) || '').trim();
+    let c = an.localeCompare(bn, 'ko');
+    if (c !== 0) return c;
+    const ag = contactGroupOf(a);
+    const bg = contactGroupOf(b);
+    c = ag.localeCompare(bg, 'ko');
+    if (c !== 0) return c;
+    const ai = String((a && a.id) || '');
+    const bi = String((b && b.id) || '');
+    return ai < bi ? -1 : (ai > bi ? 1 : 0);
+  }
+
+  function sortContactsKo(list) {
+    return (Array.isArray(list) ? list.slice() : []).sort(compareKoName);
+  }
+
   function savedGroupNames() {
     const out = [];
     for (const c of savedContacts) {
@@ -8220,11 +8243,12 @@ table.sum-table {
     renderPlayerGroupControls(groups);
     renderGroupQuickControls(groups);
 
-    // 거르기 — 전체 / 특정 모임 / 미지정
+    // 거르기 — 전체 / 특정 모임 / 미지정 (v53: 화면 표시는 이름 가나다순, savedContacts 원본은 그대로)
     const filterGroup = playersGroupFilter.startsWith('g:') ? playersGroupFilter.slice(2) : null;
     let shown = savedContacts;
     if (playersGroupFilter === 'none') shown = savedContacts.filter(c => !contactGroupOf(c));
     else if (filterGroup !== null) shown = savedContacts.filter(c => contactGroupOf(c) === filterGroup);
+    shown = sortContactsKo(shown);
 
     if (countEl) {
       countEl.textContent = playersGroupFilter === 'all'
@@ -8265,11 +8289,12 @@ table.sum-table {
       const sectionGroups = playersGroupFilter === 'all' ? groups
         : (filterGroup !== null ? [filterGroup] : []);
       for (const g of sectionGroups) {
-        const items = savedContacts.filter(c => contactGroupOf(c) === g);
+        // v53: 각 모임 섹션 안에서도 이름 가나다순
+        const items = sortContactsKo(savedContacts.filter(c => contactGroupOf(c) === g));
         if (items.length) sections.push({ key: g, label: g, items });
       }
       if (playersGroupFilter === 'all' || playersGroupFilter === 'none') {
-        const rest = savedContacts.filter(c => !contactGroupOf(c));
+        const rest = sortContactsKo(savedContacts.filter(c => !contactGroupOf(c)));
         if (rest.length) sections.push({ key: '', label: '모임 미지정', items: rest });
       }
       listEl.classList.add('view-group');
@@ -8617,8 +8642,9 @@ table.sum-table {
   }
 
   function contactsShareSelected() {
-    if (contactsShareSelection === null) return savedContacts.slice();
-    return savedContacts.filter(c => contactsShareSelection.has(contactGroupOf(c)));
+    // v53: 공유 글·미리보기·JSON 도 이름 가나다순으로 내보낸다(savedContacts 원본은 그대로).
+    if (contactsShareSelection === null) return sortContactsKo(savedContacts);
+    return sortContactsKo(savedContacts.filter(c => contactsShareSelection.has(contactGroupOf(c))));
   }
 
   function contactsShareSelectionLabel(list) {
@@ -8644,7 +8670,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 52,
+      version: 53,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
@@ -8934,7 +8960,8 @@ table.sum-table {
     const chips = document.getElementById('setupPlayerChips');
     if (!pick || !chips) return;
     pick.classList.toggle('hidden', savedContacts.length === 0);
-    chips.innerHTML = savedContacts.map(c => {
+    // v53: 새 라운딩 선수 칩도 이름 가나다순
+    chips.innerHTML = sortContactsKo(savedContacts).map(c => {
       const group = contactGroupOf(c);
       return `
       <button type="button" class="setup-chip" data-name="${escapeHTML(c.name)}" data-group="${escapeHTML(group)}" aria-label="선수 목록에서 ${escapeHTML(c.name)}${group ? ' (' + escapeHTML(group) + ' 모임)' : ''} 넣기">${escapeHTML(c.name)}${group ? `<span class="setup-chip-group">${escapeHTML(group)}</span>` : ''}</button>
@@ -9340,8 +9367,9 @@ table.sum-table {
   }
 
   function rosterSelectedContacts(sel) {
-    if (sel === null) return savedContacts.slice();
-    return savedContacts.filter(c => sel.has(contactGroupOf(c)));
+    // v53: 성적 글·미리보기·JSON 에 붙는 선수 명단도 이름 가나다순으로.
+    if (sel === null) return sortContactsKo(savedContacts);
+    return sortContactsKo(savedContacts.filter(c => sel.has(contactGroupOf(c))));
   }
 
   function rosterSelectionLabel(list) {
