@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v55">
+<meta name="pg-version" content="v56">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -1992,7 +1992,7 @@
     word-break: keep-all;
   }
   .course-list {
-    max-height: 214px;
+    max-height: 200px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     border-top: 1px solid var(--border);
@@ -4587,8 +4587,8 @@ table.sum-table {
   }
   .voice-weblink.hidden { display: none; }
 
-  /* v55 — 구장·스크린·대회 찾기 시트 */
-  #venueInfoModal { padding: 10px 10px calc(84px + env(safe-area-inset-bottom, 0px)); }
+  /* v56 — 구장·스크린·대회 찾기 시트: 한 화면에 여러 곳이 보이도록 헤더·푸터·카드를 압축 */
+  #venueInfoModal { padding: 6px 8px calc(84px + env(safe-area-inset-bottom, 0px)); }
   .vf-sheet {
     width: 100%;
     max-width: 560px;
@@ -4603,15 +4603,15 @@ table.sum-table {
     box-shadow: 0 12px 32px rgba(0,0,0,0.28);
   }
   .vf-head {
-    padding: 10px 12px 6px;
+    padding: 6px 10px 3px;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
     flex: 0 0 auto;
   }
   .vf-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .vf-title-row h2 { margin: 0; font-size: 17px; font-family: 'Jua','Pretendard',sans-serif; letter-spacing: -0.01em; }
-  .vf-close { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 13px; }
-  .vf-tabs { display: flex; gap: 5px; margin-top: 8px; }
+  .vf-title-row h2 { margin: 0; font-size: 16px; font-family: 'Jua','Pretendard',sans-serif; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-close { min-height: 44px; min-width: 44px; padding: 4px 10px; font-size: 13px; flex: 0 0 auto; }
+  .vf-tabs { display: flex; gap: 5px; margin-top: 3px; }
   .vf-tab {
     flex: 1 1 0;
     min-width: 0;
@@ -4637,7 +4637,7 @@ table.sum-table {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 4px;
     padding: 0 8px;
     border: 1px solid var(--border);
     border-radius: 11px;
@@ -4656,7 +4656,7 @@ table.sum-table {
     color: var(--ink);
   }
   .vf-clear { border: 0; background: transparent; font-size: 15px; color: var(--muted); min-width: 40px; min-height: 40px; cursor: pointer; }
-  .vf-toolrow { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .vf-toolrow { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
   .vf-toolrow.hidden { display: none; }
   .vf-loc-btn { flex: 1 1 auto; min-height: 44px; font-size: 12.5px; padding: 0 8px; border-radius: 11px; }
   .vf-cert-toggle {
@@ -4680,7 +4680,7 @@ table.sum-table {
     display: flex;
     gap: 5px;
     overflow-x: auto;
-    padding: 6px 0 2px;
+    padding: 4px 0 0;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     min-width: 0;
@@ -4688,7 +4688,7 @@ table.sum-table {
   .vf-regions::-webkit-scrollbar { display: none; }
   .vf-chip {
     flex: 0 0 auto;
-    min-height: 40px;
+    min-height: 38px;
     padding: 0 11px;
     border-radius: 999px;
     border: 1px solid var(--border);
@@ -4702,25 +4702,28 @@ table.sum-table {
   }
   .vf-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
   .vf-chip-count { font-size: 10px; opacity: 0.75; margin-left: 3px; }
-  .vf-status { font-size: 11.5px; line-height: 1.4; color: var(--muted); font-weight: 700; padding: 2px 0 4px; }
+  .vf-status { font-size: 11px; line-height: 1.35; color: var(--muted); font-weight: 700; padding: 1px 0 3px; }
   .vf-status .loc-msg { color: var(--green); margin-top: 1px; }
   .vf-list {
     flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
-    padding: 4px 10px 10px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 4px 8px 8px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
     background: var(--bg, transparent);
   }
-  .vf-card { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--surface); }
+  .vf-card { border: 1px solid var(--border); border-radius: 11px; padding: 6px 8px; background: var(--surface); }
   .vf-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .vf-name { font-size: 14.5px; font-weight: 800; line-height: 1.3; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-  .vf-dist { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .vf-meta { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: 2px; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+  .vf-name { font-size: 14px; font-weight: 800; line-height: 1.25; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .vf-dist { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vf-meta { font-size: 11.5px; line-height: 1.35; color: var(--muted); margin-top: 1px; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
   .vf-meta b { color: var(--ink); }
-  .vf-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .vf-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .vf-badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+  .vf-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
   .vf-badge.holes { background: var(--green-soft); color: var(--green); }
   .vf-badge.cert { background: var(--gold-soft); color: var(--gold); }
   .vf-badge.brand { background: var(--rank-blue-soft); color: var(--rank-blue-ink); }
@@ -4729,7 +4732,7 @@ table.sum-table {
   .vf-badge.st-now { background: var(--red-soft); color: var(--red); }
   .vf-badge.st-open { background: var(--green); color: #fff; }
   .vf-badge.st-soon { background: var(--rank-blue-soft); color: var(--rank-blue-ink); }
-  .vf-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .vf-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
   .vf-act {
     display: inline-flex;
     align-items: center;
@@ -4748,17 +4751,44 @@ table.sum-table {
   .vf-act:active { transform: scale(0.97); }
   .vf-act.primary { background: var(--green); border-color: var(--green); color: #fff; }
   .vf-act.disabled { color: var(--muted); opacity: 0.8; pointer-events: none; }
+  /* 야외 구장 카드 — 왼쪽: 이름·지역·배지 / 오른쪽: '▶ 새 라운딩' 44px 버튼 (카드 높이 ≈ 64px) */
+  .vf-card-outdoor { display: flex; align-items: center; gap: 8px; }
+  .vf-card-outdoor .vf-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .vf-card-outdoor .vf-card-top { align-items: center; }
+  .vf-card-outdoor .vf-meta { font-size: 10.5px; line-height: 1.25; margin-top: 0; }
+  .vf-card-outdoor .vf-badges { margin-top: 1px; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
+  .vf-card-outdoor .vf-badge { font-size: 10px; padding: 1px 5px; white-space: nowrap; }
+  .vf-pick { flex: 0 0 auto; min-height: 44px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
+  /* 스크린 카드 — 배지와 주소를 한 줄로 압축 */
+  .vf-card-screen .vf-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; min-width: 0; }
+  .vf-card-screen .vf-sub .vf-badges { margin-top: 0; flex-wrap: nowrap; flex: 0 0 auto; }
+  .vf-card-screen .vf-sub .vf-meta { flex: 1 1 auto; min-width: 0; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+  .vf-card-screen .vf-actions { margin-top: 4px; }
+  /* 대회 카드 — 한 줄 말줄임으로 카드 높이를 줄인다 */
+  .vf-card-tour .vf-meta { font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-card-tour .vf-actions { margin-top: 3px; }
   .vf-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 10px; line-height: 1.6; }
   .vf-foot {
     flex: 0 0 auto;
-    padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 10px 5px;
     border-top: 1px solid var(--border);
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
   }
-  .vf-note { font-size: 10.5px; line-height: 1.45; color: var(--muted); }
-  .vf-close-bottom { min-height: 44px; width: 100%; }
+  .vf-note {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .vf-close-bottom { flex: 0 0 auto; min-height: 44px; width: auto; padding: 0 14px; font-size: 13px; }
   .vf-open-inline { min-height: 44px; width: 100%; margin-top: 6px; font-size: 13px; }
   .course-item-region .cit-hole { margin-left: 5px; font-weight: 800; color: var(--green); }
   .course-item-region .cit-cert { margin-left: 4px; font-weight: 800; color: var(--gold); }
@@ -4999,7 +5029,7 @@ table.sum-table {
   </div>
 </div>
 
-<!-- Modal 0-2 (v55): 구장·스크린 파크골프·대회 찾기 -->
+<!-- Modal 0-2 (v56): 구장·스크린 파크골프·대회 찾기 -->
 <div class="modal-backdrop" id="venueInfoModal" role="dialog" aria-modal="true" aria-labelledby="venueInfoTitle">
   <div class="vf-sheet">
     <div class="vf-head">
@@ -6016,11 +6046,13 @@ table.sum-table {
     const name = e[0], region = e[1], holes = e[2], cert = e[3];
     const holeBadge = holes ? `<span class="vf-badge holes">${holes}홀</span>` : `<span class="vf-badge unknown">홀수 미확인</span>`;
     const certBadge = cert ? `<span class="vf-badge cert">🏅 협회 공인 ${vfEscape(cert)}</span>` : `<span class="vf-badge unknown">공인 목록 없음</span>`;
-    return `<div class="vf-card" data-vf-idx="${idx}">` +
+    return `<div class="vf-card vf-card-outdoor" data-vf-idx="${idx}">` +
+      `<div class="vf-main">` +
       `<div class="vf-card-top"><span class="vf-name">${vfEscape(name)}</span>${dist != null ? `<span class="vf-dist">약 ${vfKm(dist)}</span>` : ''}</div>` +
       `<div class="vf-meta">${vfEscape(region)}</div>` +
       `<div class="vf-badges">${holeBadge}${certBadge}</div>` +
-      `<div class="vf-actions"><button type="button" class="vf-act primary" data-pick="${vfEscape(name)}">▶ 이 구장에서 새 라운딩</button></div>` +
+      `</div>` +
+      `<button type="button" class="vf-act primary vf-pick" data-pick="${vfEscape(name)}" aria-label="이 구장에서 새 라운딩 — ${vfEscape(name)}">▶ 새 라운딩</button>` +
       `</div>`;
   }
   function vfScreenCard(s, dist) {
@@ -6029,10 +6061,10 @@ table.sum-table {
       ? `<a class="vf-act" href="tel:${vfEscape(String(phone).replace(/[^0-9+]/g, ''))}">📞 전화 ${vfEscape(phone)}</a>`
       : `<span class="vf-act disabled">📞 번호 미확인</span>`;
     const q = encodeURIComponent(name + ' ' + addr);
-    return `<div class="vf-card">` +
+    return `<div class="vf-card vf-card-screen">` +
       `<div class="vf-card-top"><span class="vf-name">${vfEscape(name)}</span>${dist != null ? `<span class="vf-dist">약 ${vfKm(dist)}</span>` : ''}</div>` +
-      `<div class="vf-badges"><span class="vf-badge brand">${vfEscape(brand)}</span><span class="vf-badge holes">${vfEscape(region)}</span></div>` +
-      `<div class="vf-meta">📍 ${vfEscape(addr)}</div>` +
+      `<div class="vf-sub"><span class="vf-badges"><span class="vf-badge brand">${vfEscape(brand)}</span><span class="vf-badge holes">${vfEscape(region)}</span></span>` +
+      `<span class="vf-meta" title="${vfEscape(addr)}">📍 ${vfEscape(addr)}</span></div>` +
       `<div class="vf-actions">${tel}` +
       `<a class="vf-act" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">🗺 네이버</a>` +
       `<a class="vf-act" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">🗺 카카오</a>` +
@@ -6040,7 +6072,7 @@ table.sum-table {
   }
   function vfTourCard(t) {
     const st = vfTourStatus(t);
-    return `<div class="vf-card">` +
+    return `<div class="vf-card vf-card-tour">` +
       `<div class="vf-card-top"><span class="vf-name">${vfEscape(t[0])}</span><span class="vf-badge st-${st.key}">${st.label}</span></div>` +
       `<div class="vf-meta">📅 <b>${vfEscape(vfDateRange(t))}</b> · ${vfEscape(t[3])}</div>` +
       `<div class="vf-meta">🏛 ${vfEscape(t[4])} · <b>${vfEscape(t[5])}</b></div>` +
@@ -6217,6 +6249,19 @@ table.sum-table {
     const modal = document.getElementById('venueInfoModal');
     if (!modal) return;
     if (tab === 'outdoor' || tab === 'screen' || tab === 'tour') vfState.tab = tab;
+    // 새로 열 때는 이전 검색어·지역·공인 필터를 비워 전체 목록부터 보여 준다
+    // (예전에 '팔현'처럼 좁혀 검색한 상태가 남아 다시 열었을 때 한 곳만 보이는 일을 막는다)
+    vfState.query = '';
+    vfState.province = '전체';
+    vfState.certOnly = false;
+    vfState.tourFilter = 'month';
+    vfState.tourSort = 'asc';
+    const qEl = document.getElementById('vfQuery');
+    if (qEl) qEl.value = '';
+    const clearEl = document.getElementById('vfClear');
+    if (clearEl) clearEl.style.visibility = 'hidden';
+    const certEl = document.getElementById('vfCertOnly');
+    if (certEl) certEl.checked = false;
     modal.classList.add('open');
     vfPaint();
   }
@@ -8463,34 +8508,39 @@ table.sum-table {
     queue();
   })();
 
-  // ── v55: 음성 켜기 — 아이폰(iOS)용 / 안드로이드용 모드 구분 ──────────────
+  // ── v56: 음성 켜기 — 음성이 막혀 있어도 탭하면 바로 키보드가 올라오게 ────────
   // Web Speech API 는 기기마다 동작이 달라서(iOS Safari 는 continuous 미지원·말이 끝나면 자동 종료,
   // Android Chrome 은 continuous 를 지원하지만 조용하면 종료) 모드를 나눠 설정한다.
-  // 어느 쪽이든 피클 미니앱 화면(WebView)에서는 마이크가 막혀 있을 수 있어 그 사실을 숨기지 않고
-  // 웹 버전 링크와 키보드 받아쓰기(🎙) 안내를 함께 보여 준다.
+  // 피클 미니앱 화면(WebView)처럼 마이크가 막힌 곳에서도 iOS/WebView 소프트웨어 키보드는
+  // "사용자 탭 이벤트 핸들러 안에서 동기적으로 input.focus()" 를 부를 때만 올라온다.
+  // 그래서 음성을 쓸 수 없다고 확인되면(API 없음·권한 거부·마이크 없음 등) 음성 버튼 탭 안에서
+  // 즉시 입력칸을 활성화하고 동기적으로 focus() 해 키보드(받아쓰기)를 연다.
   const VOICE_MODE_KEY = 'pg_voice_mode_v1';
   const VOICE_MSG = {
-    unsupported: '피클 앱에선 마이크가 막혀 있어요',
-    insecure: 'https 연결이 아니라 마이크를 못 써요 — 웹 버전에서 여세요',
-    notAllowed: '마이크 권한이 막혔어요 — 웹 버전·설정 허용',
-    network: '음성 인식 서버 연결 실패 — 인터넷을 확인하세요',
-    audioCapture: '마이크를 찾을 수 없어요',
-    lang: '한국어 음성 인식 미지원 — 키보드 🎙 받아쓰기',
+    unsupported: '음성이 막혀요 — 키보드 받아쓰기로 입력',
+    insecure: '보안 연결 아님 — 키보드로 입력',
+    notAllowed: '마이크 권한 막힘 — 키보드 받아쓰기',
+    network: '음성 인식 서버 연결 실패 — 인터넷 확인',
+    audioCapture: '마이크 없음 — 키보드로 입력',
+    lang: '한국어 음성 미지원 — 키보드로 입력',
     restartFail: '음성 인식을 이어가지 못했어요 — 다시 눌러 주세요',
-    generic: '음성 인식이 멈췄어요 — 다시 눌러 주세요'
+    generic: '음성이 막혀요 — 키보드로 입력'
   };
   const VOICE_MSG_TITLE = {
-    unsupported: '이 화면에는 음성 인식 기능이 없거나, 피클 앱(WebView) 안에서 마이크가 막혀 있어요. 사파리·크롬 웹 버전에서 열면 음성 입력이 됩니다. 지금은 입력창을 눌러 키보드 🎙 받아쓰기나 숫자 버튼을 쓰세요.',
-    insecure: '이 화면은 보안 연결(https)이 아니라 마이크를 쓸 수 없어요. 웹 버전에서 열면 음성 입력이 됩니다.',
-    notAllowed: '마이크 권한이 막혔어요. 피클 앱 안에서는 마이크가 막혀 있을 수 있어요 — 웹 버전에서 열거나 브라우저 설정에서 마이크를 허용해 주세요. 입력창의 키보드 🎙 받아쓰기도 됩니다.',
-    network: '음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 입력창의 키보드 🎙 받아쓰기를 쓰세요.',
-    audioCapture: '마이크를 찾을 수 없어요. 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.',
-    lang: '이 기기에서는 한국어 음성 인식을 지원하지 않아요. 키보드 🎙 받아쓰기를 쓰세요.',
-    restartFail: '음성 인식을 이어 가지 못했어요. 다시 눌러 주세요. 계속 안 되면 웹 버전이나 키보드 🎙 받아쓰기를 쓰세요.',
-    generic: '음성 인식이 멈췄어요. 다시 눌러 주세요.'
+    unsupported: '이 화면에는 음성 인식 기능이 없거나, 피클 앱(WebView) 안에서 마이크가 막혀 있어요. 키보드 마이크(받아쓰기)나 직접 입력으로 쓸 수 있어요. 사파리·크롬 웹 버전에서 열면 음성 입력이 됩니다.',
+    insecure: '이 화면은 보안 연결(https)이 아니라 마이크를 쓸 수 없어요. 키보드 마이크(받아쓰기)나 직접 입력으로 쓸 수 있어요. 웹 버전에서 열면 음성 입력이 됩니다.',
+    notAllowed: '마이크 권한이 막혔어요. 키보드 마이크(받아쓰기)나 직접 입력으로 쓸 수 있어요. 피클 앱 안에서는 마이크가 막혀 있을 수 있어요 — 웹 버전에서 열거나 브라우저 설정에서 마이크를 허용해 주세요.',
+    network: '음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인하거나 키보드 마이크(받아쓰기)·직접 입력을 쓰세요.',
+    audioCapture: '마이크를 찾을 수 없어요. 키보드 마이크(받아쓰기)나 직접 입력으로 쓸 수 있어요.',
+    lang: '이 기기에서는 한국어 음성 인식을 지원하지 않아요. 키보드 마이크(받아쓰기)나 직접 입력을 쓰세요.',
+    restartFail: '음성 인식을 이어 가지 못했어요. 다시 눌러 주세요. 계속 안 되면 웹 버전이나 키보드 마이크(받아쓰기)를 쓰세요.',
+    generic: '음성 인식이 멈췄어요. 키보드 마이크(받아쓰기)나 직접 입력으로 쓸 수 있어요.'
   };
   let voiceMode = 'android';
   let voiceModeAuto = true;
+  // '' | 'unsupported' | 'insecure' | 'denied' | 'capture' | 'lang' | 'generic'
+  // 이 화면에서 음성을 쓸 수 없다고 확인된 이유 — 한 번 확인되면 다시 시도하지 않고 키보드를 연다.
+  let voiceBlocked = '';
 
   function detectVoicePlatform() {
     try {
@@ -8521,19 +8571,66 @@ table.sum-table {
     if (ios) { ios.classList.toggle('active', voiceMode === 'ios'); ios.setAttribute('aria-pressed', voiceMode === 'ios' ? 'true' : 'false'); }
     if (and) { and.classList.toggle('active', voiceMode === 'android'); and.setAttribute('aria-pressed', voiceMode === 'android' ? 'true' : 'false'); }
   }
+  // 입력칸이 어떤 이유로든 잠겨 있지 않게 되돌린다
+  // (readonly·disabled·inputmode="none"·pointer-events:none 금지 — 언제든 탭해서 키보드를 올릴 수 있어야 한다)
+  function ensureDictateInputReady() {
+    const inp = document.getElementById('dictateInput');
+    if (!inp) return null;
+    if (inp.disabled) inp.disabled = false;
+    if (inp.readOnly) inp.readOnly = false;
+    inp.removeAttribute('readonly');
+    inp.removeAttribute('disabled');
+    if ((inp.getAttribute('inputmode') || '').toLowerCase() === 'none') inp.removeAttribute('inputmode');
+    if (inp.style && inp.style.pointerEvents === 'none') inp.style.pointerEvents = '';
+    return inp;
+  }
+  // 반드시 사용자 탭 이벤트 핸들러 안에서 동기적으로 부른다 —
+  // setTimeout 안에서 부르면 iOS/WebView 소프트웨어 키보드가 올라오지 않는다.
+  function focusDictateInput() {
+    const inp = ensureDictateInputReady();
+    if (!inp) return false;
+    try { inp.focus(); } catch (e) {
+      try { inp.focus({ preventScroll: true }); } catch (e2) {}
+    }
+    try { const n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
+    return document.activeElement === inp;
+  }
+  function voiceBlockedCode() {
+    if (!speechSupport()) return 'unsupported';
+    if (window.isSecureContext === false) return 'insecure';
+    return voiceBlocked || '';
+  }
+  function voiceBlockedNote(code) {
+    if (code === 'insecure') return { msg: VOICE_MSG.insecure, title: VOICE_MSG_TITLE.insecure };
+    if (code === 'denied') return { msg: VOICE_MSG.notAllowed, title: VOICE_MSG_TITLE.notAllowed };
+    if (code === 'capture') return { msg: VOICE_MSG.audioCapture, title: VOICE_MSG_TITLE.audioCapture };
+    if (code === 'lang') return { msg: VOICE_MSG.lang, title: VOICE_MSG_TITLE.lang };
+    if (code === 'generic') return { msg: VOICE_MSG.generic, title: VOICE_MSG_TITLE.generic };
+    return { msg: VOICE_MSG.unsupported, title: VOICE_MSG_TITLE.unsupported };
+  }
+  // 음성을 쓸 수 없을 때의 공통 처리: 짧은 안내 + 웹 링크만 두고,
+  // 같은 탭 이벤트 안에서 입력칸을 활성화하고 바로 포커스해 키보드를 올린다.
+  function voiceKeyboardFallback(code, toastMsg) {
+    const info = voiceBlockedNote(code);
+    setVoiceNote(info.msg, true, info.title);
+    focusDictateInput();
+    showToast(toastMsg || '키보드로 입력해요 — 마이크(받아쓰기)나 직접 입력하세요!');
+  }
   function voiceErrorInfo(code) {
-    if (code === 'not-allowed' || code === 'service-not-allowed') return { msg: VOICE_MSG.notAllowed, title: VOICE_MSG_TITLE.notAllowed, link: true, fatal: true };
+    if (code === 'not-allowed' || code === 'service-not-allowed') return { msg: VOICE_MSG.notAllowed, title: VOICE_MSG_TITLE.notAllowed, link: true, fatal: true, blocked: 'denied' };
     if (code === 'network') return { msg: VOICE_MSG.network, title: VOICE_MSG_TITLE.network, link: true, fatal: false };
-    if (code === 'audio-capture') return { msg: VOICE_MSG.audioCapture, title: VOICE_MSG_TITLE.audioCapture, link: false, fatal: true };
-    if (code === 'language-not-supported') return { msg: VOICE_MSG.lang, title: VOICE_MSG_TITLE.lang, link: false, fatal: true };
+    if (code === 'audio-capture') return { msg: VOICE_MSG.audioCapture, title: VOICE_MSG_TITLE.audioCapture, link: true, fatal: true, blocked: 'capture' };
+    if (code === 'language-not-supported') return { msg: VOICE_MSG.lang, title: VOICE_MSG_TITLE.lang, link: true, fatal: true, blocked: 'lang' };
     if (code === 'no-speech' || code === 'aborted') return { msg: '', link: false, fatal: false };
     return { msg: VOICE_MSG.generic, title: VOICE_MSG_TITLE.generic, link: true, fatal: false };
   }
 
   function initSpeechAPI() {
     paintVoiceMode();
+    ensureDictateInputReady();
     const SR = speechSupport();
     if (!SR) {
+      voiceBlocked = 'unsupported';
       setVoiceNote(VOICE_MSG.unsupported, true, VOICE_MSG_TITLE.unsupported);
       const tglBtn = document.getElementById('btnToggleVoice');
       if (tglBtn) {
@@ -8543,6 +8640,7 @@ table.sum-table {
       return;
     }
     if (window.isSecureContext === false) {
+      voiceBlocked = 'insecure';
       setVoiceNote(VOICE_MSG.insecure, true, VOICE_MSG_TITLE.insecure);
       return;
     }
@@ -8566,15 +8664,19 @@ table.sum-table {
   function startListening() {
     const SR = speechSupport();
     if (!SR) {
-      // 마이크를 못 쓰는 화면 — 키보드 받아쓰기로 안내
-      setVoiceNote(VOICE_MSG.unsupported, true, VOICE_MSG_TITLE.unsupported);
-      document.getElementById('dictateInput').focus();
-      showToast('피클 앱에선 마이크가 막혀 있어요 — 웹 버전이나 키보드 🎙 받아쓰기를 쓰세요!');
+      voiceBlocked = 'unsupported';
+      // 이 함수는 음성 버튼의 onclick(사용자 탭) 안에서 동기 호출된다 — 여기서 focus 해야 키보드가 열린다.
+      voiceKeyboardFallback('unsupported', '피클 앱에선 마이크가 막혀 있어요 — 키보드 받아쓰기로 입력하세요!');
       return;
     }
     if (window.isSecureContext === false) {
-      setVoiceNote(VOICE_MSG.insecure, true, VOICE_MSG_TITLE.insecure);
-      showToast('보안 연결이 아니라 마이크를 쓸 수 없어요.');
+      voiceBlocked = 'insecure';
+      voiceKeyboardFallback('insecure', '키보드로 입력해요 — 마이크(받아쓰기)나 직접 입력하세요!');
+      return;
+    }
+    if (voiceBlocked) {
+      // 이미 권한 거부·마이크 없음 등으로 막힌 걸 확인한 화면 — 다시 시도하지 않고 바로 키보드를 연다
+      voiceKeyboardFallback(voiceBlocked, '음성 대신 키보드로 입력해요 — 마이크(받아쓰기)나 직접 입력하세요!');
       return;
     }
     if (isListening) return;
@@ -8617,13 +8719,18 @@ table.sum-table {
           return;
         }
         if (code === 'aborted') return;
+        if (info.fatal) voiceBlocked = info.blocked || 'generic';
         if (info.msg) {
           setVoiceNote(info.msg, info.link, info.title || info.msg);
-          showToast(info.fatal ? '마이크 권한이 막혔어요 — 안내를 확인해 주세요.' : info.msg);
+          showToast(info.fatal ? '음성을 쓸 수 없어요 — 키보드로 입력해 주세요.' : info.msg);
         }
         if (info.fatal) {
           voiceHardStop = true;
-          stopListening(code === 'not-allowed' || code === 'service-not-allowed' || code === 'language-not-supported' ? '🎙️ 받아쓰기' : null);
+          stopListening('🎙️ 받아쓰기');
+          // 입력칸은 잠그지 않고 활성 상태로 둔다.
+          // (onerror 는 비동기라 iOS 키보드가 자동으로 열리지는 않지만, 다음 탭에서 동기 focus 로 열린다)
+          ensureDictateInputReady();
+          focusDictateInput();
         }
       };
       recognition.onend = () => {
@@ -8643,8 +8750,9 @@ table.sum-table {
                 voiceRestartFails += 1;
                 if (voiceRestartFails >= 2) {
                   voiceHardStop = true;
-                  stopListening();
+                  stopListening('🎙️ 받아쓰기');
                   setVoiceNote(VOICE_MSG.restartFail, true, VOICE_MSG_TITLE.restartFail);
+                  ensureDictateInputReady();
                 }
               }
             }, 600);
@@ -8652,11 +8760,14 @@ table.sum-table {
         }, ios ? 320 : 180);
       };
       recognition.start();
+      // WebView·Mock 처럼 start() 안에서 동기적으로 오류를 내는 경우:
+      // 아직 같은 탭 핸들러 안이므로 바로 키보드를 연다.
+      if (voiceBlocked && !isListening) voiceKeyboardFallback(voiceBlocked);
     } catch (err) {
       voiceHardStop = true;
-      stopListening();
-      setVoiceNote(VOICE_MSG.generic, true, VOICE_MSG_TITLE.generic);
-      showToast('음성 인식을 시작하지 못했어요. 다시 눌러 주세요.');
+      voiceBlocked = 'generic';
+      stopListening('🎙️ 받아쓰기');
+      voiceKeyboardFallback('generic', '음성 인식을 시작하지 못했어요 — 키보드로 입력해 주세요.');
     }
   }
 
@@ -8684,8 +8795,12 @@ table.sum-table {
     voiceModeAuto = false;
     try { sessionStorage.setItem(VOICE_MODE_KEY, mode); } catch (e) {}
     paintVoiceMode();
-    if (!speechSupport()) { setVoiceNote(VOICE_MSG.unsupported, true, VOICE_MSG_TITLE.unsupported); return; }
-    if (window.isSecureContext === false) { setVoiceNote(VOICE_MSG.insecure, true, VOICE_MSG_TITLE.insecure); return; }
+    const blocked = voiceBlockedCode();
+    if (blocked) {
+      // 모드 표시는 바꾸되, 음성을 쓸 수 없으면 이 탭 이벤트 안에서 즉시 입력칸에 포커스해 키보드를 올린다
+      voiceKeyboardFallback(blocked, (mode === 'ios' ? '🍎 아이폰용 모드' : '🤖 안드로이드용 모드') + ' — 음성이 막혀 키보드로 입력해요.');
+      return;
+    }
     setVoiceNote('', false);
     showToast(mode === 'ios' ? '🍎 아이폰용 모드 — 말이 끝나면 자동으로 다시 듣습니다.' : '🤖 안드로이드용 모드 — 계속 듣기로 여러 타수를 받습니다.');
     if (wasListening) startListening();
@@ -9267,8 +9382,16 @@ table.sum-table {
 
   document.getElementById('btnSetupVoice').onclick = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      showToast('이 화면에서는 바로 "오케이" 버튼을 눌러 주세요!');
+    // v56: 음성이 막힌 화면(API 없음·권한 거부·WebView 차단)이면 탭 이벤트 안에서
+    // 바로 이름 입력칸에 포커스해 키보드가 올라오게 한다.
+    if (!SR || window.isSecureContext === false || voiceBlocked) {
+      const el = document.getElementById('pName0');
+      if (el) {
+        el.disabled = false; el.readOnly = false;
+        el.removeAttribute('readonly'); el.removeAttribute('disabled');
+        try { el.focus(); } catch (e) {}
+      }
+      showToast('음성 대신 키보드로 이름을 입력해 주세요.');
       return;
     }
     try {
@@ -9277,6 +9400,16 @@ table.sum-table {
       setupRecognition.onresult = (e) => {
         const txt = e.results[0][0].transcript;
         if (/오케이|ok|확인|시작/i.test(txt)) confirmSetup();
+      };
+      setupRecognition.onerror = (e) => {
+        const code = e && e.error ? e.error : '';
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+          voiceBlocked = code === 'audio-capture' ? 'capture' : 'denied';
+          stopListening('🎙️ 받아쓰기');
+          showToast('음성을 쓸 수 없어요 — 키보드로 이름을 입력해 주세요.');
+          const el = document.getElementById('pName0');
+          if (el) { try { el.focus(); } catch (err) {} }
+        }
       };
       setupRecognition.start();
       showToast('"오케이"라고 말씀해 주세요.');
@@ -10199,7 +10332,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 55,
+      version: 56,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
