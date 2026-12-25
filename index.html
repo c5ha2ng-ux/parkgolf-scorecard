@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v57">
+<meta name="pg-version" content="v58">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -5070,6 +5070,14 @@ table.sum-table {
   .vn-cand-meta { font-size: 12.5px; font-weight: 700; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
   .vn-cand-go { flex: 0 0 auto; font-size: 14px; font-weight: 900; color: var(--green); white-space: nowrap; }
   .vn-empty { font-size: 14px; color: var(--muted); font-weight: 700; padding: 10px 2px; line-height: 1.5; }
+  /* v58 — 길찾기 주소 복사 버튼·복사 상자, 음성 길안내 마이크 안내 */
+  .vd-nav.copy { flex: 1 1 100%; min-height: 48px; background: #334155; border-color: #1E293B; color: #FFFFFF; font-family: inherit; font-size: 15.5px; font-weight: 900; letter-spacing: -0.01em; cursor: pointer; }
+  .vd-copybox, .vn-copybox { width: 100%; margin-top: 6px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--green); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 800; user-select: text; -webkit-user-select: text; }
+  .vd-copybox[hidden], .vn-copybox[hidden] { display: none; }
+  .vn-alt.copy { background: #334155; border-color: #1E293B; color: #fff; font-family: inherit; cursor: pointer; }
+  .vn-michint { margin-top: 6px; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--gold); background: var(--gold-soft); color: #4A3400; font-size: 13.5px; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+  .vn-michint[hidden] { display: none; }
+  .vn-tmap-note { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.4; word-break: keep-all; }
   .course-item-region .cit-hole { margin-left: 5px; font-weight: 800; color: var(--green); }
   .course-item-region .cit-cert { margin-left: 4px; font-weight: 800; color: var(--gold); }
 </style>
@@ -5353,13 +5361,14 @@ table.sum-table {
     </div>
     <div class="vd-body vn-body">
       <button type="button" class="vn-mic-btn" id="vnMicBtn">🎙️ 구장 이름 말하기</button>
+      <div class="vn-michint" id="vnMicHint" hidden>피클 앱은 마이크를 막고 있어요 — 키보드 오른쪽 아래 <b>🎤 받아쓰기</b>를 눌러 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.</div>
       <div class="vn-status" id="vnStatus">“팔현”, “수성”, “불로”처럼 구장 이름을 말하거나 아래에 적어 주세요.</div>
       <div class="vn-search">
         <input id="vnInput" type="text" placeholder="예: 팔현, 수성, 불로, 레저로 수성" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="구장 이름 입력">
         <button type="button" class="vn-go" id="vnSearchBtn">찾기</button>
       </div>
-      <div class="vn-default" id="vnDefault"></div>
       <div class="vn-result" id="vnResult"></div>
+      <div class="vn-default" id="vnDefault"></div>
     </div>
     <div class="vd-foot vn-foot">
       <button type="button" class="vd-btn" id="vnAgain">🎙️ 다시 말하기</button>
@@ -5605,6 +5614,8 @@ table.sum-table {
 
 <script>
 (() => {
+  // v58: 이 화면의 환경 — 웹 버전(브라우저) — tmap:// 앱 스킴도 쓸 수 있다
+  const PG_IN_PICKLE_APP = false;
   const COURSES = ['A', 'B', 'C', 'D', 'E', 'F'];
   const HOLES_PER_COURSE = 9;
   // 전국 파크골프장 목록 [구장명, 지역, 위도, 경도] — 공공데이터·협회 자료 병합 지도(파크골프장 지도·예약, 2026-12) 기준
@@ -7412,16 +7423,93 @@ table.sum-table {
     return u.badges.map(b => `<span class="vf-badge ${vfBadgeClass(b)}">${vfEscape(b)}</span>`).join('');
   }
   function vfTelHref(phone) { return 'tel:' + String(phone || '').replace(/[^0-9+]/g, ''); }
-  // v57: 길찾기·내비 URL — 좌표가 있으면 좌표 기반, 없으면 이름·주소 검색 기반
-  function vfNavUrls(name, lat, lng, region, addr) {
+  // v58: 길찾기 출발지(현재 위치) — 상세·음성 길안내를 열 때 한 번 요청해 10분 캐시(sessionStorage)
+  const PG_ORIGIN_KEY = 'pg_origin_cache_v1';
+  const PG_ORIGIN_TTL = 10 * 60 * 1000;
+  let pgOriginWaiters = null;
+  function pgOriginWrite(o, label) {
+    try { if (o && isFinite(o.lat) && isFinite(o.lng)) sessionStorage.setItem(PG_ORIGIN_KEY, JSON.stringify({ lat: Number(o.lat), lng: Number(o.lng), label: label || '현재 위치', ts: Date.now() })); } catch (e) {}
+  }
+  function pgOriginRead() {
+    try {
+      const raw = sessionStorage.getItem(PG_ORIGIN_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (o && isFinite(o.lat) && isFinite(o.lng) && o.lat && o.lng && Date.now() - (o.ts || 0) < PG_ORIGIN_TTL) return { lat: Number(o.lat), lng: Number(o.lng), label: o.label || '현재 위치' };
+    } catch (e) {}
+    return null;
+  }
+  function pgOriginForNav() {
+    if (vfState.origin && isFinite(vfState.origin.lat) && isFinite(vfState.origin.lng) && vfState.origin.lat && vfState.origin.lng) return { lat: vfState.origin.lat, lng: vfState.origin.lng };
+    const c = pgOriginRead();
+    return c ? { lat: c.lat, lng: c.lng } : null;
+  }
+  // 위치 권한을 한 번만 묻고, 현재 위치를 기다리는 곳들에 함께 알려 준다
+  function pgEnsureOrigin(cb) {
+    const have = pgOriginForNav();
+    if (have) { if (typeof cb === 'function') cb(have); return; }
+    if (typeof navigator === 'undefined' || !navigator.geolocation || !navigator.geolocation.getCurrentPosition) { if (typeof cb === 'function') cb(null); return; }
+    if (pgOriginWaiters) { if (typeof cb === 'function') pgOriginWaiters.push(cb); return; }
+    pgOriginWaiters = (typeof cb === 'function') ? [cb] : [];
+    const finish = (o) => { const ws = pgOriginWaiters || []; pgOriginWaiters = null; ws.forEach(fn => { try { fn(o); } catch (e) {} }); };
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const o = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          vfState.origin = o; vfState.originLabel = '현재 위치';
+          pgOriginWrite(o, '현재 위치');
+          finish(o);
+        },
+        () => finish(null),
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 }
+      );
+    } catch (e) { finish(null); }
+  }
+  // 주소 복사 — 피클 아이폰 앱은 navigator.clipboard 를 거부하므로, 보이는 입력칸을 선택해 복사(execCommand)하고
+  // 그래도 안 되면 그 칸을 길게 눌러 복사하게 남긴다.
+  function pgCopyText(text, boxEl, okMsg) {
+    const t = String(text || '');
+    let done = false;
+    try {
+      if (boxEl) {
+        boxEl.hidden = false;
+        boxEl.value = t;
+        try { boxEl.focus(); boxEl.select(); boxEl.setSelectionRange(0, t.length); } catch (e) {}
+        done = document.execCommand('copy');
+      }
+    } catch (e) { done = false; }
+    const finish = (ok) => { showToast(ok ? (okMsg || '주소를 복사했어요. 내비 앱에 붙여넣어 주세요.') : '아래 주소를 길게 눌러 복사해 주세요.'); };
+    if (done) { finish(true); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(() => finish(true)).catch(() => finish(false));
+        return;
+      }
+    } catch (e) {}
+    finish(false);
+  }
+
+  // v58: 길찾기·내비 URL — 좌표 기반, 출발지(현재 위치)가 있으면 네이버 길찾기 주소에 출발지를 함께 넣는다.
+  //   · 네이버: https://map.naver.com/p/directions/{출발}/{도착}/-/car — 모바일(아이폰)에서는 '빠른길찾기'로 이어지고,
+  //             출발지를 빼면 출발지가 비어 경로가 안 나온다 → 출발지 좌표를 넣으면 그 자리에서 경로가 계산된다(실브라우저 확인).
+  //   · 카카오: https://map.kakao.com/link/to/{이름},{위도},{경도} (공식 링크 — 앱이 있으면 앱, 없으면 '설치없이 지도보기')
+  //   · 티맵: tmap:// 앱 스킴 — 웹 버전(사파리·크롬) 전용. 피클 미니앱 규약은 https:/tel: <a href>만 열어 준다.
+  function vfNavUrls(name, lat, lng, region, addr, origin) {
     const nm = encodeURIComponent(String(name || '').trim());
     const q = encodeURIComponent([name, addr || region || ''].filter(Boolean).join(' ').trim());
     const has = typeof lat === 'number' && typeof lng === 'number' && isFinite(lat) && isFinite(lng) && lat !== 0 && lng !== 0;
     const x = has ? Number(lng).toFixed(5) : '';
     const y = has ? Number(lat).toFixed(5) : '';
+    const o = (origin && isFinite(origin.lat) && isFinite(origin.lng) && origin.lat && origin.lng) ? origin : null;
+    const startPoint = o ? `${Number(o.lng).toFixed(5)},${Number(o.lat).toFixed(5)},${encodeURIComponent('현재 위치')},,` : '-';
+    const destPoint = has ? `${x},${y},${nm},,` : '';
+    const hasOrigin = !!(has && o);
     return {
       has,
-      naverRoute: has ? `https://map.naver.com/index.nhn?elng=${x}&elat=${y}&etext=${nm}&menu=route&pathType=0` : `https://map.naver.com/p/search/${q}`,
+      hasOrigin,
+      origin: hasOrigin ? { lat: Number(o.lat), lng: Number(o.lng) } : null,
+      copyText: [name, addr || region || ''].filter(Boolean).join(' ').trim(),
+      naverRoute: has ? `https://map.naver.com/p/directions/${startPoint}/${destPoint}/-/car` : `https://map.naver.com/p/search/${q}`,
       kakaoRoute: has ? `https://map.kakao.com/link/to/${nm},${y},${x}` : `https://map.kakao.com/?q=${q}`,
       tmap: has ? `tmap://route?goalname=${nm}&goalx=${x}&goaly=${y}` : '',
       naver: `https://map.naver.com/p/search/${q}`,
@@ -7431,19 +7519,31 @@ table.sum-table {
   }
   function vfBindNavBump(root) {
     if (!root) return;
-    root.querySelectorAll('.vd-nav').forEach(a => {
-      a.addEventListener('click', () => {
-        const kind = a.classList.contains('kakao') ? 'kakao' : a.classList.contains('tmap') ? 'tmap' : 'naver';
-        if (typeof pgNavBump === 'function') pgNavBump(kind);
-      });
+    root.querySelectorAll('a.vd-nav[data-nav-kind]').forEach(a => {
+      a.addEventListener('click', () => { if (typeof pgNavBump === 'function') pgNavBump(a.dataset.navKind); });
+    });
+    const cp = root.querySelector('.vd-nav.copy');
+    if (cp) cp.addEventListener('click', () => {
+      const boxEl = root.querySelector('.vd-copybox');
+      pgCopyText(cp.dataset.vdCopy || '', boxEl, '주소를 복사했어요. 내비 앱에 붙여넣어 주세요.');
     });
   }
   function vfNavSection(urls) {
+    const mini = (typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP);
+    const hint = urls.has
+      ? (urls.hasOrigin ? '출발지: 지금 위치(현재 위치) · 구장 좌표 기준 길찾기' : '구장 좌표 기준 길찾기 · 위치를 허용하면 출발지가 자동으로 채워져요')
+      : '좌표 미확인 — 구장 이름·주소 검색 기준';
+    const tc = urls.copyText || '';
     return `<div class="vd-section vd-navbox"><h3>🧭 길찾기·내비</h3><div class="vd-navgrid">` +
-      `<a class="vd-nav naver" href="${vfEscape(urls.naverRoute)}" target="_blank" rel="noopener noreferrer">🧭 네이버 길찾기</a>` +
-      `<a class="vd-nav kakao" href="${vfEscape(urls.kakaoRoute)}" target="_blank" rel="noopener noreferrer">🧭 카카오 길찾기</a>` +
-      (urls.tmap ? `<a class="vd-nav tmap" href="${vfEscape(urls.tmap)}">🚗 티맵 길찾기 (앱)</a>` : '') +
-      `</div><div class="vd-navhint">${urls.has ? '구장 좌표(위도·경도) 기준 길찾기' : '좌표 미확인 — 구장 이름·주소 검색 기준'} · 앱이 없어도 네이버·카카오 지도는 웹으로 열려요</div></div>`;
+      `<a class="vd-nav naver" data-nav-kind="naver" href="${vfEscape(urls.naverRoute)}" target="_blank" rel="noopener noreferrer">🧭 네이버 길찾기</a>` +
+      `<a class="vd-nav kakao" data-nav-kind="kakao" href="${vfEscape(urls.kakaoRoute)}" target="_blank" rel="noopener noreferrer">🧭 카카오 길찾기</a>` +
+      (!mini && urls.tmap ? `<a class="vd-nav tmap" data-nav-kind="tmap" href="${vfEscape(urls.tmap)}">🚗 티맵 길찾기 (앱)</a>` : '') +
+      `<button type="button" class="vd-nav copy" data-vd-copy="${vfEscape(tc)}">📋 주소 복사</button>` +
+      `</div>` +
+      `<input type="text" class="vd-copybox" id="vdCopyBox" readonly hidden aria-label="복사할 주소" value="${vfEscape(tc)}">` +
+      `<div class="vd-navhint">${hint} · 앱이 없어도 네이버·카카오 지도는 웹으로 열려요${mini ? ' · 누르면 피클 확인 창이 뜬 뒤 열려요' : ''}` +
+      (mini ? '<br>🚗 티맵은 웹 버전에서만 앱으로 바로 열려요 — 📋 주소 복사로 티맵에 붙여넣어 주세요.' : '') +
+      `</div></div>`;
   }
 
   function vfOutdoorCard(e, dist, idx) {
@@ -7643,6 +7743,7 @@ table.sum-table {
 
   // ── v57: 구장(야외·스크린) 상세 — 이용방법·예약·전화·지도·[이 구장으로 선택] ──
   let vdCurrent = null;
+  let vdNavHas = false, vdNavOrigin = null; // v58: 길찾기 출발지 확인용
 
   function vfOpenDetail(kind, idx) {
     const modal = document.getElementById('venueDetailModal');
@@ -7656,7 +7757,8 @@ table.sum-table {
       const name = e[0], region = e[1], holes = e[2], cert = e[3];
       const u = vfUsageOf(name);
       const dist = vfState.origin ? vfHaversine(vfState.origin.lat, vfState.origin.lng, e[4], e[5]) : null;
-      const maps = vfNavUrls(name, e[4], e[5], region, '');
+      const maps = vfNavUrls(name, e[4], e[5], region, '', pgOriginForNav());
+      vdNavHas = maps.has; vdNavOrigin = maps.origin;
       title.textContent = name;
       const badges = `<span class="vf-badge holes">${holes ? holes + '홀' : '홀수 미확인'}</span>` +
         (cert ? `<span class="vf-badge cert">🏅 협회 공인 ${vfEscape(cert)}</span>` : `<span class="vf-badge unknown">공인 목록 없음</span>`) +
@@ -7685,7 +7787,8 @@ table.sum-table {
       if (!s) return;
       const name = s[0], brand = s[1], region = s[2], addr = s[3], phone = s[6];
       const dist = vfState.origin ? vfHaversine(vfState.origin.lat, vfState.origin.lng, s[4], s[5]) : null;
-      const maps = vfNavUrls(name, s[4], s[5], region, addr);
+      const maps = vfNavUrls(name, s[4], s[5], region, addr, pgOriginForNav());
+      vdNavHas = maps.has; vdNavOrigin = maps.origin;
       title.textContent = name;
       const html = `<div class="vd-meta"><b>${vfEscape(region)}</b>${dist != null ? ` · 현재 위치에서 약 ${vfKm(dist)}` : ' · 거리는 📍 위치 버튼을 누르면 표시'}</div>` +
         `<div class="vd-badges"><span class="vf-badge brand">${vfEscape(brand)}</span><span class="vf-badge method-onsite">전화·현장 문의</span></div>` +
@@ -7710,6 +7813,12 @@ table.sum-table {
     body.scrollTop = 0;
     modal.classList.add('open');
     vdCurrent = { kind, idx };
+    // v58: 좌표가 있는 구장이면 현재 위치를 출발지로 채우기 위해 한 번만 요청한다(10분 캐시)
+    if (vdNavHas && !vdNavOrigin) {
+      pgEnsureOrigin((o) => {
+        if (o && vdCurrent && vdCurrent.kind === kind && vdCurrent.idx === idx && modal.classList.contains('open')) vfOpenDetail(kind, idx);
+      });
+    }
   }
   function vfCloseDetail() {
     const modal = document.getElementById('venueDetailModal');
@@ -7735,6 +7844,7 @@ table.sum-table {
       (pos) => {
         vfState.origin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         vfState.originLabel = '현재 위치';
+        pgOriginWrite(vfState.origin, '현재 위치');
         vfState.locMsg = '';
         if (btn) { btn.disabled = false; btn.textContent = '📍 현재 위치로 가까운 순'; }
         vfPaint();
@@ -7810,11 +7920,16 @@ table.sum-table {
     if (inlineBtn) inlineBtn.onclick = () => { closeVenueModal(); vfOpenVenueFinder('outdoor'); };
   })();
 
-  // ── v57: 음성 길안내 — 기록 탭·구장찾기의 [🎙️ 음성 길안내], 자주 쓰는 내비 기억 ──
+  // ── v57·v58: 음성 길안내 — 기록 탭·구장찾기의 [🎙️ 음성 길안내], 자주 쓰는 내비 기억 ──
   const PG_NAV_KEY = 'pg_nav_pref_v1';
   const PG_NAV_KINDS = ['naver', 'kakao', 'tmap'];
   const PG_NAV_LABEL = { naver: '네이버지도', kakao: '카카오맵', tmap: '티맵' };
   const PG_NAV_ICON = { naver: '🧭', kakao: '🧭', tmap: '🚗' };
+  // v58: 피클 미니앱(WebView)에서는 https:/tel: <a href>만 열리고 tmap:// 같은 앱 스킴은 열리지 않는다(미니앱 규약).
+  //      그래서 피클 앱에서 '바로 열 수 있는 내비'는 네이버지도·카카오맵(https) 뿐이고, 티맵은 웹 버전 전용이다.
+  function pgNavKindsLive() {
+    return (typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP) ? ['naver', 'kakao'] : ['naver', 'kakao', 'tmap'];
+  }
 
   function pgNavPrefRead() {
     const empty = { default: '', counts: { naver: 0, kakao: 0, tmap: 0 } };
@@ -7833,12 +7948,14 @@ table.sum-table {
   }
   function pgNavFrequent(counts) {
     let best = 'naver';
-    for (const k of PG_NAV_KINDS) if ((counts[k] || 0) > (counts[best] || 0)) best = k;
+    for (const k of pgNavKindsLive()) if ((counts[k] || 0) > (counts[best] || 0)) best = k;
     return best;
   }
   function pgNavDefault() {
     const p = pgNavPrefRead();
-    return p.default || pgNavFrequent(p.counts);
+    const live = pgNavKindsLive();
+    if (p.default && live.includes(p.default)) return p.default;
+    return pgNavFrequent(p.counts);
   }
   function pgNavBump(kind) {
     if (!PG_NAV_KINDS.includes(kind)) return;
@@ -7859,9 +7976,11 @@ table.sum-table {
   function pgNavRo(kind) { return kind === 'naver' ? '로' : '으로'; }
   function pgNavSummaryText() {
     const p = pgNavPrefRead();
-    const def = p.default || pgNavFrequent(p.counts);
+    const live = pgNavKindsLive();
+    const manual = !!(p.default && live.includes(p.default));
+    const def = manual ? p.default : pgNavFrequent(p.counts);
     const c = p.counts[def] || 0;
-    return p.default
+    return manual
       ? `기본 내비: ${PG_NAV_LABEL[def]} (직접 선택)`
       : `자주 쓰는 내비: ${PG_NAV_LABEL[def]}${c ? ' (' + c + '회)' : ''}`;
   }
@@ -7930,15 +8049,22 @@ table.sum-table {
     try { const n = i.value.length; i.setSelectionRange(n, n); } catch (e2) {}
     return document.activeElement === i;
   }
+  function vnHideKeyboard() {
+    try { const a = document.activeElement; if (a && a.id === 'vnInput') a.blur(); } catch (e) {}
+  }
   function vnStopListening() {
     vnListening = false;
     if (vnRec) { try { vnRec.onend = null; vnRec.onerror = null; vnRec.onresult = null; vnRec.stop(); } catch (e) {} vnRec = null; }
     vnSetMicUI(false);
   }
+  // v58: 피클 앱은 마이크를 막는다(getUserMedia 거부 · SpeechRecognition 없음/not-allowed) → 키보드 받아쓰기로 안내
+  function vnMicBlocked() { return !speechSupport() || !!voiceBlocked; }
   function vnKeyboardFallback(code) {
-    vnSetStatus('음성이 막혀 있어요 — 아래 칸에 구장 이름을 적어 주세요 (키보드 받아쓰기도 돼요).');
+    const hint = document.getElementById('vnMicHint');
+    if (hint) hint.hidden = false;
+    vnSetStatus('음성이 막혀 있어요(피클 앱) — 키보드의 🎤 받아쓰기로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.');
     vnFocusInput();
-    showToast('음성이 막혀요 — 키보드로 구장 이름을 입력하세요!');
+    showToast('키보드로 구장 이름을 말하거나 적어 주세요!');
   }
   function vnStartListening() {
     if (vnListening) { vnStopListening(); vnSetStatus('듣기를 멈췄어요. 다시 말하려면 버튼을 눌러 주세요.'); return; }
@@ -7958,7 +8084,7 @@ table.sum-table {
         let text = '';
         try { text = e.results[0][0].transcript || ''; } catch (err) {}
         vnStopListening();
-        if (text.trim()) { vnSetStatus(`“${text.trim()}” 듣고 찾는 중…`); vnHandleQuery(text, true, true); }
+        if (text.trim()) { vnSetStatus(`“${text.trim()}” 듣고 찾는 중…`); vnHandleQuery(text, true, true); vnHideKeyboard(); }
         else vnSetStatus('잘 못 들었어요 — 다시 말하거나 아래에 적어 주세요.');
       };
       vnRec.onerror = (e) => {
@@ -7982,23 +8108,36 @@ table.sum-table {
     const box = document.getElementById('vnDefault');
     if (!box) return;
     const pref = pgNavPrefRead();
+    const live = pgNavKindsLive();
+    const mini = (typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP);
+    const manual = !!(pref.default && live.includes(pref.default));
     box.innerHTML = `<div class="vn-def-head">🧭 기본 내비 <span id="vnDefSummary">${vfEscape(pgNavSummaryText())}</span></div>` +
       `<div class="vn-def-chips">` +
-      `<button type="button" class="vn-chip${pref.default ? '' : ' active'}" data-navdef="" aria-pressed="${pref.default ? 'false' : 'true'}">자동(자주 쓰는)</button>` +
-      PG_NAV_KINDS.map(k => `<button type="button" class="vn-chip${pref.default === k ? ' active' : ''}" data-navdef="${k}" aria-pressed="${pref.default === k ? 'true' : 'false'}">${PG_NAV_LABEL[k]}${pref.counts[k] ? ` ${pref.counts[k]}회` : ''}</button>`).join('') +
-      `</div>`;
+      `<button type="button" class="vn-chip${manual ? '' : ' active'}" data-navdef="" aria-pressed="${manual ? 'false' : 'true'}">자동(자주 쓰는)</button>` +
+      live.map(k => `<button type="button" class="vn-chip${pref.default === k ? ' active' : ''}" data-navdef="${k}" aria-pressed="${pref.default === k ? 'true' : 'false'}">${PG_NAV_LABEL[k]}${pref.counts[k] ? ` ${pref.counts[k]}회` : ''}</button>`).join('') +
+      `</div>` +
+      (mini ? `<div class="vn-tmap-note">🚗 티맵은 웹 버전(사파리·크롬)에서만 앱으로 바로 열려요 — 피클 앱에서는 <b>📋 주소 복사</b>로 티맵에 붙여넣어 주세요.</div>` : '');
     box.querySelectorAll('[data-navdef]').forEach(b => {
-      b.onclick = () => { pgNavSetDefault(b.dataset.navdef); vnRenderDefault(); vnPaintResults(vnState.query, vnState.results, false); };
+      b.onclick = () => { pgNavSetDefault(b.dataset.navdef); vnRenderDefault(); if (vnState.results.length) vnPaintResults(vnState.query, vnState.results, false); };
     });
   }
 
+  function vnCopyText(o) {
+    if (!o) return '';
+    return [o.name, o.kind === 'screen' ? (o.addr || '') : (o.region || '')].filter(Boolean).join(' ').trim();
+  }
   function vnAnchor(o, kind, cls, inner, id) {
-    const urls = vfNavUrls(o.name, o.lat, o.lng, o.region, o.addr || '');
+    const urls = vfNavUrls(o.name, o.lat, o.lng, o.region, o.addr || '', pgOriginForNav());
     const url = pgNavUrlFor(kind, urls);
     const isHttp = /^https?:/i.test(url);
+    // v58: 피클 미니앱 규약상 https:/tel: <a href>만 열린다 — 앱 스킴(tmap://)은 아예 링크로 내보내지 않는다
+    if (!isHttp && typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP) return '';
+    if (!url) return '';
     return `<a class="${cls}"${id ? ` id="${id}"` : ''} data-vn-kind="${kind}" href="${vfEscape(url)}"${isHttp ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`;
   }
 
+  // v58: 찾은 구장은 결과 상자(#vnResult)를 입력칸 바로 아래(기본 내비 위)에 크게 띄우고,
+  //      큰 <a href> 버튼을 손가락으로 직접 누르게 한다(스크립트로 대신 누르던 자동 열기는 제거 — 팝업 차단·앱 규약에 막혀 조용히 실패했다).
   function vnPaintResults(query, results, allowAuto) {
     const box = document.getElementById('vnResult');
     if (!box) return;
@@ -8011,18 +8150,27 @@ table.sum-table {
     }
     const def = pgNavDefault();
     const dlab = PG_NAV_LABEL[def];
+    const mini = (typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP);
     const top = res[0];
     const u = top.kind === 'outdoor' ? vfUsageOf(top.name) : null;
+    const urls = vfNavUrls(top.name, top.lat, top.lng, top.region, top.addr || '', pgOriginForNav());
     const badges = top.kind === 'outdoor'
       ? `<span class="vf-badge holes">${top.holes ? top.holes + '홀' : '홀수 미확인'}</span>` + (top.cert ? `<span class="vf-badge cert">🏅 협회 공인 ${vfEscape(top.cert)}</span>` : '') + (u ? vfMethodBadges(u) : '')
       : `<span class="vf-badge brand">${vfEscape(top.brand || '')}</span><span class="vf-badge method-onsite">전화·현장 문의</span>`;
     const meta = top.kind === 'outdoor' ? vfEscape(top.region) : vfEscape(top.region + ' · ' + (top.addr || ''));
+    const copyText = vnCopyText(top);
+    const alts = pgNavKindsLive().filter(k => k !== def).map(k => vnAnchor(top, k, `vn-alt ${k}`, `${PG_NAV_ICON[k]} ${PG_NAV_LABEL[k]}${pgNavRo(k)} 가기`)).join('');
+    const originNote = urls.hasOrigin
+      ? '출발지: 지금 위치(현재 위치)로 자동 입력됐어요.'
+      : '출발지는 지도가 지금 위치로 잡아요(위치 허용이 필요할 수 있어요).';
     let html = `<div class="vn-match">` +
       `<div class="vn-match-name">📍 ${vfEscape(top.name)}</div>` +
       `<div class="vn-match-meta">${meta}</div>` +
       `<div class="vn-match-badges">${badges}</div>` +
       vnAnchor(top, def, `vn-open ${def}`, `${PG_NAV_ICON[def]} ${vfEscape(dlab)}${pgNavRo(def)} 바로 가기`, 'vnOpenTop') +
-      `<div class="vn-alt-row">` + PG_NAV_KINDS.filter(k => k !== def).map(k => vnAnchor(top, k, `vn-alt ${k}`, `${PG_NAV_ICON[k]} ${PG_NAV_LABEL[k]}${pgNavRo(k)} 가기`)).join('') + `</div>` +
+      `<div class="vn-alt-row">${alts}<button type="button" class="vn-alt copy" id="vnCopyAddr" data-vn-copy="${vfEscape(copyText)}">📋 주소 복사</button></div>` +
+      `<input type="text" class="vn-copybox" id="vnCopyBox" readonly hidden aria-label="복사할 주소" value="${vfEscape(copyText)}">` +
+      `<div class="vn-tmap-note">${originNote}${mini ? ' · 버튼을 누르면 피클 확인 창이 뜬 뒤 열려요.' : ''}</div>` +
       (u ? `<div class="vd-meta" style="margin-top:6px;font-size:13.5px;">${vfEscape(u.lines[0])}</div>` : (top.kind === 'screen' && top.phone ? `<div class="vd-meta" style="margin-top:6px;font-size:13.5px;">📞 ${vfEscape(top.phone)}</div>` : '')) +
       `</div>`;
     if (res.length > 1) {
@@ -8036,21 +8184,21 @@ table.sum-table {
       a.addEventListener('click', () => {
         pgNavBump(a.dataset.vnKind);
         vnRenderDefault();
-        if (a.id === 'vnOpenTop' || (a.classList.contains('vn-cand') && a.dataset.vnKind === def)) {
-          vnSetStatus(`“${top.name}” — ${PG_NAV_LABEL[a.dataset.vnKind]}${pgNavRo(a.dataset.vnKind)} 길안내를 열었어요. 안 열리면 버튼을 한 번 더 눌러 주세요.`);
+        if (a.id === 'vnOpenTop' || a.classList.contains('vn-cand')) {
+          vnSetStatus(`“${top.name}” — ${PG_NAV_LABEL[a.dataset.vnKind]}${pgNavRo(a.dataset.vnKind)} 길안내를 열고 있어요. 안 열리면 버튼을 한 번 더 눌러 주세요.`);
         }
       });
     });
-    if (res.length > 1) vnSetStatus(`비슷한 곳 ${res.length}곳을 찾았어요. 맞는 곳을 누르면 ${dlab}${pgNavRo(def)} 바로 길안내해요.`);
-    if (allowAuto && (res.length === 1 || top.score >= res[1].score + 20)) {
-      const key = q + '|' + def;
-      if (vnState.autoOpened !== key) {
-        vnState.autoOpened = key;
-        const a = document.getElementById('vnOpenTop');
-        if (a) { try { a.click(); } catch (e) {} }
-        vnSetStatus(`“${top.name}” 찾았어요 — ${dlab}${pgNavRo(def)} 길안내를 열었어요. 안 열리면 위 큰 버튼을 눌러 주세요.`);
-      }
-    }
+    const copyBtn = document.getElementById('vnCopyAddr');
+    if (copyBtn) copyBtn.onclick = () => {
+      const cb = document.getElementById('vnCopyBox');
+      pgCopyText(copyBtn.dataset.vnCopy || '', cb, '주소를 복사했어요. 내비 앱에 붙여넣어 주세요.');
+    };
+    if (res.length > 1) vnSetStatus(`비슷한 곳 ${res.length}곳을 찾았어요. 맞는 곳을 누르면 ${dlab}${pgNavRo(def)} 길안내가 열려요.`);
+    else vnSetStatus(`“${top.name}” 찾았어요! 위의 큰 ${dlab} 버튼을 누르면 길안내가 열려요.`);
+    const body = box.closest('.vd-body');
+    if (body) body.scrollTop = 0;
+    void allowAuto; // v58: 자동으로 링크를 누르지 않는다 — 큰 버튼을 손가락으로 직접 누른다
   }
 
   function vnHandleQuery(text, fromVoice, allowAuto) {
@@ -8070,7 +8218,18 @@ table.sum-table {
     vnStopListening();
     vnSetStatus('“팔현”, “수성”, “불로”처럼 구장 이름을 말하거나 아래에 적어 주세요.');
     vnRenderDefault();
+    const hint = document.getElementById('vnMicHint');
+    if (hint) hint.hidden = !vnMicBlocked();
     modal.classList.add('open');
+    const body = modal.querySelector('.vd-body'); if (body) body.scrollTop = 0;
+    // v58: 출발지(현재 위치)를 미리 받아 네이버 길찾기 주소에 넣어 둔다 — 위치 확인은 사용자가 탭으로 연 이때 한 번만 요청
+    pgEnsureOrigin((o) => { if (o && vnState.results && vnState.results.length) vnPaintResults(vnState.query, vnState.results, false); });
+    // v58: 마이크가 막힌 화면(피클 앱)이면 열자마자 입력칸에 포커스를 줘 키보드 받아쓰기로 바로 말하게 한다
+    if (vnMicBlocked()) {
+      if (hint) hint.hidden = false;
+      vnSetStatus('음성이 막혀 있어요(피클 앱) — 키보드의 🎤 받아쓰기로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.');
+      vnFocusInput();
+    }
   }
   function vnClose() {
     vnStopListening();
@@ -8091,13 +8250,31 @@ table.sum-table {
     const again = document.getElementById('vnAgain'); if (again) again.onclick = () => vnStartListening();
     const inp = document.getElementById('vnInput');
     const go = document.getElementById('vnSearchBtn');
-    const run = () => { const q = inp ? inp.value.trim() : ''; if (q) { vnStopListening(); vnHandleQuery(q, false, true); } };
+    const run = () => { const q = inp ? inp.value.trim() : ''; if (q) { vnStopListening(); vnHandleQuery(q, false, true); vnHideKeyboard(); } };
     if (go) go.onclick = run;
-    if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
+    let vnInputTimer = null;
+    const live = () => {
+      const q = inp ? inp.value.trim() : '';
+      if (q.length < 2) return;
+      vnStopListening();
+      vnHandleQuery(q, false, false);
+      // 한 곳으로 확정될 만큼 뚜렷하게 찾으면 키보드를 내려 큰 버튼이 보이게 한다
+      const r = vnState.results || [];
+      if (r.length && (r.length === 1 || r[0].score >= r[1].score + 20)) vnHideKeyboard();
+    };
+    if (inp) {
+      inp.addEventListener('input', (e) => {
+        if (e.isComposing) return;
+        clearTimeout(vnInputTimer); vnInputTimer = setTimeout(live, 350);
+      });
+      inp.addEventListener('compositionend', () => { clearTimeout(vnInputTimer); vnInputTimer = setTimeout(live, 250); });
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); clearTimeout(vnInputTimer); run(); } });
+    }
   })();
 
-  // v57 점검용 작은 창구(테스트·진단) — 화면 동작에는 쓰이지 않는다
-  window.__pgV57 = { vfNavUrls, vfNavSection, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, vnRenderDefault, vnOpen, vnClose, vnPaintResults };
+  // v58 점검용 작은 창구(테스트·진단) — 화면 동작에는 쓰이지 않는다
+  window.__pgV58 = { vfNavUrls, vfNavSection, vfBindNavBump, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavFrequent, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, pgNavKindsLive, vnRenderDefault, vnOpen, vnClose, vnPaintResults, vnHandleQuery, vnCopyText, pgCopyText, pgOriginRead, pgOriginWrite, pgOriginForNav, pgEnsureOrigin, vnMicBlocked };
+  window.__pgV57 = window.__pgV58;
   const K_ACTIVE_CACHE = 'pg_active_cache_v1';
 
   let active = null;         // 지금 진행 중인 라운딩
@@ -12126,7 +12303,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 57,
+      version: 58,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
