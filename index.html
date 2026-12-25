@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v56">
+<meta name="pg-version" content="v57">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -4551,13 +4551,23 @@ table.sum-table {
     color: #fff;
   }
   .voice-mode-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  /* v57 — '🏟 구장찾기' 버튼: 선명한 초록 바탕 + 흰 굵은 글씨(16px)로 꽉 차게 */
   .voice-finder-btn {
     flex: 0 0 auto;
-    min-height: 44px;
-    padding: 0 10px;
-    font-size: 12px;
-    border-radius: 10px;
+    min-height: 46px;
+    padding: 0 14px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    border-radius: 12px;
+    background: linear-gradient(160deg, #2C7A50, var(--green-dark));
+    border: 1px solid var(--green-dark);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(18, 66, 40, 0.25);
+    white-space: nowrap;
   }
+  .voice-finder-btn:active { transform: scale(0.97); }
   .voice-foot {
     display: flex;
     flex-wrap: wrap;
@@ -4587,7 +4597,7 @@ table.sum-table {
   }
   .voice-weblink.hidden { display: none; }
 
-  /* v56 — 구장·스크린·대회 찾기 시트: 한 화면에 여러 곳이 보이도록 헤더·푸터·카드를 압축 */
+  /* v57 — 구장·스크린·대회 찾기: 어르신도 야외에서 잘 보이게 카드 글씨 확대 + 구장 이용방법 상세 시트 */
   #venueInfoModal { padding: 6px 8px calc(84px + env(safe-area-inset-bottom, 0px)); }
   .vf-sheet {
     width: 100%;
@@ -4603,26 +4613,26 @@ table.sum-table {
     box-shadow: 0 12px 32px rgba(0,0,0,0.28);
   }
   .vf-head {
-    padding: 6px 10px 3px;
+    padding: 5px 10px 3px;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
     flex: 0 0 auto;
   }
   .vf-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .vf-title-row h2 { margin: 0; font-size: 16px; font-family: 'Jua','Pretendard',sans-serif; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vf-close { min-height: 44px; min-width: 44px; padding: 4px 10px; font-size: 13px; flex: 0 0 auto; }
-  .vf-tabs { display: flex; gap: 5px; margin-top: 3px; }
+  .vf-title-row h2 { margin: 0; font-size: 17px; font-weight: 900; font-family: inherit; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-close { min-height: 44px; min-width: 52px; padding: 4px 10px; font-size: 14px; font-weight: 800; flex: 0 0 auto; }
+  .vf-tabs { display: flex; gap: 5px; margin-top: 2px; }
   .vf-tab {
     flex: 1 1 0;
     min-width: 0;
     min-height: 44px;
-    padding: 4px 3px;
+    padding: 3px 2px;
     border-radius: 11px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     white-space: nowrap;
     cursor: pointer;
@@ -4632,12 +4642,12 @@ table.sum-table {
     gap: 3px;
   }
   .vf-tab.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
-  .vf-tab-count { font-size: 10.5px; font-weight: 700; opacity: 0.75; font-variant-numeric: tabular-nums; }
+  .vf-tab-count { font-size: 11px; font-weight: 700; opacity: 0.8; font-variant-numeric: tabular-nums; }
   .vf-search {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 4px;
+    margin-top: 3px;
     padding: 0 8px;
     border: 1px solid var(--border);
     border-radius: 11px;
@@ -4650,15 +4660,15 @@ table.sum-table {
     border: 0;
     background: transparent;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 14.5px;
     min-height: 42px;
     outline: none;
     color: var(--ink);
   }
-  .vf-clear { border: 0; background: transparent; font-size: 15px; color: var(--muted); min-width: 40px; min-height: 40px; cursor: pointer; }
-  .vf-toolrow { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .vf-clear { border: 0; background: transparent; font-size: 16px; color: var(--muted); min-width: 40px; min-height: 40px; cursor: pointer; }
+  .vf-toolrow { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
   .vf-toolrow.hidden { display: none; }
-  .vf-loc-btn { flex: 1 1 auto; min-height: 44px; font-size: 12.5px; padding: 0 8px; border-radius: 11px; }
+  .vf-loc-btn { flex: 1 1 auto; min-height: 44px; font-size: 13px; padding: 0 8px; border-radius: 11px; }
   .vf-cert-toggle {
     flex: 0 0 auto;
     display: inline-flex;
@@ -4668,7 +4678,7 @@ table.sum-table {
     padding: 0 9px;
     border: 1px solid var(--border);
     border-radius: 11px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     background: var(--surface);
     cursor: pointer;
@@ -4680,7 +4690,7 @@ table.sum-table {
     display: flex;
     gap: 5px;
     overflow-x: auto;
-    padding: 4px 0 0;
+    padding: 3px 0 0;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     min-width: 0;
@@ -4688,21 +4698,21 @@ table.sum-table {
   .vf-regions::-webkit-scrollbar { display: none; }
   .vf-chip {
     flex: 0 0 auto;
-    min-height: 38px;
+    min-height: 36px;
     padding: 0 11px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--ink);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 800;
     white-space: nowrap;
     cursor: pointer;
   }
   .vf-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
-  .vf-chip-count { font-size: 10px; opacity: 0.75; margin-left: 3px; }
-  .vf-status { font-size: 11px; line-height: 1.35; color: var(--muted); font-weight: 700; padding: 1px 0 3px; }
+  .vf-chip-count { font-size: 10.5px; opacity: 0.8; margin-left: 3px; }
+  .vf-status { font-size: 12px; line-height: 1.35; color: var(--muted); font-weight: 700; padding: 1px 0 2px; }
   .vf-status .loc-msg { color: var(--green); margin-top: 1px; }
   .vf-list {
     flex: 1 1 auto;
@@ -4710,24 +4720,29 @@ table.sum-table {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding: 4px 8px 8px;
+    padding: 3px 8px 8px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     background: var(--bg, transparent);
   }
-  .vf-card { border: 1px solid var(--border); border-radius: 11px; padding: 6px 8px; background: var(--surface); }
+  .vf-card { border: 1px solid var(--border); border-radius: 12px; padding: 5px 9px; background: var(--surface); cursor: pointer; }
+  .vf-card:active { background: var(--green-soft); }
   .vf-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .vf-name { font-size: 14px; font-weight: 800; line-height: 1.25; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
-  .vf-dist { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .vf-meta { font-size: 11.5px; line-height: 1.35; color: var(--muted); margin-top: 1px; font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; }
+  .vf-name { font-size: 16.5px; font-weight: 800; line-height: 1.22; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .vf-dist { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vf-meta { font-size: 12.5px; line-height: 1.3; color: var(--muted); margin-top: 1px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
   .vf-meta b { color: var(--ink); }
   .vf-badges { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
-  .vf-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+  .vf-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1.5; white-space: nowrap; flex: 0 0 auto; }
   .vf-badge.holes { background: var(--green-soft); color: var(--green); }
   .vf-badge.cert { background: var(--gold-soft); color: var(--gold); }
   .vf-badge.brand { background: var(--rank-blue-soft); color: var(--rank-blue-ink); }
   .vf-badge.unknown { background: var(--border); color: var(--muted); }
+  .vf-badge.method-internet { background: var(--rank-blue-soft); color: var(--rank-blue-ink); }
+  .vf-badge.method-phone { background: var(--gold-soft); color: var(--gold); }
+  .vf-badge.method-onsite { background: var(--green-soft); color: var(--green); }
+  .vf-badge.method-odd { background: var(--ob-soft); color: var(--ob-ink); }
   .vf-badge.st-done { background: var(--border); color: var(--muted); }
   .vf-badge.st-now { background: var(--red-soft); color: var(--red); }
   .vf-badge.st-open { background: var(--green); color: #fff; }
@@ -4743,31 +4758,51 @@ table.sum-table {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--ink);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
     text-decoration: none;
     white-space: nowrap;
   }
   .vf-act:active { transform: scale(0.97); }
-  .vf-act.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .vf-act.primary { background: linear-gradient(160deg, #2C7A50, var(--green-dark)); border-color: var(--green-dark); color: #fff; }
   .vf-act.disabled { color: var(--muted); opacity: 0.8; pointer-events: none; }
-  /* 야외 구장 카드 — 왼쪽: 이름·지역·배지 / 오른쪽: '▶ 새 라운딩' 44px 버튼 (카드 높이 ≈ 64px) */
+  /* 야외 구장 카드 — 왼쪽: 이름·지역·배지 / 오른쪽: '▶ 새 라운딩' 44px 버튼 */
   .vf-card-outdoor { display: flex; align-items: center; gap: 8px; }
   .vf-card-outdoor .vf-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .vf-card-outdoor .vf-card-top { align-items: center; }
-  .vf-card-outdoor .vf-meta { font-size: 10.5px; line-height: 1.25; margin-top: 0; }
+  .vf-card-outdoor .vf-meta { font-size: 12.5px; line-height: 1.25; margin-top: 0; }
   .vf-card-outdoor .vf-badges { margin-top: 1px; gap: 3px; flex-wrap: nowrap; overflow: hidden; }
-  .vf-card-outdoor .vf-badge { font-size: 10px; padding: 1px 5px; white-space: nowrap; }
-  .vf-pick { flex: 0 0 auto; min-height: 44px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
-  /* 스크린 카드 — 배지와 주소를 한 줄로 압축 */
+  .vf-card-outdoor .vf-badge { font-size: 12px; padding: 1px 6px; white-space: nowrap; }
+  .vf-pick { flex: 0 0 auto; min-height: 44px; padding: 0 9px; font-size: 12.5px; white-space: nowrap; }
+  /* 스크린 카드 */
   .vf-card-screen .vf-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; min-width: 0; }
   .vf-card-screen .vf-sub .vf-badges { margin-top: 0; flex-wrap: nowrap; flex: 0 0 auto; }
-  .vf-card-screen .vf-sub .vf-meta { flex: 1 1 auto; min-width: 0; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+  .vf-card-screen .vf-sub .vf-meta { flex: 1 1 auto; min-width: 0; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
   .vf-card-screen .vf-actions { margin-top: 4px; }
-  /* 대회 카드 — 한 줄 말줄임으로 카드 높이를 줄인다 */
-  .vf-card-tour .vf-meta { font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vf-card-tour .vf-actions { margin-top: 3px; }
-  .vf-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 10px; line-height: 1.6; }
+  /* 대회 카드 — 링크 버튼을 크고 뚜렷하게 */
+  .vf-card-tour .vf-meta { font-size: 12.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vf-card-tour .vf-actions { margin-top: 4px; align-items: center; }
+  .vf-tour-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 11px;
+    background: linear-gradient(160deg, #2C7A50, var(--green-dark));
+    border: 1px solid var(--green-dark);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(18, 66, 40, 0.25);
+    flex: 1 1 auto;
+  }
+  .vf-tour-link:active { transform: scale(0.98); }
+  .vf-tour-src { font-size: 12px; font-weight: 700; color: var(--muted); flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vf-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 28px 10px; line-height: 1.6; }
   .vf-foot {
     flex: 0 0 auto;
     padding: 4px 10px 5px;
@@ -4780,7 +4815,7 @@ table.sum-table {
   .vf-note {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 10px;
+    font-size: 10.5px;
     line-height: 1.3;
     color: var(--muted);
     display: -webkit-box;
@@ -4788,8 +4823,253 @@ table.sum-table {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .vf-close-bottom { flex: 0 0 auto; min-height: 44px; width: auto; padding: 0 14px; font-size: 13px; }
+  .vf-close-bottom { flex: 0 0 auto; min-height: 44px; width: auto; padding: 0 14px; font-size: 14px; font-weight: 800; }
   .vf-open-inline { min-height: 44px; width: 100%; margin-top: 6px; font-size: 13px; }
+
+  /* v57 — 구장 이용방법·예약 상세 시트 (모달 하단 여백 = 피클 하단 바로가기 회피) */
+  #venueDetailModal { padding: 6px 8px calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 140; }
+  .vd-sheet {
+    width: 100%;
+    max-width: 560px;
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+  }
+  .vd-head {
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .vd-head h2 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.25; font-family: inherit; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
+  .vd-close { min-height: 44px; min-width: 58px; padding: 4px 12px; font-size: 15px; font-weight: 800; flex: 0 0 auto; }
+  .vd-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 8px 12px 12px; }
+  .vd-meta { font-size: 14.5px; font-weight: 700; color: var(--muted); line-height: 1.45; margin-top: 2px; word-break: keep-all; overflow-wrap: anywhere; }
+  .vd-meta b { color: var(--ink); }
+  .vd-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .vd-badges .vf-badge { font-size: 14px; padding: 3px 10px; }
+  .vd-section { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--paper); }
+  .vd-section h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; color: var(--green); display: flex; align-items: center; gap: 6px; }
+  .vd-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .vd-lines li { position: relative; padding-left: 14px; font-size: 16px; line-height: 1.5; font-weight: 700; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+  .vd-lines li::before { content: ''; position: absolute; left: 1px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .vd-unknown { font-size: 16px; font-weight: 800; line-height: 1.5; color: var(--ink); word-break: keep-all; }
+  .vd-unknown .warn { color: var(--red); }
+  .vd-src { margin-top: 10px; font-size: 12.5px; line-height: 1.4; color: var(--muted); font-weight: 600; }
+  .vd-foot { flex: 0 0 auto; border-top: 1px solid var(--border); padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; background: var(--surface); }
+  .vd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: 1 1 auto;
+  }
+  .vd-btn.primary { background: linear-gradient(160deg, #2C7A50, var(--green-dark)); border-color: var(--green-dark); color: #fff; flex: 1 1 100%; font-size: 17px; font-weight: 900; box-shadow: 0 2px 6px rgba(18, 66, 40, 0.25); }
+  .vd-btn.tel { border-color: var(--green); color: var(--green); }
+  .vd-btn.link { background: var(--rank-blue-soft); border-color: var(--rank-blue-ink); color: var(--rank-blue-ink); }
+  .vd-btn:active { transform: scale(0.98); }
+  /* v57 — 길찾기·내비 버튼 (좌표 기준 길찾기, 앱 없어도 웹 지도로 열림) */
+  .vd-navbox { padding: 9px 10px 10px; }
+  .vd-navgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .vd-nav {
+    flex: 1 1 calc(50% - 3px);
+    min-height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 8px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .vd-nav.naver { background: #1B7F45; border-color: #126133; color: #FFFFFF; }
+  .vd-nav.kakao { background: #FEE500; border-color: #E0C400; color: #2B1B00; }
+  .vd-nav.tmap { flex: 1 1 100%; min-height: 48px; background: #1D5FC4; border-color: #164A9C; color: #FFFFFF; }
+  .vd-nav:active { transform: scale(0.98); }
+  .vd-navhint { margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--muted); font-weight: 700; }
+
+  /* v57 — 음성 길안내 + 자주 쓰는 내비 */
+  .vn-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 12px;
+    margin-bottom: 8px;
+    border-radius: 13px;
+    border: 1px solid var(--green-dark);
+    background: linear-gradient(160deg, #2C7A50, var(--green-dark));
+    color: #fff;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    box-shadow: 0 2px 6px rgba(18, 66, 40, 0.25);
+    cursor: pointer;
+  }
+  .vn-trigger:active { transform: scale(0.98); }
+  .vn-trigger.small { width: auto; min-height: 44px; margin: 0; padding: 0 11px; font-size: 15px; border-radius: 11px; box-shadow: none; white-space: nowrap; }
+  #voiceNaviModal { padding: 6px 8px calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 150; }
+  .vn-body { padding-top: 10px; }
+  .vn-mic-btn {
+    width: 100%;
+    min-height: 58px;
+    border-radius: 14px;
+    border: 1px solid var(--green-dark);
+    background: linear-gradient(160deg, #2C7A50, var(--green-dark));
+    color: #fff;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    box-shadow: 0 2px 8px rgba(18, 66, 40, 0.3);
+    cursor: pointer;
+  }
+  .vn-mic-btn:active { transform: scale(0.98); }
+  .vn-mic-btn.listening { background: linear-gradient(160deg, #C83E3B, #9E2B28); border-color: #9E2B28; }
+  .vn-status { margin-top: 7px; font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+  .vn-search { display: flex; gap: 6px; margin-top: 8px; }
+  .vn-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 50px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+  }
+  .vn-search input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-line); }
+  .vn-go {
+    flex: 0 0 auto;
+    min-height: 50px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--green-dark);
+    background: var(--green);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .vn-default { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--paper); }
+  .vn-def-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 14px; font-weight: 800; color: var(--ink); }
+  .vn-def-head span { font-size: 13px; color: var(--green); font-weight: 800; }
+  .vn-def-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .vn-chip {
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .vn-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .vn-result { margin-top: 10px; }
+  .vn-match { border: 1.5px solid var(--green); border-radius: 14px; padding: 10px 12px; background: var(--green-soft); }
+  .vn-match-name { font-size: 20px; font-weight: 900; line-height: 1.25; color: var(--ink); word-break: keep-all; }
+  .vn-match-meta { margin-top: 2px; font-size: 13.5px; font-weight: 700; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+  .vn-match-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .vn-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    min-height: 58px;
+    padding: 0 12px;
+    border-radius: 13px;
+    background: #1B7F45;
+    border: 1px solid #126133;
+    color: #fff;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(18, 66, 40, 0.3);
+  }
+  .vn-open.kakao { background: #FEE500; border-color: #E0C400; color: #2B1B00; }
+  .vn-open.tmap { background: #1D5FC4; border-color: #164A9C; color: #fff; }
+  .vn-open:active { transform: scale(0.98); }
+  .vn-alt-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .vn-alt {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 10px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .vn-alt.naver { background: #1B7F45; border-color: #126133; color: #fff; }
+  .vn-alt.kakao { background: #FEE500; border-color: #E0C400; color: #2B1B00; }
+  .vn-alt.tmap { background: #1D5FC4; border-color: #164A9C; color: #fff; }
+  .vn-cands { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .vn-cand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 54px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .vn-cand:active { background: var(--green-soft); }
+  .vn-cand-main { min-width: 0; display: block; }
+  .vn-cand-name { font-size: 16px; font-weight: 800; line-height: 1.25; word-break: keep-all; }
+  .vn-cand-meta { font-size: 12.5px; font-weight: 700; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+  .vn-cand-go { flex: 0 0 auto; font-size: 14px; font-weight: 900; color: var(--green); white-space: nowrap; }
+  .vn-empty { font-size: 14px; color: var(--muted); font-weight: 700; padding: 10px 2px; line-height: 1.5; }
   .course-item-region .cit-hole { margin-left: 5px; font-weight: 800; color: var(--green); }
   .course-item-region .cit-cert { margin-left: 4px; font-weight: 800; color: var(--gold); }
 </style>
@@ -4906,6 +5186,7 @@ table.sum-table {
 
   <!-- TAB 2: SAVED ROUNDS (개수 제한 없음) -->
   <section id="tabHistory" class="hidden">
+    <button type="button" class="vn-trigger" id="btnVoiceNaviHistory">🎙️ 음성 길안내</button>
     <div class="card">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
         <strong style="font-size:16px;">저장된 구장 기록</strong>
@@ -5029,12 +5310,13 @@ table.sum-table {
   </div>
 </div>
 
-<!-- Modal 0-2 (v56): 구장·스크린 파크골프·대회 찾기 -->
+<!-- Modal 0-2 (v57): 구장·스크린 파크골프·대회 찾기 -->
 <div class="modal-backdrop" id="venueInfoModal" role="dialog" aria-modal="true" aria-labelledby="venueInfoTitle">
   <div class="vf-sheet">
     <div class="vf-head">
       <div class="vf-title-row">
-        <h2 id="venueInfoTitle">🏟 파크골프장·대회 찾기</h2>
+        <h2 id="venueInfoTitle">🏟 구장·대회 찾기</h2>
+        <button type="button" class="vn-trigger small" id="btnVoiceNaviFinder">🎙️ 음성 길안내</button>
         <button type="button" class="btn btn-ghost vf-close" id="btnCloseVenueInfo" aria-label="구장 찾기 창 닫기">닫기</button>
       </div>
       <div class="vf-tabs" role="tablist" aria-label="찾기 종류">
@@ -5044,7 +5326,7 @@ table.sum-table {
       </div>
       <div class="vf-search" id="vfSearchRow">
         <span aria-hidden="true" style="font-size:14px; color:var(--muted);">🔍</span>
-        <input id="vfQuery" type="search" placeholder="구장·매장명, 지역, 브랜드 검색 (예: 수성, 레저로)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="구장·매장 검색">
+        <input id="vfQuery" type="search" placeholder="구장·지역·브랜드 검색 (예: 수성)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="구장·매장 검색">
         <button type="button" class="vf-clear" id="vfClear" aria-label="검색어 지우기">✕</button>
       </div>
       <div class="vf-toolrow" id="vfToolRow">
@@ -5059,6 +5341,43 @@ table.sum-table {
       <div class="vf-note" id="vfNote"></div>
       <button type="button" class="btn btn-ghost vf-close-bottom" id="btnCloseVenueInfoBottom">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal 0-4 (v57): 음성 길안내 -->
+<div class="modal-backdrop" id="voiceNaviModal" role="dialog" aria-modal="true" aria-labelledby="vnTitle">
+  <div class="vd-sheet vn-sheet">
+    <div class="vd-head">
+      <h2 id="vnTitle">🎙️ 음성 길안내</h2>
+      <button type="button" class="btn btn-ghost vd-close" id="vnCloseTop" aria-label="음성 길안내 창 닫기">닫기</button>
+    </div>
+    <div class="vd-body vn-body">
+      <button type="button" class="vn-mic-btn" id="vnMicBtn">🎙️ 구장 이름 말하기</button>
+      <div class="vn-status" id="vnStatus">“팔현”, “수성”, “불로”처럼 구장 이름을 말하거나 아래에 적어 주세요.</div>
+      <div class="vn-search">
+        <input id="vnInput" type="text" placeholder="예: 팔현, 수성, 불로, 레저로 수성" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="구장 이름 입력">
+        <button type="button" class="vn-go" id="vnSearchBtn">찾기</button>
+      </div>
+      <div class="vn-default" id="vnDefault"></div>
+      <div class="vn-result" id="vnResult"></div>
+    </div>
+    <div class="vd-foot vn-foot">
+      <button type="button" class="vd-btn" id="vnAgain">🎙️ 다시 말하기</button>
+      <button type="button" class="vd-btn" id="vnCloseBottom">닫기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal 0-3 (v57): 구장 이용방법·예약 상세 -->
+<div class="modal-backdrop" id="venueDetailModal" role="dialog" aria-modal="true" aria-labelledby="vdTitle">
+  <div class="vd-sheet">
+    <div class="vd-head">
+      <h2 id="vdTitle">구장 상세</h2>
+      <button type="button" class="btn btn-ghost vd-close" id="vdCloseTop" aria-label="구장 상세 창 닫기">닫기</button>
+    </div>
+    <div class="vd-body" id="vdBody"></div>
+    <div class="vd-foot" id="vdFoot"></div>
   </div>
 </div>
 
@@ -5981,29 +6300,1064 @@ table.sum-table {
 ["GTR 파크골프 제주아라점","GTR","제주 제주시","제주특별자치도 제주시 아란8길 12 2층",33.473585,126.544371,"064-722-8979"]
 ];
 
-  //  형식: 대회 [대회명, 시작일, 종료일, 장소, 주최·주관, 구분, 접수마감일(''=미확인), 비고, 출처, 출처URL]
+  // v57: 구장별 예약·이용방법 (공식 안내·검색으로 확인된 구장만 — 확인일 2026-12-25)
+  const PG_VENUE_USAGE = {
+   "수성파크골프장": {
+    "badges": [
+     "인터넷예약",
+     "홀짝제"
+    ],
+    "url": "https://www.suseong.kr/sspg/main",
+    "urlLabel": "🌐 수성구 파크골프장 예약",
+    "phone": "053-666-2192",
+    "lines": [
+     "예약: 이용일 2일 전 06:00 오픈 (수성구 파크골프장 예약시스템, QR 입장)",
+     "출생 연도·월에 따라 구장과 오전·오후 배정 (짝A·짝B·홀A·홀B — 배정표는 달마다 바뀌므로 사이트 공지 확인)",
+     "오전 09:00~12:30 · 오후 13:30~17:00 (예약제) / 저녁 16:30~일몰 자율입장",
+     "정원 242명 · 무료 · 문의 053-666-2192",
+     "매주 월요일 휴장 · 당일 예약 취소 불가"
+    ],
+    "src": "수성구 파크골프장 예약시스템(suseong.kr/sspg) 운영안내·구장정보 확인"
+   },
+   "수성팔현파크골프장": {
+    "badges": [
+     "인터넷예약",
+     "홀짝제"
+    ],
+    "url": "https://www.suseong.kr/sspg/main",
+    "urlLabel": "🌐 수성구 파크골프장 예약",
+    "phone": "053-666-2192",
+    "lines": [
+     "예약: 이용일 2일 전 06:00 오픈 (수성구 파크골프장 예약시스템, QR 입장)",
+     "출생 연도·월에 따라 구장과 오전·오후 배정 (짝A·짝B·홀A·홀B — 배정표는 달마다 바뀌므로 사이트 공지 확인)",
+     "오전 09:00~12:30 · 오후 13:30~17:00 (예약제) / 저녁 16:30~일몰 자율입장",
+     "정원 220명 · 무료 · 문의 053-666-2192",
+     "매주 월요일 휴장 · 당일 예약 취소 불가"
+    ],
+    "src": "수성구 파크골프장 예약시스템(suseong.kr/sspg) 운영안내·구장정보 확인"
+   },
+   "불로파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://dgpg.daegu.go.kr/parkgolf/main",
+    "urlLabel": "🌐 대구시 파크골프 예약시스템",
+    "phone": "053-982-8322",
+    "lines": [
+     "예약: 대구시 파크골프 예약시스템 — 휴대폰 본인인증으로 회원가입 후 예약",
+     "예약 오픈: 매주 화요일 08:00 (2주 치) · 구장은 불로 A / 불로 B·C 중 선택",
+     "회차제 운영 (예: B·C코스 3부 13:00~15:30) · 무료 · 월요일 휴장",
+     "예약 시작 1시간 전까지 취소 · 한 달 3회 이상 노쇼 시 2주 예약 정지",
+     "전화·방문 예약 지원: 회원가입 후 053-982-8322 문의"
+    ],
+    "src": "대구시 파크골프예약시스템 공지·이용안내 확인"
+   },
+   "강변파크골프장 (A~E구장)": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-803-8322",
+    "lines": [
+     "예약 없음 — 신분증 지참, 출생연도 기준 홀짝제 자유이용 (대구시 직영)",
+     "홀수년생: 홀수일 오전 / 짝수일 오후 · 짝수년생: 짝수일 오전 / 홀수일 오후",
+     "하절기 07:00~19:00 · 동절기 07:00~일몰 (12:00~13:00 휴식)",
+     "무료 · 매주 월요일 휴장 · 3~4월 잔디보호기간 휴장 · 1조 3~4명"
+    ],
+    "src": "공유누리 강변파크골프장 상세·대구시 공공체육시설 안내 확인"
+   },
+   "금호파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-325-7720",
+    "lines": [
+     "예약 없음 — 정규입장 시간에 신분증(출생연월) 확인 후 입장 (북구청 운영)",
+     "홀짝제(일반인): 홀수년생 = 짝수일 금호 / 짝수년생 = 홀수일 금호 (검단·무태는 반대 날)",
+     "오전 08:30~12:00 · 오후 동절기(10~4월) 13:00~17:00 / 하절기(5~9월) 15:00~19:00 · 아침반 06:00~08:10",
+     "무료 · 매주 월요일 휴장 · 3~4월 잔디보식 · 부부는 남편 출생연도 기준 · 문의 북구청 체육진흥과 053-665-3933~4"
+    ],
+    "src": "대구 북구청 파크골프장 안내(2026년 11월 기준) 확인"
+   },
+   "무태파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-939-7730",
+    "lines": [
+     "예약 없음 — 정규입장 시간에 신분증(출생연월) 확인 후 입장 (북구청 운영)",
+     "홀짝제(일반인): 홀수년생 = 짝수일 금호 / 짝수년생 = 홀수일 금호 (검단·무태는 반대 날)",
+     "오전 08:30~12:00 · 오후 동절기(10~4월) 13:00~17:00 / 하절기(5~9월) 15:00~19:00 · 아침반 미운영",
+     "무료 · 매주 월요일 휴장 · 3~4월 잔디보식 · 부부는 남편 출생연도 기준 · 문의 북구청 체육진흥과 053-665-3933~4"
+    ],
+    "src": "대구 북구청 파크골프장 안내(2026년 11월 기준) 확인"
+   },
+   "북구 검단파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-710-7710",
+    "lines": [
+     "예약 없음 — 정규입장 시간에 신분증(출생연월) 확인 후 입장 (북구청 운영)",
+     "홀짝제(일반인): 홀수년생 = 짝수일 금호 / 짝수년생 = 홀수일 금호 (검단·무태는 반대 날)",
+     "오전 08:30~12:00 · 오후 동절기(10~4월) 13:00~17:00 / 하절기(5~9월) 15:00~19:00 · 아침반 06:00~08:10",
+     "무료 · 매주 월요일 휴장 · 3~4월 잔디보식 · 부부는 남편 출생연도 기준 · 문의 북구청 체육진흥과 053-665-3933~4"
+    ],
+    "src": "대구 북구청 파크골프장 안내(2026년 11월 기준) 확인"
+   },
+   "다사파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "다사 세천 구장(36홀) — QR코드 인증(달성군민은 한 달 유효, 군민 외는 방문 때마다 발급)",
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 월요일 · QR 입장(세천구장, 2026.11.1부터)"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "달성보파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 화요일"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "강창파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 수요일"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "진천파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 월요일 (화원 진천천 구장)"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "가창파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 화요일"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "옥포파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 목요일"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "유가한정파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 목요일"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "구지평촌파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 금요일"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "현풍 원오 파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 매주 수요일 (원오교 구장)"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "논공 위천파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "https://parkgolf.dssiseol.or.kr/index.do",
+    "urlLabel": "🌐 달성군 파크골프장 운영현황·이용안내",
+    "phone": "053-659-4141",
+    "lines": [
+     "예약 없음 — 현장 선착순 입장 (달성군 파크골프장은 예약제가 아님)",
+     "달성군민: 신분증 확인 후 선착순 / 군민 외: 출생연도 끝자리 홀짝제(홀수년생 홀수일·짝수년생 짝수일 종일)",
+     "동절기(11~2월) 09:00~일몰 · 휴식 12:00~13:00 / 평시 09:00~18:00 · 휴식 13:00~14:00 / 7~8월 07:00~19:00",
+     "무료 · 신분증 미지참 시 입장 불가 · 부부는 남편 출생연도 기준 · 매월 31일 자유입장",
+     "휴무일: 공단 분산휴무표에 없음 — 053-659-4141로 확인 권장"
+    ],
+    "src": "달성군시설관리공단 파크골프 이용안내(2026-12-08 수정) 확인"
+   },
+   "수림지파크골프장": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-667-3704",
+    "lines": [
+     "예약 없음 — 화~금요일 출생연도 홀짝제, 토·일요일은 홀짝 구분 없이 자유 입장 (달서구청 직영)",
+     "운영 화~일 09:00~18:00 · 매주 월요일 휴장 · 3~4월 잔디생육기간 휴장",
+     "무료 · 문의 달서구청 체육청소년과 053-667-3704"
+    ],
+    "src": "대구시 공공체육시설 안내·공유누리 수림지파크골프장 확인"
+   },
+   "봉무 파크골프장": {
+    "badges": [
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-662-2183",
+    "lines": [
+     "온라인 예약 없음 — 현장 이용 (예약 방식은 동구청 체육진흥과 053-662-2183으로 확인 권장)",
+     "출생연도 홀짝제: 홀수년생 홀수일 오전·짝수일 오후 / 짝수년생 짝수일 오전·홀수일 오후 (이용 방식이 바뀔 수 있음)",
+     "운영 07:00~18:00 · 매주 월요일 휴장(기존 안내) · 무료 · 구장 053-662-4142"
+    ],
+    "src": "대구시 공공체육시설 안내·동구청 답변(전화접수·무료) 확인"
+   },
+   "금호강 제2비산 파크골프장": {
+    "badges": [
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-663-2172",
+    "lines": [
+     "예약 없음 — 자유이용 (제2비산은 홀짝제 없음, 서구청 운영)",
+     "화~일 07:00~19:00 · 매주 월요일 휴장 · 무료",
+     "문의 서구청 문화홍보과 053-663-2172"
+    ],
+    "src": "대구시 공공체육시설 안내·서구청 공공체육시설 현황 확인"
+   },
+   "비산파크골프장A-E": {
+    "badges": [
+     "현장입장",
+     "홀짝제"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "053-803-8324",
+    "lines": [
+     "예약 없음 — 자유이용, 출생연도 기준 홀짝제 (제1비산·시 직영)",
+     "화~일 07:00~19:00 · 매주 월요일 휴장 · 무료",
+     "문의 체육시설관리사무소 053-803-8324 · 제2비산 053-663-2172 · 제3비산 053-663-2173"
+    ],
+    "src": "대구시 공공체육시설 안내·서구청 체육시설 현황 확인"
+   },
+   "군위파크골프장": {
+    "badges": [
+     "전화접수"
+    ],
+    "url": "https://gunwi.go.kr/reserve/page.do?bod_uid=141827&cmd=2&mnu_uid=1052",
+    "urlLabel": "🌐 군위군 통합예약시스템",
+    "phone": "054-380-7230",
+    "lines": [
+     "대구시 공공체육시설 안내: 전화접수 (군위군시설관리사업소 054-380-7230)",
+     "운영 08:00~18:00 (대구시 시설표 기준)",
+     "이용료·회원 여부·휴장일은 군위군 시설관리사업소로 확인"
+    ],
+    "src": "대구시 공공체육시설 안내·군위군 통합예약시스템 확인"
+   },
+   "경산파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "070-4137-5477",
+    "lines": [
+     "관외 이용자: 인터넷 예약 필수 — 경산시 홈페이지 → 교육/대관(체육문화시설) → 파크골프장 (전화 예약 불가)",
+     "경산시민: 신분증 지참 후 파크골프장 관리사무소에서 이용",
+     "예약 오픈: 오늘 기준 2주 앞까지 (회차당 정원 25명)",
+     "오전 07:00~12:00 · 오후 13:00~18:00 (2부제) · 무료",
+     "매주 월요일 · 신정·설·추석 · 3~4월(잔디 생육) 휴장 · 문의 경산시 체육진흥과 053-810-5416"
+    ],
+    "src": "경산시 파크골프장 이용안내 확인"
+   },
+   "옥빛파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "070-4137-5480",
+    "lines": [
+     "관외 이용자: 인터넷 예약 필수 — 경산시 홈페이지 → 교육/대관(체육문화시설) → 파크골프장 (전화 예약 불가)",
+     "경산시민: 신분증 지참 후 파크골프장 관리사무소에서 이용",
+     "예약 오픈: 오늘 기준 2주 앞까지 (회차당 정원 25명)",
+     "오전 07:00~12:00 · 오후 13:00~18:00 (2부제) · 무료",
+     "매주 월요일 · 신정·설·추석 · 3~4월(잔디 생육) 휴장 · 문의 경산시 체육진흥과 053-810-5416"
+    ],
+    "src": "경산시 파크골프장 이용안내 확인"
+   },
+   "하양물빛파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "070-4137-5479",
+    "lines": [
+     "관외 이용자: 인터넷 예약 필수 — 경산시 홈페이지 → 교육/대관(체육문화시설) → 파크골프장 (전화 예약 불가)",
+     "경산시민: 신분증 지참 후 파크골프장 관리사무소에서 이용",
+     "예약 오픈: 오늘 기준 2주 앞까지 (회차당 정원 25명)",
+     "오전 07:00~12:00 · 오후 13:00~18:00 (2부제) · 무료",
+     "매주 월요일 · 신정·설·추석 · 3~4월(잔디 생육) 휴장 · 문의 경산시 체육진흥과 053-810-5416"
+    ],
+    "src": "경산시 파크골프장 이용안내 확인"
+   },
+   "하양파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "070-4137-5478",
+    "lines": [
+     "관외 이용자: 인터넷 예약 필수 — 경산시 홈페이지 → 교육/대관(체육문화시설) → 파크골프장 (전화 예약 불가)",
+     "경산시민: 신분증 지참 후 파크골프장 관리사무소에서 이용",
+     "예약 오픈: 오늘 기준 2주 앞까지 (회차당 정원 20명)",
+     "오전 07:00~12:00 · 오후 13:00~18:00 (2부제) · 무료",
+     "매주 월요일 · 신정·설·추석 · 3~4월(잔디 생육) 휴장 · 문의 경산시 체육진흥과 053-810-5416"
+    ],
+    "src": "경산시 파크골프장 이용안내 확인"
+   },
+   "경주파크골프 1구장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gyeongju.go.kr/reserve/exp_facilities/facility_list.jsp?mem_id=B0000042",
+    "urlLabel": "🌐 경주공공서비스예약 파크골프장",
+    "phone": "054-750-8595",
+    "lines": [
+     "경주시민: 구장 관리사무소에서 신청·카드결제 후 현장 선착순 / 경주시민 외: 경주공공서비스예약에서 인터넷 예약 후 방문 (전화 예약 불가)",
+     "온라인 예약 정원 하루 20명 · 1팀 최대 4명 · 방문 당일 관리사무소에서 카드 결제",
+     "요금: 경주시민 일 6,000원 / 시민 외 일 10,000원 (연간 시민 120,000원) · 65세 이상·장애인·국가유공자 등 50% 감면",
+     "11~2월 08:00~18:00 / 5~10월 07:00~19:00 · 매주 월요일·3~4월·설·추석 당일 휴장"
+    ],
+    "src": "경주시 공공서비스예약·경주시설관리공단 안내 확인"
+   },
+   "경주파크골프 2구장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gyeongju.go.kr/reserve/exp_facilities/facility_list.jsp?mem_id=B0000042",
+    "urlLabel": "🌐 경주공공서비스예약 파크골프장",
+    "phone": "054-750-8595",
+    "lines": [
+     "경주시민: 구장 관리사무소에서 신청·카드결제 후 현장 선착순 / 경주시민 외: 경주공공서비스예약에서 인터넷 예약 후 방문 (전화 예약 불가)",
+     "온라인 예약 정원 하루 20명 · 1팀 최대 4명 · 방문 당일 관리사무소에서 카드 결제",
+     "요금: 경주시민 일 6,000원 / 시민 외 일 10,000원 (연간 시민 120,000원) · 65세 이상·장애인·국가유공자 등 50% 감면",
+     "11~2월 08:00~18:00 / 5~10월 07:00~19:00 · 매주 월요일·3~4월·설·추석 당일 휴장"
+    ],
+    "src": "경주시 공공서비스예약·경주시설관리공단 안내 확인"
+   },
+   "알천파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gyeongju.go.kr/reserve/exp_facilities/facility_list.jsp?mem_id=B0000042",
+    "urlLabel": "🌐 경주공공서비스예약 파크골프장",
+    "phone": "054-750-8590",
+    "lines": [
+     "경주시민: 구장 관리사무소에서 신청·카드결제 후 현장 선착순 / 경주시민 외: 경주공공서비스예약에서 인터넷 예약 후 방문 (전화 예약 불가)",
+     "온라인 예약 정원 하루 20명 · 1팀 최대 4명 · 방문 당일 관리사무소에서 카드 결제",
+     "요금: 경주시민 일 6,000원 / 시민 외 일 10,000원 (연간 시민 120,000원) · 65세 이상·장애인·국가유공자 등 50% 감면",
+     "11~2월 08:00~18:00 / 5~10월 07:00~19:00 · 매주 월요일·3~4월·설·추석 당일 휴장"
+    ],
+    "src": "경주시 공공서비스예약·경주시설관리공단 안내 확인"
+   },
+   "곡강천파크골프장": {
+    "badges": [
+     "전화예약",
+     "현장입장"
+    ],
+    "url": "https://www.phsisul.org/sisul_5/sub/info_1.do",
+    "urlLabel": "🌐 포항시시설관리공단 곡강천 이용안내",
+    "phone": "054-280-9515",
+    "lines": [
+     "포항시민 주간: 현장 선착순 / 타 지역·야간: 이용일 7일 전까지 유선 예약 (취소 3일 전)",
+     "관외 주간 예약: 주중 5팀(20명) · 공휴일·토 3팀(12명) / 야간 5팀 이상",
+     "5~9월 07:00~10:30 · 11:00~14:30 · 15:30~19:00 / 10~3월 07:30~10:30 · 11:00~14:00 · 14:30~17:30",
+     "요금(주간 3시간): 시민 1,000원 · 관외 4,000원 / 야간 7,000원 · 65세 이상 등 50% 감면",
+     "매주 월요일·동절기 잔디보호기간·설·추석 당일 휴장 · 1팀 3~4명"
+    ],
+    "src": "포항시시설관리공단 곡강파크골프장 이용안내 확인"
+   },
+   "형산파크골프장": {
+    "badges": [
+     "현장입장",
+     "전화예약"
+    ],
+    "url": "https://www.phsisul.org/sisul_35/main.do",
+    "urlLabel": "🌐 포항시시설관리공단 형산강 이용안내",
+    "phone": "054-280-9518",
+    "lines": [
+     "포항시민: 현장 선착순(무료) / 타 지역·야간: 7일 전까지 유선 예약 (관외 최대 주중 5팀·주말 3팀)",
+     "하절기 07:00~19:00 · 동절기 07:30~17:30 · 야간 19:00~22:00",
+     "매주 월요일·잔디보호기간·명절 연휴 휴장 · 1일 1부 이용 · 1조 3~4명"
+    ],
+    "src": "포항시시설관리공단 형산강파크골프장 이용약관·안내 확인"
+   },
+   "구미파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "동락파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "선산파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "도개파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "해평파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "옥성파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "고아파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "양포파크구미교육원": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "장애인파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.gumi.go.kr/reservation/www/selectTnAlsfcListU.do?key=62&sc1=GOLF",
+    "urlLabel": "🌐 구미시 통합예약 파크골프장",
+    "phone": "054-480-4924~5",
+    "lines": [
+     "구미시민: 예약 없이 신분증 확인 후 입장 / 구미시민 외: 사전 예약 필수",
+     "예약: 매주 월요일 09:00 오픈(다음 주 일요일까지) · 이용일 1일 전까지 · 공휴일 미운영(전일 18:00 마감)",
+     "1회 4명까지 · 하루 1회·주 1회 · 입장 시 예약자 본인 신분증 확인 · 무료",
+     "구미에서 쓴 5만 원 이상 영수증(전일~당일)이 있으면 예약 없이 입장"
+    ],
+    "src": "구미시청 파크골프장 안내·구미시 통합예약 확인"
+   },
+   "강남파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.andong.go.kr/adsports/reservation/main.do",
+    "urlLabel": "🌐 안동강남파크골프장 예약",
+    "phone": "054-858-9005",
+    "lines": [
+     "온라인 예약 후 알림톡 확인·QR 인증으로 입장 (1조 4인, 최소 3인)",
+     "안동시민 무료 — 기본교육 수료·안전보험 가입·개인 장비 지참 필요 (관외자 이용 제한)",
+     "하절기 07:00~19:00 · 동절기 07:00~18:00 · 매월 15일·말일 휴장 · 설·추석 당일 휴장 · 3~4월 일부 제한"
+    ],
+    "src": "안동시 안동강남파크골프장 예약·이용요금 안내 확인"
+   },
+   "옥동파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://www.andong.go.kr/adsports/reservation/main.do",
+    "urlLabel": "🌐 안동강남파크골프장 예약",
+    "phone": "054-858-9005",
+    "lines": [
+     "온라인 예약 후 알림톡 확인·QR 인증으로 입장 (1조 4인, 최소 3인)",
+     "안동시민 무료 — 기본교육 수료·안전보험 가입·개인 장비 지참 필요 (관외자 이용 제한)",
+     "하절기 07:00~19:00 · 동절기 07:00~18:00 · 매월 15일·말일 휴장 · 설·추석 당일 휴장 · 3~4월 일부 제한"
+    ],
+    "src": "안동시 안동강남파크골프장 예약·이용요금 안내 확인"
+   },
+   "갑천 파크골프장 1구장": {
+    "badges": [
+     "인터넷예약",
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "042-724-3236",
+    "lines": [
+     "대전시민: 현장 선착순(골프채 스티커 확인) / 타 지역 주민: 인터넷 사전예약 후 당일 관리사무소에서 일일 스티커 수령",
+     "관외 예약: 이용일 4주 전~2일 전 · 1일 1회 · 오전 09:00~13:00 / 오후 14:00~18:00 (회차당 20명) · 무료",
+     "운영 09:00~18:00 (그 외 자율이용) · 매주 월요일·3~4월 잔디생육기·우천·강설 시 휴장"
+    ],
+    "src": "대전광역시시설관리공단 파크골프장 이용안내 확인 (예약 사이트는 접속 확인 못 함)"
+   },
+   "갑천 파크골프장 2구장": {
+    "badges": [
+     "인터넷예약",
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "070-8822-0129",
+    "lines": [
+     "대전시민: 현장 선착순(골프채 스티커 확인) / 타 지역 주민: 인터넷 사전예약 후 당일 관리사무소에서 일일 스티커 수령",
+     "관외 예약: 이용일 4주 전~2일 전 · 1일 1회 · 오전 09:00~13:00 / 오후 14:00~18:00 (회차당 20명) · 무료",
+     "운영 09:00~18:00 (그 외 자율이용) · 매주 월요일·3~4월 잔디생육기·우천·강설 시 휴장"
+    ],
+    "src": "대전광역시시설관리공단 파크골프장 이용안내 확인 (예약 사이트는 접속 확인 못 함)"
+   },
+   "유등파크골프장": {
+    "badges": [
+     "인터넷예약",
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "070-8822-0130",
+    "lines": [
+     "대전시민: 현장 선착순(골프채 스티커 확인) / 타 지역 주민: 인터넷 사전예약 후 당일 관리사무소에서 일일 스티커 수령",
+     "관외 예약: 이용일 4주 전~2일 전 · 1일 1회 · 오전 09:00~13:00 / 오후 14:00~18:00 (회차당 20명) · 무료",
+     "운영 09:00~18:00 (그 외 자율이용) · 매주 월요일·3~4월 잔디생육기·우천·강설 시 휴장"
+    ],
+    "src": "대전광역시시설관리공단 파크골프장 이용안내 확인 (예약 사이트는 접속 확인 못 함)"
+   },
+   "삼락생태공원 파크골프장": {
+    "badges": [
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "051-310-6052",
+    "lines": [
+     "예약 없음 — 9홀마다 현장 선착순 대기 입장 (72홀 규모, 부산시 낙동강관리본부)",
+     "화~금(공휴일 포함): 부산시민 우선 / 토·일요일: 누구나 이용 / 매주 월요일 휴장",
+     "일출~일몰 · 무료 · 12:00~13:00 점심 휴장(계절 조정)",
+     "문의 낙동강관리본부 공원관리팀 051-310-6052"
+    ],
+    "src": "부산시 파크골프 안내·낙동강관리본부 운영 기준 확인"
+   },
+   "광산구 서봉파크골프장": {
+    "badges": [
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "062-960-9927",
+    "lines": [
+     "예약 없음 — 현장접수만 가능 (온라인 예약 불가) · 하루 2부제 (12:00~13:00 휴게)",
+     "요금: 1인 2,000원(광산구민·전남광주통합특별시민) / 그 밖의 지역 4,000원 · 목요일은 광산구민만 무료",
+     "동절기(11~2월) 08:00~17:00 · 평시 06:00~18:00 · 하절기 06:00~19:00",
+     "매주 월요일·1월 1일·설·추석 연휴 휴장 · 3월 중순~4월 말 잔디보호 휴장"
+    ],
+    "src": "광산구 파크골프장 공식 이용안내·조례 확인"
+   },
+   "임곡파크골프장": {
+    "badges": [
+     "현장입장"
+    ],
+    "url": "",
+    "urlLabel": "",
+    "phone": "062-952-8764",
+    "lines": [
+     "예약 없음 — 현장접수만 가능 (온라인 예약 불가) · 하루 2부제 (12:00~13:00 휴게)",
+     "요금: 1인 2,000원(광산구민·전남광주통합특별시민) / 그 밖의 지역 4,000원 · 목요일은 광산구민만 무료",
+     "동절기(11~2월) 08:00~17:00 · 평시 06:00~18:00 · 하절기 06:00~19:00",
+     "매주 월요일·1월 1일·설·추석 연휴 휴장 · 3월 중순~4월 말 잔디보호 휴장"
+    ],
+    "src": "광산구 파크골프장 공식 이용안내·조례 확인"
+   },
+   "인천송도파크골프장": {
+    "badges": [
+     "인터넷예약",
+     "현장입장"
+    ],
+    "url": "https://reserve.insiseol.or.kr/",
+    "urlLabel": "🌐 인천시설공단 통합예약",
+    "phone": "032-456-2867",
+    "lines": [
+     "1부는 인터넷 예약, 2~5부는 당일 현장접수만 가능",
+     "예약: 인천시설공단 통합예약 → 대관신청 → 파크골프장 → 송도파크골프장 · 매주 월요일 14:00 오픈",
+     "2시간 기준 2,200원 · 매주 월요일·설날·추석·동절기(1월초~3월말) 휴관"
+    ],
+    "src": "인천시설공단 송도 파크골프장 FAQ 확인"
+   },
+   "송도파크골프장": {
+    "badges": [
+     "인터넷예약",
+     "현장입장"
+    ],
+    "url": "https://reserve.insiseol.or.kr/",
+    "urlLabel": "🌐 인천시설공단 통합예약",
+    "phone": "032-456-2867",
+    "lines": [
+     "1부는 인터넷 예약, 2~5부는 당일 현장접수만 가능",
+     "예약: 인천시설공단 통합예약 → 대관신청 → 파크골프장 → 송도파크골프장 · 매주 월요일 14:00 오픈",
+     "2시간 기준 2,200원 · 매주 월요일·설날·추석·동절기(1월초~3월말) 휴관"
+    ],
+    "src": "인천시설공단 송도 파크골프장 FAQ 확인"
+   },
+   "아시아드파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://reserve.insiseol.or.kr/",
+    "urlLabel": "🌐 인천시설공단 통합예약",
+    "phone": "032-456-2132",
+    "lines": [
+     "온라인 예약 (인천시민만) — 인천시설공단 통합예약 → 파크골프 → 아시아드파크골프장",
+     "매주 월요일 14:00 예약 오픈 · 주 2회·일 1회·동반 1인까지 · 취소는 전일까지",
+     "문의 032-456-2132~3 (08:00~17:00)"
+    ],
+    "src": "인천시설공단 아시아드주경기장 파크골프장 FAQ 확인"
+   },
+   "공촌유수지파크골프장": {
+    "badges": [
+     "인터넷예약"
+    ],
+    "url": "https://reserve.insiseol.or.kr/",
+    "urlLabel": "🌐 인천시설공단 통합예약",
+    "phone": "",
+    "lines": [
+     "인천시설공단 통합예약 → 대관신청 → 청라파크골프장(공촌유수지체육시설)에서 인터넷 예약",
+     "인천시민만 예약 가능 (비대면 자격조회) · 매주 월요일 예약 오픈(화~일 1주 단위) · 1인 2회까지",
+     "현장결제 · 문의 인천시설공단 032-456-2065"
+    ],
+    "src": "인천시설공단 청라 파크골프 예약 FAQ 확인"
+   }
+  };
+
   const PG_TOURNAMENTS = [
-["2026 화천 왕중왕전 전국 파크골프대회","2026-11-24","2026-11-25","강원 화천 산천어파크골프장 1·2구장","화천군체육회","전국규모","","예선 11/10·11·17·18 사내파크골프장","KPGA 대회·행사 일정","https://kpga7330.com/competitions"],
-["제1회 엠파이어 관광호텔배 파크골프대회","2026-11-30","2026-12-07","광주 북구 대상 파크골프장","광주광역시파크골프협회 (후원 엠파이어 관광호텔)","시·도","","여성부 11/30 · 남성부 12/7","파크골프 코리아","https://korparkgolf.com/tournaments/"],
-["제5회 진주시장배 전국파크골프대회 결승","2026-12-03","2026-12-04","경남 진주 송백지구파크골프장","주최·주관 경남일보","전국규모","","예선 11/15~18 와룡지구파크골프장","파크골프 코리아","https://korparkgolf.com/tournaments/"],
-["제8회 밀양 마틴캐럿 코리아컵 전국 파크골프대회","2026-12-05","2026-12-20","경남 밀양파크골프장 (예선 삼랑진·하남)","주최 마틴캐럿 · 주관 밀양시파크골프협회","전국규모","","예선 12/5~6 삼랑진 · 12/12~13 하남 · 결선 12/18~20 밀양","마틴캐럿 공식 접수","https://apply.martincarat.com/"],
-["2026년 중구파크골프협회장배 한마음대회","2026-12-05","2026-12-05","울산 동천파크골프장","울산 중구파크골프협회","시·군·구","","","파크골프 코리아","https://korparkgolf.com/tournaments/"],
-["제1회 경주대게닭강정 전국파크골프대회","2026-12-05","2026-12-05","경북 경주 경주쉐르빌파크골프장","(주최 미확인)","전국규모","","선착순 300명 · 문의 1588-4037","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["제1회 한국파크골프재단 이사장배 전국스크린파크골프대회","2026-12-05","2026-12-05","인천 계양구 플레이 스크린파크골프장","한국파크골프재단","스크린","","실내 스크린 · 10:00~20:00","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["2026 광산구 시니어 파크골프 대회","2026-12-07","2026-12-07","광주 서봉파크골프장","광산구파크골프협회·맥스플레이","전국규모","","2인 1팀 포섬 · 352명 선착순 · 1인 3만원","파크골프 코리아","https://korparkgolf.com/tournaments/"],
-["제2회 GTS 플레이 파크골프 챔피언십","2026-12-09","2027-01-30","전국 GTS 참여 매장","지티에스앤이(GTS)","스크린","","온라인 예선 12/9~1/8 · 본선 1/15~24 · 결선 1/30","GTS 공지","https://playgts.com/notice/546"],
-["2026 하이파크골프 영호남 스크린파크골프 대회 본선","2026-12-12","2026-12-12","영호남 하이파크골프 지점","하이파크골프","스크린","","실내 스크린 · 총상금·경품 5,000만원 상당","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["2026 부산광역시파크골프협회장배 왕중왕전","2026-12-14","2026-12-14","부산 삼락생태공원 파크골프장","부산광역시파크골프협회","시·도","","36홀 스트로크 · 선수 200명","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["2026년 1급지도자 대축전 파크골프대회","2026-12-14","2026-12-14","부산 사상구 삼락동 삼장파크골프장","(주최 미확인)","기타","","1급 지도자 200명","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["제11회 제주특별자치도지사배 전국 파크골프대회","2026-12-15","2026-12-15","제주 제주시생활체육공원(회천파크골프장)","제주특별자치도파크골프협회 (후원 대한파크골프협회 등)","전국규모","","36홀 구장 · 약 500명 · 접수 마감 11/30","파크골프 코리아","https://korparkgolf.com/tournaments/"],
-["제1회 대한노인회 동해시지회장기 파크골프대회","2026-12-16","2026-12-16","강원 동해 망상 컨벤션센터 다목적구장","대한노인회 동해시지회","시·군·구","","남녀 개인전·단체전 · 120여 명","파크골프데일리","https://parkgolfdaily.kr/tournaments"],
-["2026 대한민국 장씨 가족 파크골프대회","2026-12-19","2026-12-19","경북 성주 피닉스&로얄미다스 성주구장","인동장씨대종회 등 후원","기타","","전국 장씨 가족","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["파크T 제1회 스크린 파크골프 대회 결승","2026-12-23","2026-12-23","전국 파크T 매장","티엑스","스크린","","예선 11/18~12/18 · 총상금 350만원","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["2027 밀양아리랑배 전국 포섬대회(혼성팀)","2027-01-08","2027-01-22","경남 밀양아리랑파크골프장","밀양아리랑파크골프장","전국규모","2026-12-25","예선 1/8·1/15 · 결승 1/22 · 접수 12/25까지 선착순","밀양아리랑파크골프장","https://arirangpark.co.kr/tournaments/1"],
-["제1회 PGK 파타야 파크골프대회","2027-01-26","2027-02-01","태국 파타야 타이시암 파크골프장","PGK","해외","","본경기 1/29~30 · 5박 7일","예하바 대회 일정","https://yehavha.com/park-golf-schedule/"],
-["마틴캐럿 월드투어 in 태국 카오야이 2027","2027-02-10","2027-02-24","태국 카오야이 54홀 파크골프장","마틴캐럿","해외","2027-01-31","1주차 2/10 · 2주차 2/17 · 3주차 2/24 · 접수 1/31 03:00까지","마틴캐럿 접수","https://apply.martincarat.com/tournaments"],
-["글로벌파크골프협회 신년 워크숍 친선 파크골프대회","2027-02-23","2027-02-25","제주 (구장 미정)","(사)글로벌파크골프협회·한국자격인증교육원","기타","","","파크골프114 대회 일정","https://www.parkgolf114.com/events"]
-];
+   [
+    "2026 화천 왕중왕전 전국 파크골프대회",
+    "2026-11-24",
+    "2026-11-25",
+    "강원 화천 산천어파크골프장 1·2구장",
+    "화천군체육회",
+    "전국규모",
+    "",
+    "예선 11/10·11·17·18 사내파크골프장",
+    "화천군체육회 공식 공고",
+    "https://ihcsport.or.kr/post/1438"
+   ],
+   [
+    "제1회 엠파이어 관광호텔배 파크골프대회",
+    "2026-11-30",
+    "2026-12-07",
+    "광주 북구 대상 파크골프장",
+    "광주광역시파크골프협회 (후원 엠파이어 관광호텔)",
+    "시·도",
+    "",
+    "여성부 11/30 · 남성부 12/7",
+    "한국시민기자협회 모집 보도",
+    "http://www.civilreporter.co.kr/news/articleView.html?idxno=548039"
+   ],
+   [
+    "제5회 진주시장배 전국파크골프대회 결승",
+    "2026-12-03",
+    "2026-12-04",
+    "경남 진주 송백지구파크골프장",
+    "주최·주관 경남일보",
+    "전국규모",
+    "",
+    "예선 11/15~18 와룡지구파크골프장",
+    "제5회 진주시장배 공식 홈페이지",
+    "https://www.xn--bb0bu30an4e9of7xbj8a620au7ex7e.kr/"
+   ],
+   [
+    "제8회 밀양 마틴캐럿 코리아컵 전국 파크골프대회",
+    "2026-12-05",
+    "2026-12-20",
+    "경남 밀양파크골프장 (예선 삼랑진·하남)",
+    "주최 마틴캐럿 · 주관 밀양시파크골프협회",
+    "전국규모",
+    "",
+    "예선 12/5~6 삼랑진 · 12/12~13 하남 · 결선 12/18~20 밀양",
+    "마틴캐럿 공식 대회 상세(결선)",
+    "https://apply.martincarat.com/tournaments/54"
+   ],
+   [
+    "2026년 중구파크골프협회장배 한마음대회",
+    "2026-12-05",
+    "2026-12-05",
+    "울산 동천파크골프장",
+    "울산 중구파크골프협회",
+    "시·군·구",
+    "",
+    "",
+    "파크골프데일리 대회 보도",
+    "https://parkgolfdaily.kr/news/1309"
+   ],
+   [
+    "제1회 경주대게닭강정 전국파크골프대회",
+    "2026-12-05",
+    "2026-12-05",
+    "경북 경주 경주쉐르빌파크골프장",
+    "(주최 미확인)",
+    "전국규모",
+    "",
+    "선착순 300명 · 문의 1588-4037",
+    "예하바 대회 일정",
+    "https://yehavha.com/park-golf-schedule/"
+   ],
+   [
+    "제1회 한국파크골프재단 이사장배 전국스크린파크골프대회",
+    "2026-12-05",
+    "2026-12-05",
+    "인천 계양구 플레이 스크린파크골프장",
+    "한국파크골프재단",
+    "스크린",
+    "",
+    "실내 스크린 · 10:00~20:00",
+    "미디어한국 대회 공지 보도",
+    "https://www.mediahankook.kr/news/articleView.html?idxno=64438"
+   ],
+   [
+    "2026 광산구 시니어 파크골프 대회",
+    "2026-12-07",
+    "2026-12-07",
+    "광주 서봉파크골프장",
+    "광산구파크골프협회·맥스플레이",
+    "전국규모",
+    "",
+    "2인 1팀 포섬 · 352명 선착순 · 1인 3만원",
+    "한국시민기자협회 모집 보도",
+    "http://www.civilreporter.co.kr/news/articleView.html?idxno=547542"
+   ],
+   [
+    "제2회 GTS 플레이 파크골프 챔피언십",
+    "2026-12-09",
+    "2027-01-30",
+    "전국 GTS 참여 매장",
+    "지티에스앤이(GTS)",
+    "스크린",
+    "",
+    "온라인 예선 12/9~1/8 · 본선 1/15~24 · 결선 1/30",
+    "GTS 공식 공지",
+    "https://playgts.com/notice/546"
+   ],
+   [
+    "2026 하이파크골프 영호남 스크린파크골프 대회 본선",
+    "2026-12-12",
+    "2026-12-12",
+    "영호남 하이파크골프 지점",
+    "하이파크골프",
+    "스크린",
+    "",
+    "실내 스크린 · 총상금·경품 5,000만원 상당",
+    "하이파크골프 공식 공지",
+    "https://www.hiparkgolfnx.co.kr/news/2026-yeonghonam-tournament-finals"
+   ],
+   [
+    "2026 부산광역시파크골프협회장배 왕중왕전",
+    "2026-12-14",
+    "2026-12-14",
+    "부산 삼락생태공원 파크골프장",
+    "부산광역시파크골프협회",
+    "시·도",
+    "",
+    "36홀 스트로크 · 선수 200명",
+    "부산광역시파크골프협회 공식 공지",
+    "http://bpga.or.kr/html/?Scod=BRD08&btap=&input_key=&mode=view&pCode=50&page=1&perm=Y&select_key=&seq=1733"
+   ],
+   [
+    "2026년 1급지도자 대축전 파크골프대회",
+    "2026-12-14",
+    "2026-12-14",
+    "부산 사상구 삼락동 삼장파크골프장",
+    "(주최 미확인)",
+    "기타",
+    "",
+    "1급 지도자 200명",
+    "대한파크골프협회 대회 일정",
+    "https://www.kpga7330.com/competitions"
+   ],
+   [
+    "제11회 제주특별자치도지사배 전국 파크골프대회",
+    "2026-12-15",
+    "2026-12-15",
+    "제주 제주시생활체육공원(회천파크골프장)",
+    "제주특별자치도파크골프협회 (후원 대한파크골프협회 등)",
+    "전국규모",
+    "",
+    "36홀 구장 · 약 500명 · 접수 마감 11/30",
+    "파크골프투데이 요강 보도",
+    "https://www.parkgolftoday.kr/news/articleView.html?idxno=19365"
+   ],
+   [
+    "제1회 대한노인회 동해시지회장기 파크골프대회",
+    "2026-12-16",
+    "2026-12-16",
+    "강원 동해 망상 컨벤션센터 다목적구장",
+    "대한노인회 동해시지회",
+    "시·군·구",
+    "",
+    "남녀 개인전·단체전 · 120여 명",
+    "메트로타임즈 대회 보도",
+    "https://metrotimes.co.kr/View.aspx?No=4361800"
+   ],
+   [
+    "2026 대한민국 장씨 가족 파크골프대회",
+    "2026-12-19",
+    "2026-12-19",
+    "경북 성주 피닉스&로얄미다스 성주구장",
+    "인동장씨대종회 등 후원",
+    "기타",
+    "",
+    "전국 장씨 가족",
+    "예하바 대회 일정",
+    "https://yehavha.com/park-golf-schedule/"
+   ],
+   [
+    "파크T 제1회 스크린 파크골프 대회 결승",
+    "2026-12-23",
+    "2026-12-23",
+    "전국 파크T 매장",
+    "티엑스",
+    "스크린",
+    "",
+    "예선 11/18~12/18 · 총상금 350만원",
+    "아주경제 대회 발표 보도",
+    "https://www.ajunews.com/view/20261105131940694"
+   ],
+   [
+    "2027 밀양아리랑배 전국 포섬대회(혼성팀)",
+    "2027-01-08",
+    "2027-01-22",
+    "경남 밀양아리랑파크골프장",
+    "밀양아리랑파크골프장",
+    "전국규모",
+    "2026-12-25",
+    "예선 1/8·1/15 · 결승 1/22 · 접수 12/25까지 선착순",
+    "밀양아리랑파크골프장 공식 접수",
+    "https://arirangpark.co.kr/tournaments/1"
+   ],
+   [
+    "제1회 PGK 파타야 파크골프대회",
+    "2027-01-26",
+    "2027-02-01",
+    "태국 파타야 타이시암 파크골프장",
+    "PGK",
+    "해외",
+    "",
+    "본경기 1/29~30 · 5박 7일",
+    "예하바 대회 일정",
+    "https://yehavha.com/park-golf-schedule/"
+   ],
+   [
+    "마틴캐럿 월드투어 in 태국 카오야이 2027",
+    "2027-02-10",
+    "2027-02-24",
+    "태국 카오야이 54홀 파크골프장",
+    "마틴캐럿",
+    "해외",
+    "2027-01-31",
+    "1주차 2/10 · 2주차 2/17 · 3주차 2/24 · 접수 1/31 03:00까지",
+    "마틴캐럿 공식 접수",
+    "https://apply.martincarat.com/apply/57"
+   ],
+   [
+    "글로벌파크골프협회 신년 워크숍 친선 파크골프대회",
+    "2027-02-23",
+    "2027-02-25",
+    "제주 (구장 미정)",
+    "(사)글로벌파크골프협회·한국자격인증교육원",
+    "기타",
+    "",
+    "",
+    "파크골프114 대회 안내",
+    "https://www.parkgolf114.com/events/181"
+   ]
+  ];
+
+  // v57: 대회별 링크 버튼 라벨 (PG_TOURNAMENTS[i][9] 링크에 붙는 문구)
+  const PG_TOUR_LINK_LABELS = ["📢 공식 공고", "📋 모집·요강 보도", "🌐 대회 홈페이지", "🌐 공식 대회 페이지", "📰 대회 보도", "📅 대회 일정", "📋 대회 공지 보도", "📋 모집·요강 보도", "📢 공식 공지", "📢 공식 공지", "📢 공식 공지", "🏛 협회 대회 일정", "📋 요강 보도", "📰 대회 보도", "📅 대회 일정", "📋 대회 안내 보도", "🌐 공식 접수 페이지", "📅 대회 일정", "🌐 공식 접수 페이지", "📅 대회 안내"];
 
   const PG_VENUE_BY_NAME = {};
   for (const v of PG_VENUE_INFO) { if (!PG_VENUE_BY_NAME[v[0]]) PG_VENUE_BY_NAME[v[0]] = v; }
@@ -6042,42 +7396,94 @@ table.sum-table {
     return `${a} ~ ${b}`;
   }
 
+  // ── v57: 구장 이용방법(예약 방식) — 공식 안내로 확인된 구장만 PG_VENUE_USAGE에 있다 ──
+  function vfUsageOf(name) {
+    return (typeof PG_VENUE_USAGE !== 'undefined' && PG_VENUE_USAGE[name]) ? PG_VENUE_USAGE[name] : null;
+  }
+  function vfBadgeClass(b) {
+    if (b === '인터넷예약') return 'method-internet';
+    if (b === '전화예약' || b === '전화접수') return 'method-phone';
+    if (b === '현장입장') return 'method-onsite';
+    if (b === '홀짝제') return 'method-odd';
+    return '';
+  }
+  function vfMethodBadges(u) {
+    if (!u || !u.badges) return '';
+    return u.badges.map(b => `<span class="vf-badge ${vfBadgeClass(b)}">${vfEscape(b)}</span>`).join('');
+  }
+  function vfTelHref(phone) { return 'tel:' + String(phone || '').replace(/[^0-9+]/g, ''); }
+  // v57: 길찾기·내비 URL — 좌표가 있으면 좌표 기반, 없으면 이름·주소 검색 기반
+  function vfNavUrls(name, lat, lng, region, addr) {
+    const nm = encodeURIComponent(String(name || '').trim());
+    const q = encodeURIComponent([name, addr || region || ''].filter(Boolean).join(' ').trim());
+    const has = typeof lat === 'number' && typeof lng === 'number' && isFinite(lat) && isFinite(lng) && lat !== 0 && lng !== 0;
+    const x = has ? Number(lng).toFixed(5) : '';
+    const y = has ? Number(lat).toFixed(5) : '';
+    return {
+      has,
+      naverRoute: has ? `https://map.naver.com/index.nhn?elng=${x}&elat=${y}&etext=${nm}&menu=route&pathType=0` : `https://map.naver.com/p/search/${q}`,
+      kakaoRoute: has ? `https://map.kakao.com/link/to/${nm},${y},${x}` : `https://map.kakao.com/?q=${q}`,
+      tmap: has ? `tmap://route?goalname=${nm}&goalx=${x}&goaly=${y}` : '',
+      naver: `https://map.naver.com/p/search/${q}`,
+      kakao: `https://map.kakao.com/?q=${q}`,
+      search: `https://search.naver.com/search.naver?query=${q}`
+    };
+  }
+  function vfBindNavBump(root) {
+    if (!root) return;
+    root.querySelectorAll('.vd-nav').forEach(a => {
+      a.addEventListener('click', () => {
+        const kind = a.classList.contains('kakao') ? 'kakao' : a.classList.contains('tmap') ? 'tmap' : 'naver';
+        if (typeof pgNavBump === 'function') pgNavBump(kind);
+      });
+    });
+  }
+  function vfNavSection(urls) {
+    return `<div class="vd-section vd-navbox"><h3>🧭 길찾기·내비</h3><div class="vd-navgrid">` +
+      `<a class="vd-nav naver" href="${vfEscape(urls.naverRoute)}" target="_blank" rel="noopener noreferrer">🧭 네이버 길찾기</a>` +
+      `<a class="vd-nav kakao" href="${vfEscape(urls.kakaoRoute)}" target="_blank" rel="noopener noreferrer">🧭 카카오 길찾기</a>` +
+      (urls.tmap ? `<a class="vd-nav tmap" href="${vfEscape(urls.tmap)}">🚗 티맵 길찾기 (앱)</a>` : '') +
+      `</div><div class="vd-navhint">${urls.has ? '구장 좌표(위도·경도) 기준 길찾기' : '좌표 미확인 — 구장 이름·주소 검색 기준'} · 앱이 없어도 네이버·카카오 지도는 웹으로 열려요</div></div>`;
+  }
+
   function vfOutdoorCard(e, dist, idx) {
     const name = e[0], region = e[1], holes = e[2], cert = e[3];
+    const u = vfUsageOf(name);
     const holeBadge = holes ? `<span class="vf-badge holes">${holes}홀</span>` : `<span class="vf-badge unknown">홀수 미확인</span>`;
-    const certBadge = cert ? `<span class="vf-badge cert">🏅 협회 공인 ${vfEscape(cert)}</span>` : `<span class="vf-badge unknown">공인 목록 없음</span>`;
-    return `<div class="vf-card vf-card-outdoor" data-vf-idx="${idx}">` +
+    const certBadge = cert ? `<span class="vf-badge cert">🏅 공인 ${vfEscape(cert)}</span>` : '';
+    return `<div class="vf-card vf-card-outdoor" data-vf-idx="${idx}" role="button" tabindex="0" aria-label="${vfEscape(name)} 이용방법 보기">` +
       `<div class="vf-main">` +
       `<div class="vf-card-top"><span class="vf-name">${vfEscape(name)}</span>${dist != null ? `<span class="vf-dist">약 ${vfKm(dist)}</span>` : ''}</div>` +
       `<div class="vf-meta">${vfEscape(region)}</div>` +
-      `<div class="vf-badges">${holeBadge}${certBadge}</div>` +
+      `<div class="vf-badges">${vfMethodBadges(u)}${holeBadge}${certBadge}</div>` +
       `</div>` +
       `<button type="button" class="vf-act primary vf-pick" data-pick="${vfEscape(name)}" aria-label="이 구장에서 새 라운딩 — ${vfEscape(name)}">▶ 새 라운딩</button>` +
       `</div>`;
   }
-  function vfScreenCard(s, dist) {
+  function vfScreenCard(s, dist, idx) {
     const name = s[0], brand = s[1], region = s[2], addr = s[3], phone = s[6];
     const tel = phone
-      ? `<a class="vf-act" href="tel:${vfEscape(String(phone).replace(/[^0-9+]/g, ''))}">📞 전화 ${vfEscape(phone)}</a>`
+      ? `<a class="vf-act" href="${vfTelHref(phone)}">📞 전화 ${vfEscape(phone)}</a>`
       : `<span class="vf-act disabled">📞 번호 미확인</span>`;
     const q = encodeURIComponent(name + ' ' + addr);
-    return `<div class="vf-card vf-card-screen">` +
+    return `<div class="vf-card vf-card-screen" data-vf-screen="${idx}" role="button" tabindex="0" aria-label="${vfEscape(name)} 상세·이용방법 보기">` +
       `<div class="vf-card-top"><span class="vf-name">${vfEscape(name)}</span>${dist != null ? `<span class="vf-dist">약 ${vfKm(dist)}</span>` : ''}</div>` +
       `<div class="vf-sub"><span class="vf-badges"><span class="vf-badge brand">${vfEscape(brand)}</span><span class="vf-badge holes">${vfEscape(region)}</span></span>` +
       `<span class="vf-meta" title="${vfEscape(addr)}">📍 ${vfEscape(addr)}</span></div>` +
       `<div class="vf-actions">${tel}` +
-      `<a class="vf-act" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">🗺 네이버</a>` +
-      `<a class="vf-act" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">🗺 카카오</a>` +
+      `<a class="vf-act" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener noreferrer">🗺 네이버</a>` +
+      `<a class="vf-act" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener noreferrer">🗺 카카오</a>` +
       `</div></div>`;
   }
-  function vfTourCard(t) {
+  function vfTourCard(t, i) {
     const st = vfTourStatus(t);
-    return `<div class="vf-card vf-card-tour">` +
+    const lbl = (typeof PG_TOUR_LINK_LABELS !== 'undefined' && PG_TOUR_LINK_LABELS[i]) || '🌐 대회 안내';
+    return `<div class="vf-card vf-card-tour" data-tour-idx="${i}" role="link" tabindex="0">` +
       `<div class="vf-card-top"><span class="vf-name">${vfEscape(t[0])}</span><span class="vf-badge st-${st.key}">${st.label}</span></div>` +
       `<div class="vf-meta">📅 <b>${vfEscape(vfDateRange(t))}</b> · ${vfEscape(t[3])}</div>` +
       `<div class="vf-meta">🏛 ${vfEscape(t[4])} · <b>${vfEscape(t[5])}</b></div>` +
       (t[7] ? `<div class="vf-meta">📝 ${vfEscape(t[7])}</div>` : '') +
-      `<div class="vf-actions"><a class="vf-act" href="${vfEscape(t[9])}" target="_blank" rel="noopener">🔗 출처: ${vfEscape(t[8])}</a></div>` +
+      `<div class="vf-actions"><a class="vf-tour-link" href="${vfEscape(t[9])}" target="_blank" rel="noopener noreferrer" aria-label="${vfEscape(t[0])} — ${vfEscape(lbl)} (새 창)">${vfEscape(lbl)}</a></div>` +
       `</div>`;
   }
 
@@ -6137,17 +7543,17 @@ table.sum-table {
       const monthAgo = new Date(today0.getTime());
       monthAgo.setMonth(monthAgo.getMonth() - 1);
       const monthAgoStr = `${monthAgo.getFullYear()}-${String(monthAgo.getMonth() + 1).padStart(2, '0')}-${String(monthAgo.getDate()).padStart(2, '0')}`;
-      let rows = PG_TOURNAMENTS.map(t => ({ t, st: vfTourStatus(t) }));
+      let rows = PG_TOURNAMENTS.map((t, i) => ({ t, i, st: vfTourStatus(t) }));
       if (vfState.tourFilter === 'month') rows = rows.filter(r => r.t[2] >= monthAgoStr);
       else if (vfState.tourFilter === 'upcoming') rows = rows.filter(r => r.st.key === 'now' || r.st.key === 'open' || r.st.key === 'soon');
       rows.sort((a, b) => {
         const d = vfState.tourSort === 'asc' ? a.t[1].localeCompare(b.t[1]) : b.t[1].localeCompare(a.t[1]);
         return d || a.t[0].localeCompare(b.t[0], 'ko');
       });
-      html = rows.map(r => vfTourCard(r.t)).join('');
+      html = rows.map(r => vfTourCard(r.t, r.i)).join('');
       const label = vfState.tourFilter === 'month' ? `최근 한 달(${monthAgoStr.slice(5).replace('-', '/')}~)` : (vfState.tourFilter === 'upcoming' ? '진행·예정' : '전체');
       status = `전국 파크골프 대회 <b>${rows.length}건</b> · ${label} · ${vfState.tourSort === 'asc' ? '다가오는 순' : '최신 순'}`;
-      note = '기준 2026-12-24 확인 · 출처: 대한파크골프협회 대회·행사 일정(kpga7330.com · 파골 2026-12-24 06:25 기준) · 파크골프 코리아 · 예하바 · 파크골프데일리 · 주최 측 공지 · 상태(종료·진행중·접수중·예정)는 오늘 날짜 기준 자동 판정';
+      note = '기준 2026-12-25 확인 · 출처: 대한파크골프협회 대회·행사 일정 · 각 대회 공식 공지·보도 · 링크는 2026-12-25 접속 확인';
       empty = '조건에 맞는 대회가 없어요.<br>「전체」로 바꿔 보세요.';
     } else if (vfState.tab === 'screen') {
       const rows = [];
@@ -6169,10 +7575,10 @@ table.sum-table {
         return an - bn || a.homes - b.homes || a.name.localeCompare(b.name, 'ko');
       });
       else rows.sort((a, b) => a.homes - b.homes || a.region.localeCompare(b.region, 'ko') || a.name.localeCompare(b.name, 'ko'));
-      html = rows.map(r => vfScreenCard(r.e, r.dist)).join('');
+      html = rows.map(r => vfScreenCard(r.e, r.dist, r.idx)).join('');
       status = `스크린 파크골프 매장 <b>${PG_SCREEN_STORES.length}곳 중 ${rows.length}곳</b> · ${vfState.province}${q ? ` · "${vfEscape(vfState.query.trim())}" 검색` : ''}` +
         (origin ? ` · 📍 ${vfEscape(vfState.originLabel || '현재 위치')} 기준 가까운 순` : '');
-      note = '기준 2026-12-24 확인 · 스크린 매장: pgc.kr 스크린 구장 목록(2026-12-14 확인) · screenpg.kr(2026-09-30 확인) · 좌표: 카카오맵 주소 기준 · 전화번호 미확인은 비워 둠';
+      note = '기준 2026-12-25 확인 · 스크린 매장: pgc.kr 스크린 구장 목록(2026-12-14 확인) · screenpg.kr(2026-09-30 확인) · 좌표: 카카오맵 주소 기준 · 전화번호 미확인은 비워 둠';
       empty = '조건에 맞는 스크린 매장이 없어요.<br>다른 지역이나 검색어(예: 레저로, 시지)로 찾아보세요.';
     } else {
       const rows = [];
@@ -6198,7 +7604,7 @@ table.sum-table {
       html = rows.map(r => vfOutdoorCard(r.e, r.dist, r.idx)).join('');
       status = `야외 구장 <b>${PG_VENUE_INFO.length}곳 중 ${rows.length}곳</b> · ${vfState.province}${vfState.certOnly ? ' · 🏅 공인만' : ''}${q ? ` · "${vfEscape(vfState.query.trim())}" 검색` : ''}` +
         (origin ? ` · 📍 ${vfEscape(vfState.originLabel || '현재 위치')} 기준 가까운 순` : '');
-      note = '기준 2026-12-24 확인 · 야외 구장: 대한파크골프협회 공인 파크골프장 목록(2026-12-02 확인) + 공공데이터포털·지자체 구장 현황(2026)의 홀수 · 공인 목록에 없으면 "공인 목록 없음"';
+      note = '기준 2026-12-25 확인 · 야외 구장: 대한파크골프협회 공인 파크골프장 목록(2026-12-02 확인) + 공공데이터포털·지자체 구장 현황(2026)의 홀수 · 예약방식은 확인된 구장만 표시';
       empty = '조건에 맞는 구장이 없어요.<br>다른 지역이나 검색어(예: 수성, 팔현)로 찾아보세요.';
     }
 
@@ -6206,13 +7612,109 @@ table.sum-table {
     if (statusEl) statusEl.innerHTML = status + (vfState.locMsg ? `<div class="loc-msg">${vfEscape(vfState.locMsg)}</div>` : '');
     if (noteEl) noteEl.textContent = note;
     listEl.querySelectorAll('[data-pick]').forEach(b => {
-      b.onclick = () => {
+      b.onclick = (ev) => {
+        ev.stopPropagation();
         const name = b.dataset.pick;
         vfCloseVenueFinder();
         venueChosen(name);
       };
     });
+    listEl.querySelectorAll('.vf-card-outdoor').forEach(c => {
+      c.onclick = (ev) => {
+        if (ev.target.closest('[data-pick]')) return;
+        vfOpenDetail('outdoor', Number(c.dataset.vfIdx));
+      };
+    });
+    listEl.querySelectorAll('.vf-card-screen').forEach(c => {
+      c.onclick = (ev) => {
+        if (ev.target.closest('a')) return;
+        vfOpenDetail('screen', Number(c.dataset.vfScreen));
+      };
+    });
+    listEl.querySelectorAll('.vf-card-tour').forEach(c => {
+      c.onclick = (ev) => {
+        if (ev.target.closest('a')) return;
+        const a = c.querySelector('a.vf-tour-link');
+        if (a) a.click();
+      };
+    });
     listEl.scrollTop = 0;
+  }
+
+  // ── v57: 구장(야외·스크린) 상세 — 이용방법·예약·전화·지도·[이 구장으로 선택] ──
+  let vdCurrent = null;
+
+  function vfOpenDetail(kind, idx) {
+    const modal = document.getElementById('venueDetailModal');
+    if (!modal) return;
+    const foot = document.getElementById('vdFoot');
+    const body = document.getElementById('vdBody');
+    const title = document.getElementById('vdTitle');
+    if (kind === 'outdoor') {
+      const e = PG_VENUE_INFO[idx];
+      if (!e) return;
+      const name = e[0], region = e[1], holes = e[2], cert = e[3];
+      const u = vfUsageOf(name);
+      const dist = vfState.origin ? vfHaversine(vfState.origin.lat, vfState.origin.lng, e[4], e[5]) : null;
+      const maps = vfNavUrls(name, e[4], e[5], region, '');
+      title.textContent = name;
+      const badges = `<span class="vf-badge holes">${holes ? holes + '홀' : '홀수 미확인'}</span>` +
+        (cert ? `<span class="vf-badge cert">🏅 협회 공인 ${vfEscape(cert)}</span>` : `<span class="vf-badge unknown">공인 목록 없음</span>`) +
+        (u ? u.badges.map(b => `<span class="vf-badge ${vfBadgeClass(b)}">${vfEscape(b)}</span>`).join('') : '');
+      let html = `<div class="vd-meta"><b>${vfEscape(region)}</b>${dist != null ? ` · 현재 위치에서 약 ${vfKm(dist)}` : ''}</div>` +
+        `<div class="vd-badges">${badges}</div>` + vfNavSection(maps);
+      if (u) {
+        html += `<div class="vd-section"><h3>📋 예약·이용방법</h3><ul class="vd-lines">` +
+          u.lines.map(l => `<li>${vfEscape(l)}</li>`).join('') + `</ul></div>`;
+      } else {
+        html += `<div class="vd-section"><h3>📋 예약·이용방법</h3>` +
+          `<div class="vd-unknown">예약·이용방법: <span class="warn">현장/전화 확인 권장</span><br>이 구장은 예약 방식이 공식 안내로 확인되지 않았어요. 방문 전 운영기관(구청·시설공단)에 전화로 확인해 주세요.</div></div>`;
+      }
+      html += `<div class="vd-src">${u && u.src ? vfEscape(u.src) + ' · ' : ''}확인 2026-12-25 · 전화·운영은 바뀔 수 있어 방문 전 확인 권장</div>`;
+      body.innerHTML = html;
+      vfBindNavBump(body);
+      let f = `<button type="button" class="vd-btn primary" id="vdPick">▶ 이 구장으로 선택</button>`;
+      if (u && u.phone) f += `<a class="vd-btn tel" href="${vfTelHref(u.phone)}">📞 ${vfEscape(u.phone)}</a>`;
+      if (u && u.url) f += `<a class="vd-btn link" href="${vfEscape(u.url)}" target="_blank" rel="noopener noreferrer">${vfEscape(u.urlLabel || '🌐 예약·홈페이지')}</a>`;
+      f += `<button type="button" class="vd-btn" id="vdCloseBottom">닫기</button>`;
+      foot.innerHTML = f;
+      const pick = document.getElementById('vdPick');
+      if (pick) pick.onclick = () => { vfCloseDetail(); vfCloseVenueFinder(); venueChosen(name); };
+    } else {
+      const s = PG_SCREEN_STORES[idx];
+      if (!s) return;
+      const name = s[0], brand = s[1], region = s[2], addr = s[3], phone = s[6];
+      const dist = vfState.origin ? vfHaversine(vfState.origin.lat, vfState.origin.lng, s[4], s[5]) : null;
+      const maps = vfNavUrls(name, s[4], s[5], region, addr);
+      title.textContent = name;
+      const html = `<div class="vd-meta"><b>${vfEscape(region)}</b>${dist != null ? ` · 현재 위치에서 약 ${vfKm(dist)}` : ' · 거리는 📍 위치 버튼을 누르면 표시'}</div>` +
+        `<div class="vd-badges"><span class="vf-badge brand">${vfEscape(brand)}</span><span class="vf-badge method-onsite">전화·현장 문의</span></div>` +
+        vfNavSection(maps) +
+        `<div class="vd-section"><h3>📋 매장 이용 안내</h3><ul class="vd-lines">` +
+        `<li>주소: ${vfEscape(addr)}</li>` +
+        `<li>전화: ${phone ? vfEscape(phone) : '번호 미확인 (지도에서 확인)'}</li>` +
+        `<li>예약·이용방법: 전화·현장 문의 (온라인 예약 정보는 확인되지 않음)</li>` +
+        `<li>운영시간: 확인 필요 (전화 문의)</li>` +
+        `</ul></div>` +
+        `<div class="vd-src">매장 정보: pgc.kr·screenpg.kr 스크린 구장 목록(2026-12 확인) · 전화·운영시간은 바뀔 수 있음</div>`;
+      body.innerHTML = html;
+      vfBindNavBump(body);
+      let f = '';
+      if (phone) f += `<a class="vd-btn tel" href="${vfTelHref(phone)}">📞 전화 ${vfEscape(phone)}</a>`;
+      f += `<a class="vd-btn link" href="${maps.search}" target="_blank" rel="noopener noreferrer">🔎 네이버 검색</a>` +
+        `<button type="button" class="vd-btn" id="vdCloseBottom">닫기</button>`;
+      foot.innerHTML = f;
+    }
+    const cb = document.getElementById('vdCloseBottom');
+    if (cb) cb.onclick = vfCloseDetail;
+    body.scrollTop = 0;
+    modal.classList.add('open');
+    vdCurrent = { kind, idx };
+  }
+  function vfCloseDetail() {
+    const modal = document.getElementById('venueDetailModal');
+    if (modal) modal.classList.remove('open');
+    vdCurrent = null;
   }
 
   function vfRequestLocation() {
@@ -6250,7 +7752,6 @@ table.sum-table {
     if (!modal) return;
     if (tab === 'outdoor' || tab === 'screen' || tab === 'tour') vfState.tab = tab;
     // 새로 열 때는 이전 검색어·지역·공인 필터를 비워 전체 목록부터 보여 준다
-    // (예전에 '팔현'처럼 좁혀 검색한 상태가 남아 다시 열었을 때 한 곳만 보이는 일을 막는다)
     vfState.query = '';
     vfState.province = '전체';
     vfState.certOnly = false;
@@ -6262,6 +7763,7 @@ table.sum-table {
     if (clearEl) clearEl.style.visibility = 'hidden';
     const certEl = document.getElementById('vfCertOnly');
     if (certEl) certEl.checked = false;
+    vfCloseDetail();
     modal.classList.add('open');
     vfPaint();
   }
@@ -6287,6 +7789,10 @@ table.sum-table {
     if (closeTop) closeTop.onclick = close;
     if (closeBottom) closeBottom.onclick = close;
     modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    const vdModal = document.getElementById('venueDetailModal');
+    if (vdModal) vdModal.addEventListener('click', (e) => { if (e.target === vdModal) vfCloseDetail(); });
+    const vdCloseTop = document.getElementById('vdCloseTop');
+    if (vdCloseTop) vdCloseTop.onclick = vfCloseDetail;
     const qEl = document.getElementById('vfQuery');
     const clearEl = document.getElementById('vfClear');
     if (qEl) {
@@ -6304,6 +7810,294 @@ table.sum-table {
     if (inlineBtn) inlineBtn.onclick = () => { closeVenueModal(); vfOpenVenueFinder('outdoor'); };
   })();
 
+  // ── v57: 음성 길안내 — 기록 탭·구장찾기의 [🎙️ 음성 길안내], 자주 쓰는 내비 기억 ──
+  const PG_NAV_KEY = 'pg_nav_pref_v1';
+  const PG_NAV_KINDS = ['naver', 'kakao', 'tmap'];
+  const PG_NAV_LABEL = { naver: '네이버지도', kakao: '카카오맵', tmap: '티맵' };
+  const PG_NAV_ICON = { naver: '🧭', kakao: '🧭', tmap: '🚗' };
+
+  function pgNavPrefRead() {
+    const empty = { default: '', counts: { naver: 0, kakao: 0, tmap: 0 } };
+    try {
+      const raw = localStorage.getItem(PG_NAV_KEY);
+      if (!raw) return empty;
+      const obj = JSON.parse(raw);
+      const counts = { naver: 0, kakao: 0, tmap: 0 };
+      if (obj && obj.counts) PG_NAV_KINDS.forEach(k => { const n = Number(obj.counts[k]); if (isFinite(n) && n > 0) counts[k] = Math.floor(n); });
+      const def = obj && PG_NAV_KINDS.includes(obj.default) ? obj.default : '';
+      return { default: def, counts };
+    } catch (e) { return empty; }
+  }
+  function pgNavPrefWrite(p) {
+    try { localStorage.setItem(PG_NAV_KEY, JSON.stringify({ default: p.default || '', counts: p.counts })); } catch (e) {}
+  }
+  function pgNavFrequent(counts) {
+    let best = 'naver';
+    for (const k of PG_NAV_KINDS) if ((counts[k] || 0) > (counts[best] || 0)) best = k;
+    return best;
+  }
+  function pgNavDefault() {
+    const p = pgNavPrefRead();
+    return p.default || pgNavFrequent(p.counts);
+  }
+  function pgNavBump(kind) {
+    if (!PG_NAV_KINDS.includes(kind)) return;
+    const p = pgNavPrefRead();
+    p.counts[kind] = (p.counts[kind] || 0) + 1;
+    pgNavPrefWrite(p);
+  }
+  function pgNavSetDefault(kind) {
+    const p = pgNavPrefRead();
+    p.default = PG_NAV_KINDS.includes(kind) ? kind : '';
+    pgNavPrefWrite(p);
+  }
+  function pgNavUrlFor(kind, urls) {
+    if (kind === 'kakao') return urls.kakaoRoute;
+    if (kind === 'tmap') return urls.tmap || urls.naverRoute;
+    return urls.naverRoute;
+  }
+  function pgNavRo(kind) { return kind === 'naver' ? '로' : '으로'; }
+  function pgNavSummaryText() {
+    const p = pgNavPrefRead();
+    const def = p.default || pgNavFrequent(p.counts);
+    const c = p.counts[def] || 0;
+    return p.default
+      ? `기본 내비: ${PG_NAV_LABEL[def]} (직접 선택)`
+      : `자주 쓰는 내비: ${PG_NAV_LABEL[def]}${c ? ' (' + c + '회)' : ''}`;
+  }
+
+  function pgNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s()·\-_~,.]+/g, ''); }
+  function pgWordScore(nn, rn, extra, w) {
+    if (!w) return 0;
+    if (nn === w) return 100;
+    if (nn.startsWith(w)) return 88;
+    if (nn.includes(w)) return 78;
+    if (rn.includes(w)) return 52;
+    if (extra.includes(w)) return 46;
+    return 0;
+  }
+  // 내장 야외 330곳 + 스크린 343곳에서 말한 이름에 가장 맞는 곳을 찾는다 (최대 5곳)
+  function pgFindVenues(query) {
+    const raw = String(query || '').trim();
+    if (!raw) return [];
+    const words = raw.toLowerCase().split(/\s+/).map(pgNorm).filter(Boolean);
+    if (!words.length) return [];
+    const out = [];
+    PG_VENUE_INFO.forEach((e) => {
+      const nn = pgNorm(e[0]), rn = pgNorm(e[1]);
+      const extra = pgNorm([e[1], e[3] || '', e[2] ? e[2] + '홀' : ''].join(' '));
+      const sc = words.map(w => pgWordScore(nn, rn, extra, w));
+      if (sc.some(x => x === 0)) return;
+      const avg = sc.reduce((a, b) => a + b, 0) / sc.length;
+      out.push({ kind: 'outdoor', score: avg + 5, name: e[0], region: e[1], addr: '', lat: e[4], lng: e[5], holes: e[2], cert: e[3] });
+    });
+    PG_SCREEN_STORES.forEach((s) => {
+      const nn = pgNorm(s[0]), rn = pgNorm(s[2]);
+      const extra = pgNorm([s[1], s[2], s[3]].join(' '));
+      const sc = words.map(w => pgWordScore(nn, rn, extra, w));
+      if (sc.some(x => x === 0)) return;
+      const avg = sc.reduce((a, b) => a + b, 0) / sc.length;
+      out.push({ kind: 'screen', score: avg - 5, name: s[0], region: s[2], addr: s[3], lat: s[4], lng: s[5], brand: s[1], phone: s[6] });
+    });
+    out.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'ko'));
+    const seen = new Set(); const res = [];
+    for (const o of out) {
+      const k = o.kind + '|' + o.name;
+      if (seen.has(k)) continue;
+      seen.add(k); res.push(o);
+      if (res.length >= 5) break;
+    }
+    // 엉뚱한 약한 일치(주소만 겹치는 등)는 빼고 — 1순위와 비슷한 후보만 남긴다
+    const topScore = res.length ? res[0].score : 0;
+    return res.filter((o, i) => i === 0 || (o.score >= topScore - 35 && o.score >= 45));
+  }
+
+  let vnState = { query: '', results: [], autoOpened: '' };
+  let vnRec = null;
+  let vnListening = false;
+
+  function vnSetStatus(t) { const el = document.getElementById('vnStatus'); if (el) el.textContent = t || ''; }
+  function vnSetMicUI(on) {
+    const mic = document.getElementById('vnMicBtn');
+    if (mic) { mic.textContent = on ? '⏹ 듣는 중… (탭하면 멈춤)' : '🎙️ 구장 이름 말하기'; mic.classList.toggle('listening', !!on); }
+    const again = document.getElementById('vnAgain');
+    if (again) again.textContent = on ? '⏹ 듣기 멈추기' : '🎙️ 다시 말하기';
+  }
+  function vnFocusInput() {
+    const i = document.getElementById('vnInput');
+    if (!i) return false;
+    try { i.focus(); } catch (e) {}
+    try { const n = i.value.length; i.setSelectionRange(n, n); } catch (e2) {}
+    return document.activeElement === i;
+  }
+  function vnStopListening() {
+    vnListening = false;
+    if (vnRec) { try { vnRec.onend = null; vnRec.onerror = null; vnRec.onresult = null; vnRec.stop(); } catch (e) {} vnRec = null; }
+    vnSetMicUI(false);
+  }
+  function vnKeyboardFallback(code) {
+    vnSetStatus('음성이 막혀 있어요 — 아래 칸에 구장 이름을 적어 주세요 (키보드 받아쓰기도 돼요).');
+    vnFocusInput();
+    showToast('음성이 막혀요 — 키보드로 구장 이름을 입력하세요!');
+  }
+  function vnStartListening() {
+    if (vnListening) { vnStopListening(); vnSetStatus('듣기를 멈췄어요. 다시 말하려면 버튼을 눌러 주세요.'); return; }
+    const SR = speechSupport();
+    if (!SR) { voiceBlocked = 'unsupported'; vnKeyboardFallback('unsupported'); return; }
+    if (window.isSecureContext === false) { voiceBlocked = 'insecure'; vnKeyboardFallback('insecure'); return; }
+    if (voiceBlocked) { vnKeyboardFallback(voiceBlocked); return; }
+    try {
+      const ios = voiceMode === 'ios';
+      vnRec = new SR();
+      vnRec.lang = 'ko-KR';
+      vnRec.continuous = false;
+      vnRec.interimResults = false;
+      vnRec.maxAlternatives = 1;
+      vnRec.onstart = () => { vnListening = true; vnSetMicUI(true); vnSetStatus(ios ? '듣고 있어요… 구장 이름을 말해 주세요 (아이폰용).' : '듣고 있어요… 구장 이름을 말해 주세요.'); };
+      vnRec.onresult = (e) => {
+        let text = '';
+        try { text = e.results[0][0].transcript || ''; } catch (err) {}
+        vnStopListening();
+        if (text.trim()) { vnSetStatus(`“${text.trim()}” 듣고 찾는 중…`); vnHandleQuery(text, true, true); }
+        else vnSetStatus('잘 못 들었어요 — 다시 말하거나 아래에 적어 주세요.');
+      };
+      vnRec.onerror = (e) => {
+        const code = e && e.error ? e.error : '';
+        if (code === 'aborted' || code === 'no-speech') return;
+        const info = voiceErrorInfo(code);
+        if (info.fatal) voiceBlocked = info.blocked || 'generic';
+        vnStopListening();
+        if (info.fatal) vnKeyboardFallback(info.blocked || 'generic');
+        else vnSetStatus(info.msg || '음성 인식에 문제가 있어요 — 아래에 직접 적어 주세요.');
+      };
+      vnRec.onend = () => { if (vnListening) { vnListening = false; vnSetMicUI(false); } };
+      vnRec.start();
+      if (voiceBlocked && !vnListening) vnKeyboardFallback(voiceBlocked);
+    } catch (err) {
+      voiceBlocked = 'generic'; vnStopListening(); vnKeyboardFallback('generic');
+    }
+  }
+
+  function vnRenderDefault() {
+    const box = document.getElementById('vnDefault');
+    if (!box) return;
+    const pref = pgNavPrefRead();
+    box.innerHTML = `<div class="vn-def-head">🧭 기본 내비 <span id="vnDefSummary">${vfEscape(pgNavSummaryText())}</span></div>` +
+      `<div class="vn-def-chips">` +
+      `<button type="button" class="vn-chip${pref.default ? '' : ' active'}" data-navdef="" aria-pressed="${pref.default ? 'false' : 'true'}">자동(자주 쓰는)</button>` +
+      PG_NAV_KINDS.map(k => `<button type="button" class="vn-chip${pref.default === k ? ' active' : ''}" data-navdef="${k}" aria-pressed="${pref.default === k ? 'true' : 'false'}">${PG_NAV_LABEL[k]}${pref.counts[k] ? ` ${pref.counts[k]}회` : ''}</button>`).join('') +
+      `</div>`;
+    box.querySelectorAll('[data-navdef]').forEach(b => {
+      b.onclick = () => { pgNavSetDefault(b.dataset.navdef); vnRenderDefault(); vnPaintResults(vnState.query, vnState.results, false); };
+    });
+  }
+
+  function vnAnchor(o, kind, cls, inner, id) {
+    const urls = vfNavUrls(o.name, o.lat, o.lng, o.region, o.addr || '');
+    const url = pgNavUrlFor(kind, urls);
+    const isHttp = /^https?:/i.test(url);
+    return `<a class="${cls}"${id ? ` id="${id}"` : ''} data-vn-kind="${kind}" href="${vfEscape(url)}"${isHttp ? ' target="_blank" rel="noopener noreferrer"' : ''}>${inner}</a>`;
+  }
+
+  function vnPaintResults(query, results, allowAuto) {
+    const box = document.getElementById('vnResult');
+    if (!box) return;
+    vnState.query = query || ''; vnState.results = results || [];
+    const q = vnState.query, res = vnState.results;
+    if (!q) { box.innerHTML = ''; return; }
+    if (!res.length) {
+      box.innerHTML = `<div class="vn-empty">“${vfEscape(q)}”에 맞는 구장을 찾지 못했어요.<br>다른 이름(예: 팔현, 수성, 불로, 레저로 수성)으로 말해 주세요.</div>`;
+      return;
+    }
+    const def = pgNavDefault();
+    const dlab = PG_NAV_LABEL[def];
+    const top = res[0];
+    const u = top.kind === 'outdoor' ? vfUsageOf(top.name) : null;
+    const badges = top.kind === 'outdoor'
+      ? `<span class="vf-badge holes">${top.holes ? top.holes + '홀' : '홀수 미확인'}</span>` + (top.cert ? `<span class="vf-badge cert">🏅 협회 공인 ${vfEscape(top.cert)}</span>` : '') + (u ? vfMethodBadges(u) : '')
+      : `<span class="vf-badge brand">${vfEscape(top.brand || '')}</span><span class="vf-badge method-onsite">전화·현장 문의</span>`;
+    const meta = top.kind === 'outdoor' ? vfEscape(top.region) : vfEscape(top.region + ' · ' + (top.addr || ''));
+    let html = `<div class="vn-match">` +
+      `<div class="vn-match-name">📍 ${vfEscape(top.name)}</div>` +
+      `<div class="vn-match-meta">${meta}</div>` +
+      `<div class="vn-match-badges">${badges}</div>` +
+      vnAnchor(top, def, `vn-open ${def}`, `${PG_NAV_ICON[def]} ${vfEscape(dlab)}${pgNavRo(def)} 바로 가기`, 'vnOpenTop') +
+      `<div class="vn-alt-row">` + PG_NAV_KINDS.filter(k => k !== def).map(k => vnAnchor(top, k, `vn-alt ${k}`, `${PG_NAV_ICON[k]} ${PG_NAV_LABEL[k]}${pgNavRo(k)} 가기`)).join('') + `</div>` +
+      (u ? `<div class="vd-meta" style="margin-top:6px;font-size:13.5px;">${vfEscape(u.lines[0])}</div>` : (top.kind === 'screen' && top.phone ? `<div class="vd-meta" style="margin-top:6px;font-size:13.5px;">📞 ${vfEscape(top.phone)}</div>` : '')) +
+      `</div>`;
+    if (res.length > 1) {
+      html += `<div class="vn-cands">` + res.slice(1, 5).map((o, i) => {
+        const m2 = o.kind === 'outdoor' ? o.region : [o.brand, o.region].filter(Boolean).join(' · ');
+        return vnAnchor(o, def, 'vn-cand', `<span class="vn-cand-main"><span class="vn-cand-name">${vfEscape(o.name)}</span><br><span class="vn-cand-meta">${vfEscape(m2)}</span></span><span class="vn-cand-go">▶ ${vfEscape(dlab)}${pgNavRo(def)}</span>`, `vnCand${i}`);
+      }).join('') + `</div>`;
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('a[data-vn-kind]').forEach(a => {
+      a.addEventListener('click', () => {
+        pgNavBump(a.dataset.vnKind);
+        vnRenderDefault();
+        if (a.id === 'vnOpenTop' || (a.classList.contains('vn-cand') && a.dataset.vnKind === def)) {
+          vnSetStatus(`“${top.name}” — ${PG_NAV_LABEL[a.dataset.vnKind]}${pgNavRo(a.dataset.vnKind)} 길안내를 열었어요. 안 열리면 버튼을 한 번 더 눌러 주세요.`);
+        }
+      });
+    });
+    if (res.length > 1) vnSetStatus(`비슷한 곳 ${res.length}곳을 찾았어요. 맞는 곳을 누르면 ${dlab}${pgNavRo(def)} 바로 길안내해요.`);
+    if (allowAuto && (res.length === 1 || top.score >= res[1].score + 20)) {
+      const key = q + '|' + def;
+      if (vnState.autoOpened !== key) {
+        vnState.autoOpened = key;
+        const a = document.getElementById('vnOpenTop');
+        if (a) { try { a.click(); } catch (e) {} }
+        vnSetStatus(`“${top.name}” 찾았어요 — ${dlab}${pgNavRo(def)} 길안내를 열었어요. 안 열리면 위 큰 버튼을 눌러 주세요.`);
+      }
+    }
+  }
+
+  function vnHandleQuery(text, fromVoice, allowAuto) {
+    const q = String(text || '').trim();
+    if (!q) return;
+    const inp = document.getElementById('vnInput'); if (inp) inp.value = q;
+    const res = pgFindVenues(q);
+    vnPaintResults(q, res, allowAuto !== false);
+  }
+
+  function vnOpen() {
+    const modal = document.getElementById('voiceNaviModal');
+    if (!modal) return;
+    vnState = { query: '', results: [], autoOpened: '' };
+    const inp = document.getElementById('vnInput'); if (inp) inp.value = '';
+    const resEl = document.getElementById('vnResult'); if (resEl) resEl.innerHTML = '';
+    vnStopListening();
+    vnSetStatus('“팔현”, “수성”, “불로”처럼 구장 이름을 말하거나 아래에 적어 주세요.');
+    vnRenderDefault();
+    modal.classList.add('open');
+  }
+  function vnClose() {
+    vnStopListening();
+    const m = document.getElementById('voiceNaviModal');
+    if (m) m.classList.remove('open');
+  }
+
+  (function initVoiceNavi() {
+    const hist = document.getElementById('btnVoiceNaviHistory');
+    if (hist) hist.onclick = () => vnOpen();
+    const finder = document.getElementById('btnVoiceNaviFinder');
+    if (finder) finder.onclick = () => vnOpen();
+    const modal = document.getElementById('voiceNaviModal');
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) vnClose(); });
+    const top = document.getElementById('vnCloseTop'); if (top) top.onclick = vnClose;
+    const bot = document.getElementById('vnCloseBottom'); if (bot) bot.onclick = vnClose;
+    const mic = document.getElementById('vnMicBtn'); if (mic) mic.onclick = () => vnStartListening();
+    const again = document.getElementById('vnAgain'); if (again) again.onclick = () => vnStartListening();
+    const inp = document.getElementById('vnInput');
+    const go = document.getElementById('vnSearchBtn');
+    const run = () => { const q = inp ? inp.value.trim() : ''; if (q) { vnStopListening(); vnHandleQuery(q, false, true); } };
+    if (go) go.onclick = run;
+    if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
+  })();
+
+  // v57 점검용 작은 창구(테스트·진단) — 화면 동작에는 쓰이지 않는다
+  window.__pgV57 = { vfNavUrls, vfNavSection, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, vnRenderDefault, vnOpen, vnClose, vnPaintResults };
   const K_ACTIVE_CACHE = 'pg_active_cache_v1';
 
   let active = null;         // 지금 진행 중인 라운딩
@@ -10332,7 +12126,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 56,
+      version: 57,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
