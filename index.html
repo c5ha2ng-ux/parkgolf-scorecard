@@ -8059,10 +8059,23 @@ table.sum-table {
   }
   // v58: 피클 앱은 마이크를 막는다(getUserMedia 거부 · SpeechRecognition 없음/not-allowed) → 키보드 받아쓰기로 안내
   function vnMicBlocked() { return !speechSupport() || !!voiceBlocked; }
+  function vnBlockedMsg() {
+    return (typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP)
+      ? '음성이 막혀 있어요(피클 앱) — 키보드의 🎤 받아쓰기로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.'
+      : '음성을 쓸 수 없어요 — 키보드의 🎤 받아쓰기로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.';
+  }
+  function vnSetMicHintText() {
+    const hint = document.getElementById('vnMicHint');
+    if (!hint) return;
+    hint.innerHTML = (typeof PG_IN_PICKLE_APP !== 'undefined' && PG_IN_PICKLE_APP)
+      ? '피클 앱은 마이크를 막고 있어요 — 키보드 오른쪽 아래 <b>🎤 받아쓰기</b>를 눌러 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.'
+      : '마이크를 쓸 수 없어요 — 키보드의 <b>🎤 받아쓰기</b>로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.';
+  }
   function vnKeyboardFallback(code) {
     const hint = document.getElementById('vnMicHint');
     if (hint) hint.hidden = false;
-    vnSetStatus('음성이 막혀 있어요(피클 앱) — 키보드의 🎤 받아쓰기로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.');
+    vnSetMicHintText();
+    vnSetStatus(vnBlockedMsg());
     vnFocusInput();
     showToast('키보드로 구장 이름을 말하거나 적어 주세요!');
   }
@@ -8227,7 +8240,8 @@ table.sum-table {
     // v58: 마이크가 막힌 화면(피클 앱)이면 열자마자 입력칸에 포커스를 줘 키보드 받아쓰기로 바로 말하게 한다
     if (vnMicBlocked()) {
       if (hint) hint.hidden = false;
-      vnSetStatus('음성이 막혀 있어요(피클 앱) — 키보드의 🎤 받아쓰기로 구장 이름을 말하거나, 아래 칸에 직접 적어 주세요.');
+      vnSetMicHintText();
+      vnSetStatus(vnBlockedMsg());
       vnFocusInput();
     }
   }
@@ -8273,7 +8287,7 @@ table.sum-table {
   })();
 
   // v58 점검용 작은 창구(테스트·진단) — 화면 동작에는 쓰이지 않는다
-  window.__pgV58 = { vfNavUrls, vfNavSection, vfBindNavBump, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavFrequent, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, pgNavKindsLive, vnRenderDefault, vnOpen, vnClose, vnPaintResults, vnHandleQuery, vnCopyText, pgCopyText, pgOriginRead, pgOriginWrite, pgOriginForNav, pgEnsureOrigin, vnMicBlocked };
+  window.__pgV58 = { vfNavUrls, vfNavSection, vfBindNavBump, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavFrequent, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, pgNavKindsLive, vnRenderDefault, vnOpen, vnClose, vnPaintResults, vnHandleQuery, vnCopyText, pgCopyText, pgOriginRead, pgOriginWrite, pgOriginForNav, pgEnsureOrigin, vnMicBlocked, vnBlockedMsg, vnSetMicHintText };
   window.__pgV57 = window.__pgV58;
   const K_ACTIVE_CACHE = 'pg_active_cache_v1';
 
