@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v59">
+<meta name="pg-version" content="v60">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -5104,6 +5104,28 @@ table.sum-table {
   #venueDetailModal .vd-navbox { padding: 8px 10px 8px; }
   #venueDetailModal .vd-mapwrap { margin: 0 0 6px; }
   #venueDetailModal .vd-navgrid { gap: 5px; }
+  /* v60: 네이버 길찾기 웹 브리지 (?naver=구장키) — 내 위치를 출발지로 넣어 네이버 길찾기로 보낸다. 일반 접속이면 숨김 */
+  html[data-pg-bridge] .app-shell { display: none !important; }
+  html[data-pg-bridge] body { background: var(--bg); }
+  #naverBridge { position: fixed; inset: 0; z-index: 9999; display: none; overflow-y: auto; background: var(--bg); -webkit-overflow-scrolling: touch; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+  html[data-pg-bridge] #naverBridge { display: flex; }
+  .nbx-card { margin: auto; width: 100%; max-width: 430px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 22px 18px 20px; box-shadow: 0 8px 28px rgba(18, 66, 40, .12); text-align: center; box-sizing: border-box; }
+  .nbx-pin { font-size: 54px; line-height: 1.15; margin-bottom: 4px; }
+  .nbx-title { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); line-height: 1.32; word-break: keep-all; }
+  .nbx-dest { margin-top: 10px; font-size: 17px; font-weight: 800; color: var(--green-dark); word-break: keep-all; }
+  .nbx-dest:empty { display: none; }
+  .nbx-msg { margin-top: 10px; font-size: 15.5px; font-weight: 700; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+  .nbx-msg b { color: var(--ink); }
+  .nbx-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .nbx-actions:empty { display: none; }
+  .nbx-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 17.5px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.3; text-decoration: none; cursor: pointer; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .nbx-btn:active { transform: scale(0.985); }
+  .nbx-btn[hidden] { display: none; }
+  .nbx-btn.go, .nbx-btn.naver { background: var(--green); border-color: var(--green-dark); color: #FFFFFF; }
+  .nbx-btn.retry { background: var(--blue); border-color: #14509A; color: #FFFFFF; }
+  .nbx-btn.kakao { background: #FEE500; border-color: #E5CE00; color: #191600; }
+  .nbx-btn.home { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+  .nbx-note { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.45; word-break: keep-all; }
   .course-item-region .cit-hole { margin-left: 5px; font-weight: 800; color: var(--green); }
   .course-item-region .cit-cert { margin-left: 4px; font-weight: 800; color: var(--gold); }
 </style>
@@ -5638,8 +5660,138 @@ table.sum-table {
 <div class="toast" id="toast"></div>
 <div class="drag-bubble" id="dragBubble" aria-hidden="true"></div>
 
+<!-- v60: 네이버 길찾기 웹 브리지 — 미니앱의 '🧭 네이버 길찾기' 버튼이 여는 주소(?naver=구장키)로 들어오면
+     지금 위치를 확인해 출발지(현재 위치)가 채워진 네이버 길찾기로 바로 넘긴다.
+     주소에 ?naver= 가 없으면(일반 접속) 이 화면은 숨겨진 채 채점표가 그대로 뜬다. -->
+<div id="naverBridge" class="nbx" hidden>
+  <div class="nbx-card" role="main">
+    <div class="nbx-pin" id="nbxPin" aria-hidden="true">📍</div>
+    <h1 class="nbx-title" id="nbxTitle">내 위치 확인 후 네이버 길찾기로 이동 중...</h1>
+    <div class="nbx-dest" id="nbxDest"></div>
+    <div class="nbx-msg" id="nbxMsg" aria-live="polite">위치 권한 창이 뜨면 <b>허용</b>을 눌러 주세요. (처음 1회)</div>
+    <div class="nbx-actions">
+      <a class="nbx-btn go" id="nbxGo" hidden>🧭 네이버 길찾기로 바로 가기</a>
+      <a class="nbx-btn naver" id="nbxNaver" hidden>🧭 네이버 길찾기 (출발지는 지도에서 선택)</a>
+      <button type="button" class="nbx-btn retry" id="nbxRetry" hidden>📍 다시 내 위치로 시도</button>
+      <a class="nbx-btn kakao" id="nbxKakao" hidden>🧭 카카오 길찾기</a>
+      <a class="nbx-btn home" id="nbxHome" href="./">⛳ 채점표로 돌아가기</a>
+    </div>
+    <div class="nbx-note" id="nbxNote">처음 1회만 위치를 허용하면, 다음부터는 출발지가 자동으로 입력돼요.</div>
+  </div>
+</div>
+<script>
+// v60: 네이버 길찾기 웹 브리지 (?naver=구장키) — 이 주소로 열렸을 때만 동작한다
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var id = qs.get('naver');
+  if (!id && qs.get('go') === 'naver') id = qs.get('id') || '';
+  id = String(id || '');
+  if (!id) return;                       // 일반 접속 — 채점표 화면 그대로
+  var root = document.documentElement;
+  root.setAttribute('data-pg-bridge', 'naver');
+  function el(x) { return document.getElementById(x); }
+  function show(x, on) { var n = el(x); if (n) n.hidden = !on; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var box = el('naverBridge'); if (box) box.hidden = false;
+
+  // 구장키(o + 미니앱 PG_VENUE_INFO 번호) → [이름, 위도, 경도] — 미니앱 정적 링크와 같은 26곳(대구 22 + 경산 4)
+  var VENUES = {"o78":["경산파크골프장",35.82305,128.73091],"o79":["옥빛파크골프장",35.80822,128.73587],"o80":["하양물빛파크골프장",35.89247,128.79233],"o81":["하양파크골프장",35.91041,128.83453],"o174":["군위파크골프장",36.24989,128.55763],"o175":["수림지파크골프장",35.81762,128.50157],"o176":["가창파크골프장",35.74941,128.65349],"o177":["강창파크골프장",35.8575,128.47158],"o178":["구지평촌파크골프장",35.64516,128.45729],"o179":["논공 위천파크골프장",35.75127,128.39464],"o180":["다사파크골프장",35.86691,128.46602],"o181":["달성보파크골프장",35.73427,128.42313],"o182":["옥포파크골프장",35.80803,128.46978],"o183":["유가한정파크골프장",35.64318,128.45967],"o184":["진천파크골프장",35.81743,128.5],"o185":["현풍 원오 파크골프장",35.691452,128.418604],"o186":["봉무 파크골프장",35.927105,128.632301],"o187":["불로파크골프장",35.90405,128.63388],"o188":["강변파크골프장 (A~E구장)",35.9081,128.58795],"o189":["금호파크골프장",35.89291,128.52046],"o190":["무태파크골프장",35.91748,128.59996],"o191":["북구 검단파크골프장",35.91382,128.62097],"o192":["금호강 제2비산 파크골프장",35.889687,128.538721],"o193":["비산파크골프장A-E",35.89388,128.5461],"o194":["수성파크골프장",35.86287,128.66911],"o195":["수성팔현파크골프장",35.87004,128.67431]};
+  var v = Object.prototype.hasOwnProperty.call(VENUES, id) ? VENUES[id] : null;
+
+  function showOnly(names) {
+    ['nbxGo', 'nbxNaver', 'nbxRetry', 'nbxKakao'].forEach(function (x) { show(x, names.indexOf(x) >= 0); });
+  }
+  if (!v) {
+    el('nbxTitle').textContent = '구장 정보를 찾을 수 없어요';
+    el('nbxMsg').textContent = '길찾기 주소가 올바르지 않아요. 채점표로 돌아가 구장을 다시 골라 주세요.';
+    showOnly([]);
+    return;
+  }
+  var name = String(v[0]).trim(), lat = Number(v[1]), lng = Number(v[2]);
+  var nm = encodeURIComponent(name);
+  var x = lng.toFixed(5), y = lat.toFixed(5);
+  var dest = x + ',' + y + ',' + nm + ',,';
+  var naverNoOrigin = 'https://map.naver.com/p/directions/-/' + dest + '/-/car';
+  var kakaoUrl = 'https://map.kakao.com/link/to/' + nm + ',' + y + ',' + x;
+  el('nbxDest').innerHTML = '도착지: <b>' + esc(name) + '</b>';
+  el('nbxNaver').setAttribute('href', naverNoOrigin);
+  el('nbxKakao').setAttribute('href', kakaoUrl);
+
+  var navTimer = null;
+  function setTitle(t) { el('nbxTitle').textContent = t; }
+  function setMsg(h) { el('nbxMsg').innerHTML = h; }
+
+  // 위치 확보 → 출발지(현재 위치)가 채워진 네이버 길찾기 주소 + 큰 버튼을 보여 주고 곧바로 이동한다.
+  // 주소 형식은 웹 버전 v58 길찾기와 같다: https://map.naver.com/p/directions/{출발}/{도착}/-/car
+  function showGo(o) {
+    var url = 'https://map.naver.com/p/directions/'
+      + Number(o.lng).toFixed(5) + ',' + Number(o.lat).toFixed(5) + ',' + encodeURIComponent('현재 위치') + ',,'
+      + '/' + dest + '/-/car';
+    el('nbxGo').setAttribute('href', url);
+    showOnly(['nbxGo']);
+    el('nbxPin').textContent = '🧭';
+    setTitle('위치 확인 완료 — 네이버 길찾기로 이동 중...');
+    setMsg('잠시 뒤 네이버 길찾기로 넘어가요. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.');
+    if (navTimer) clearTimeout(navTimer);
+    // 큰 버튼이 화면에 그려진 뒤 이동한다(버튼을 못 보고 지나치지 않도록)
+    navTimer = setTimeout(function () {
+      try { window.location.replace(url); } catch (e) {}
+    }, 400);
+  }
+
+  function showFallback(err) {
+    if (navTimer) { clearTimeout(navTimer); navTimer = null; }
+    var code = err && typeof err.code === 'number' ? err.code : 0;
+    if (code === 1) {
+      setTitle('위치 권한이 꺼져 있어요');
+      setMsg('사파리 주소창 <b>AA → 웹사이트 설정 → 위치</b>를 허용으로 바꾸면 내 위치가 자동 입력돼요.<br>지금은 아래에서 길찾기를 계속할 수 있어요.');
+    } else if (code === 3) {
+      setTitle('위치를 확인하지 못했어요');
+      setMsg('위치 확인 시간이 초과됐어요. 잠시 뒤 <b>다시 내 위치로 시도</b>를 눌러 주세요.<br>아래에서 바로 길찾기를 계속할 수도 있어요.');
+    } else if (code === 2) {
+      setTitle('현재 위치를 확인할 수 없어요');
+      setMsg('전파가 약한 곳에서는 위치가 잡히지 않을 수 있어요. <b>다시 내 위치로 시도</b>를 눌러 보거나 아래 길찾기를 이용해 주세요.');
+    } else {
+      setTitle('이 브라우저에서는 위치를 확인할 수 없어요');
+      setMsg('아래에서 길찾기를 계속할 수 있어요. 사파리에서 열면 내 위치가 자동 입력돼요.');
+    }
+    el('nbxPin').textContent = '📍';
+    showOnly(['nbxNaver', 'nbxRetry', 'nbxKakao']);
+  }
+
+  function locate() {
+    if (navTimer) { clearTimeout(navTimer); navTimer = null; }
+    el('nbxPin').textContent = '📍';
+    setTitle('내 위치 확인 후 네이버 길찾기로 이동 중...');
+    setMsg('위치 권한 창이 뜨면 <b>허용</b>을 눌러 주세요. (처음 1회)');
+    showOnly([]);
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      showFallback({ code: 0 });
+      return;
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var c = p && p.coords;
+        if (!c || !isFinite(c.latitude) || !isFinite(c.longitude)) { showFallback({ code: 2 }); return; }
+        showGo({ lat: c.latitude, lng: c.longitude });
+      }, function (e) {
+        showFallback(e || {});
+      }, { enableHighAccuracy: true, timeout: 6000, maximumAge: 180000 });
+    } catch (e) {
+      showFallback({ code: 0 });
+    }
+  }
+
+  var retry = el('nbxRetry');
+  if (retry) retry.addEventListener('click', locate);
+  locate();
+})();
+</script>
+
 <script>
 (() => {
+  // v60: ?naver= 네이버 길찾기 웹 브리지 화면이면 채점표 앱은 띄우지 않는다 — 브리지 스크립트가 화면을 맡는다
+  if (document.documentElement.hasAttribute('data-pg-bridge')) return;
   // v59: 이 화면의 환경 — 웹 버전(브라우저) — 새 창(target) 속성·tmap:// 앱 스킴도 쓸 수 있다
   const PG_IN_PICKLE_APP = false;
   const PG_BLANK = ' target="_blank" rel="noopener noreferrer"';
@@ -7677,7 +7829,7 @@ table.sum-table {
       const hasNA = !!snNode('n', key), hasKA = !!snNode('k', key);
       const copyBtn = `<button type="button" class="vd-nav copy" data-vd-copy="${vfEscape(tc)}">📋 주소 복사</button>`;
       const hint = (hasNA || hasKA)
-        ? '구장 좌표 기준 길찾기 · 버튼을 누르면 피클 확인 창이 뜬 뒤 열려요 · 네이버 길찾기는 출발지를 지도에서 <b>현재 위치</b>로 골라 주세요'
+        ? '구장 좌표 기준 길찾기 · 버튼을 누르면 피클 확인 창이 뜬 뒤 열려요 · <b>네이버 길찾기</b>는 사파리에서 내 위치를 확인한 뒤 출발지가 자동 입력돼요(처음 1회 위치 허용)'
         : '이 구장은 미리 적어 둔 바로 가기 버튼이 없어요 — 아래 <b>💬 피클 채팅</b>이나 <b>🌐 웹 버전</b>으로 길찾기 링크를 받아요';
       return `<div class="vd-section vd-navbox"><h3>🧭 길찾기·내비</h3>` +
         (urls.has ? `<div class="vd-mapwrap" id="vdMapWrap" hidden><iframe class="vd-map" id="vdMapFrame" style="width:100%;height:220px;border:0;border-radius:12px" title="구장 위치 지도"></iframe></div>` : '') +
@@ -8391,7 +8543,7 @@ table.sum-table {
     const originNote = mini
       ? (topNoDir
           ? '이 구장은 미리 적어 둔 바로 가기 버튼이 없어요 — 아래 <b>💬 피클 채팅</b>이나 <b>🌐 웹 버전</b>으로 길찾기 링크를 받아요.'
-          : '버튼을 누르면 피클 확인 창이 뜬 뒤 열려요. 네이버 길찾기는 지도에서 출발지를 <b>현재 위치</b>로 골라 주세요.')
+          : '버튼을 누르면 피클 확인 창이 뜬 뒤 열려요. <b>네이버 길찾기</b>는 사파리에서 내 위치를 확인한 뒤 출발지가 자동 입력돼요(처음 1회 위치 허용).')
       : (urls.hasOrigin ? '출발지: 지금 위치(현재 위치)로 자동 입력됐어요.' : '출발지는 지도가 지금 위치로 잡아요(위치 허용이 필요할 수 있어요).');
     let html = `<div class="vn-match">` +
       `<div class="vn-match-name">📍 ${vfEscape(top.name)}</div>` +
@@ -8521,9 +8673,10 @@ table.sum-table {
   })();
 
   // v58 점검용 작은 창구(테스트·진단) — 화면 동작에는 쓰이지 않는다
-  window.__pgV59 = { vfNavUrls, vfNavSection, vfBindNavBump, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavFrequent, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, pgNavKindsLive, vnRenderDefault, vnOpen, vnClose, vnPaintResults, vnHandleQuery, vnCopyText, pgCopyText, pgOriginRead, pgOriginWrite, pgOriginForNav, pgEnsureOrigin, vnMicBlocked, vnBlockedMsg, vnSetMicHintText, snBankEl, snNode, snReturnAll, snSlot, snPlaceAll, vfReattachStatic, vfMapSrc, vfSetMapFrame, vfReclaimStaticLinks, vfAttachStaticLinks, pgSaveLastNaviCourse, PG_LAST_NAVI_KEY, vnAnchorOrSlot, vfTelHref, PG_VENUE_INFO, PG_SCREEN_STORES, PG_TOURNAMENTS, PG_VENUE_USAGE, PG_TOUR_LINK_LABELS };
-  window.__pgV58 = window.__pgV59;
-  window.__pgV57 = window.__pgV59;
+  window.__pgV60 = { vfNavUrls, vfNavSection, vfBindNavBump, pgFindVenues, pgNavPrefRead, pgNavPrefWrite, pgNavDefault, pgNavFrequent, pgNavBump, pgNavSetDefault, pgNavSummaryText, pgNavUrlFor, pgNavRo, pgNavKindsLive, vnRenderDefault, vnOpen, vnClose, vnPaintResults, vnHandleQuery, vnCopyText, pgCopyText, pgOriginRead, pgOriginWrite, pgOriginForNav, pgEnsureOrigin, vnMicBlocked, vnBlockedMsg, vnSetMicHintText, snBankEl, snNode, snReturnAll, snSlot, snPlaceAll, vfReattachStatic, vfMapSrc, vfSetMapFrame, vfReclaimStaticLinks, vfAttachStaticLinks, pgSaveLastNaviCourse, PG_LAST_NAVI_KEY, vnAnchorOrSlot, vfTelHref, PG_VENUE_INFO, PG_SCREEN_STORES, PG_TOURNAMENTS, PG_VENUE_USAGE, PG_TOUR_LINK_LABELS };
+  window.__pgV59 = window.__pgV60;
+  window.__pgV58 = window.__pgV60;
+  window.__pgV57 = window.__pgV60;
   const K_ACTIVE_CACHE = 'pg_active_cache_v1';
 
   let active = null;         // 지금 진행 중인 라운딩
@@ -12561,7 +12714,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 59,
+      version: 60,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
