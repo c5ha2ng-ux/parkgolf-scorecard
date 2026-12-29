@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v60">
+<meta name="pg-version" content="v61">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -4133,14 +4133,12 @@ table.sum-table {
 .setup-modal .field input { padding: 8px 12px; }
 /* 확인 줄 — 선수 입력칸 바로 아래 (저장된 선수 칩 목록보다 위) */
 .setup-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* v61: [취소] [오케이] 두 버튼 같은 폭 */
   gap: 8px;
   margin: 10px 0 4px;
 }
-.setup-actions .btn { min-height: 46px; }
-.setup-actions .setup-cancel-btn { flex: 0.9; }
-.setup-actions .setup-voice-btn { flex: 1.4; white-space: nowrap; }
-.setup-actions .setup-ok-btn { flex: 1.1; }
+.setup-actions .btn { min-height: 46px; font-size: 16px; font-weight: 800; }
 /* 저장된 선수 칩 목록 — 확인 줄 아래, 스크롤해서 고르는 영역 */
 .setup-modal .setup-pick-label {
   margin: 6px 0 6px;
@@ -5453,7 +5451,6 @@ table.sum-table {
     <div class="field"><label for="pName3">선수 4</label><input id="pName3" placeholder="선택 입력" maxlength="14"></div>
     <div class="setup-actions">
       <button type="button" class="btn btn-ghost setup-cancel-btn" id="btnSetupCancel">취소</button>
-      <button type="button" class="btn btn-ghost setup-voice-btn" id="btnSetupVoice">🎙️ "오케이" 말하기</button>
       <button type="button" class="btn btn-primary setup-ok-btn" id="btnSetupOk">오케이</button>
     </div>
     <div id="setupPlayerPick" class="hidden">
@@ -8702,7 +8699,6 @@ table.sum-table {
   let obPending = false;  // OB 토글 — 켜 두면 다음에 누르는 숫자 한 칸에만 OB가 붙고 저절로 꺼진다
   let recognition = null;
   let isListening = false;
-  let setupRecognition = null;
   let viewingRecord = null; // { kind: 'round'|'best', id }
   let pendingVenue = null;  // 새 라운딩 구장 선택에서 고른 구장 (선수 입력 확정 때 라운딩에 저장)
   let venueThenClearSetup = false; // 구장 선택 뒤 선수 입력을 비워서 열지 여부
@@ -11715,7 +11711,6 @@ table.sum-table {
       .map(i => document.getElementById('pName' + i).value.trim())
       .filter(Boolean);
     if (names.length === 0) names.push('선수 1');
-    if (setupRecognition) { try { setupRecognition.stop(); } catch {} setupRecognition = null; }
     document.getElementById('setupModal').classList.remove('open');
     const venue = pendingVenue;
     pendingVenue = null;
@@ -11733,7 +11728,6 @@ table.sum-table {
   };
   // 취소·닫기 — 진행 중인 라운딩은 그대로 두고 설정 창만 닫는다
   function closeSetupModal() {
-    if (setupRecognition) { try { setupRecognition.stop(); } catch {} setupRecognition = null; }
     pendingVenue = null;
     document.getElementById('setupModal').classList.remove('open');
   }
@@ -11752,44 +11746,6 @@ table.sum-table {
     pendingVenue = null;
     modal.classList.remove('open');
   });
-
-  document.getElementById('btnSetupVoice').onclick = () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    // v56: 음성이 막힌 화면(API 없음·권한 거부·WebView 차단)이면 탭 이벤트 안에서
-    // 바로 이름 입력칸에 포커스해 키보드가 올라오게 한다.
-    if (!SR || window.isSecureContext === false || voiceBlocked) {
-      const el = document.getElementById('pName0');
-      if (el) {
-        el.disabled = false; el.readOnly = false;
-        el.removeAttribute('readonly'); el.removeAttribute('disabled');
-        try { el.focus(); } catch (e) {}
-      }
-      showToast('음성 대신 키보드로 이름을 입력해 주세요.');
-      return;
-    }
-    try {
-      setupRecognition = new SR();
-      setupRecognition.lang = 'ko-KR';
-      setupRecognition.onresult = (e) => {
-        const txt = e.results[0][0].transcript;
-        if (/오케이|ok|확인|시작/i.test(txt)) confirmSetup();
-      };
-      setupRecognition.onerror = (e) => {
-        const code = e && e.error ? e.error : '';
-        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
-          voiceBlocked = code === 'audio-capture' ? 'capture' : 'denied';
-          stopListening('🎙️ 받아쓰기');
-          showToast('음성을 쓸 수 없어요 — 키보드로 이름을 입력해 주세요.');
-          const el = document.getElementById('pName0');
-          if (el) { try { el.focus(); } catch (err) {} }
-        }
-      };
-      setupRecognition.start();
-      showToast('"오케이"라고 말씀해 주세요.');
-    } catch {
-      showToast('바로 "오케이" 버튼을 눌러 주세요!');
-    }
-  };
 
   // Save modal
   document.getElementById('btnRules').onclick = openRules;
@@ -12714,7 +12670,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 60,
+      version: 61,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,
