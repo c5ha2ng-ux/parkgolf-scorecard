@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>파크골프 채점표</title>
-<meta name="pg-version" content="v61">
+<meta name="pg-version" content="v62">
 <style>
   :root {
     --bg: #F3F5F0;
@@ -6484,10 +6484,12 @@ table.sum-table {
 ["상하북종합사회복지관 온마을 스크린파크골프","기타","경남 양산시","경상남도 양산시 상북면 삼계동길 27 (석계리 35-1) 상하북종합사회복지관",35.418833,129.066278,"055-795-2700"],
 ["위파크골프 제주아카데미","위파크","제주 제주시","제주특별자치도 제주시 한림읍 광산로 213-2 2층",33.389645,126.303367,"064-796-5595"],
 ["JK 스크린파크골프 제주점","임팩트파크골프","제주 제주시","제주특별자치도 제주시 연북로 199-8 3층",33.482326,126.502919,"064-900-8366"],
-["GTR 파크골프 제주아라점","GTR","제주 제주시","제주특별자치도 제주시 아란8길 12 2층",33.473585,126.544371,"064-722-8979"]
+["GTR 파크골프 제주아라점","GTR","제주 제주시","제주특별자치도 제주시 아란8길 12 2층",33.473585,126.544371,"064-722-8979"],
+["하이파크골프 포항 장성점","하이파크골프","경북 포항시 북구","경상북도 포항시 북구 새천년대로1259번길 6-4(장성동)",36.07493,129.384865,"1588-7236"],
+["하이파크골프 부산 초량점","하이파크골프","부산 동구","부산광역시 동구 초량상로 91-1 2층(초량동, 삼보빌딩)",35.119927,129.038731,"1588-7236"]
 ];
 
-  // v57: 구장별 예약·이용방법 (공식 안내·검색으로 확인된 구장만 — 확인일 2026-12-25)
+  // v57: 구장별 예약·이용방법 (공식 안내·검색으로 확인된 구장만 — 확인일 2026-12-30)
   const PG_VENUE_USAGE = {
    "수성파크골프장": {
     "badges": [
@@ -7494,14 +7496,14 @@ table.sum-table {
     "https://www.ajunews.com/view/20261105131940694"
    ],
    [
-    "2027 밀양아리랑배 전국 포섬대회(혼성팀)",
+    "2027 밀양아리랑배 제1회 전국 포섬대회(혼성팀)",
     "2027-01-08",
     "2027-01-22",
     "경남 밀양아리랑파크골프장",
     "밀양아리랑파크골프장",
     "전국규모",
     "2026-12-25",
-    "예선 1/8·1/15 · 결승 1/22 · 접수 12/25까지 선착순",
+    "예선 1/8·1/15 · 결승 1/22 · 접수 마감(12/25) · 1회 명단 공개",
     "밀양아리랑파크골프장 공식 접수",
     "https://arirangpark.co.kr/tournaments/1"
    ],
@@ -7520,12 +7522,12 @@ table.sum-table {
    [
     "마틴캐럿 월드투어 in 태국 카오야이 2027",
     "2027-02-10",
-    "2027-02-24",
+    "2027-03-03",
     "태국 카오야이 54홀 파크골프장",
     "마틴캐럿",
     "해외",
     "2027-01-31",
-    "1주차 2/10 · 2주차 2/17 · 3주차 2/24 · 접수 1/31 03:00까지",
+    "1주차 2/10~17 · 2주차 2/17~24 · 3주차 2/24~3/3 · 접수 1/31 03:00까지",
     "마틴캐럿 공식 접수",
     "https://apply.martincarat.com/apply/57"
    ],
@@ -7540,11 +7542,107 @@ table.sum-table {
     "",
     "파크골프114 대회 안내",
     "https://www.parkgolf114.com/events/181"
+   ],
+   [
+    "기가배 제3회 GTR 스크린파크골프 장애인대회 파트너십",
+    "2026-12-17",
+    "2027-02-13",
+    "전국 GTR 매장 (결선 GTR 감성파크골프 포항남구점)",
+    "지티알(GTR)",
+    "스크린",
+    "2027-01-10",
+    "장애인등록증 소지자 · 예선 12/17~1/10 · 선발전 1/15~31 · 결선 2/13",
+    "GTR 공식 예선 랭킹 공지",
+    "https://www.gtrswing.com/GECS210?uid=504&page=1"
+   ],
+   [
+    "벤하트배 제10회 GTR 스크린파크골프 챔피언십",
+    "2026-10-23",
+    "2027-01-09",
+    "전국 GTR 매장 (최종 경기 대전 도안점)",
+    "지티알(GTR)",
+    "스크린",
+    "",
+    "예선·본선 종료 · 1/8~9 대전 최종 경기(본선 통과자 전용)",
+    "GTR 공식 본선 랭킹 공지",
+    "https://www.gtrswing.com/GECS210?uid=505&page=1"
+   ],
+   [
+    "2027 밀양아리랑배 제1회 개인최강전",
+    "2027-02-03",
+    "2027-02-17",
+    "밀양아리랑파크골프장 (경남 밀양시 하남읍)",
+    "밀양아리랑파크골프장",
+    "전국규모",
+    "2027-01-23",
+    "예선 2/3·10 · 결승 2/17 · 시간대별 조기 마감(12/27 기준 일부 마감)",
+    "밀양아리랑파크골프장 공식 접수",
+    "https://arirangpark.co.kr/tournaments/5"
+   ],
+   [
+    "2027 밀양아리랑배 제2회 개인최강전",
+    "2027-02-13",
+    "2027-02-27",
+    "밀양아리랑파크골프장 (경남 밀양시 하남읍)",
+    "밀양아리랑파크골프장",
+    "전국규모",
+    "",
+    "예선 2/13·20 · 결승 2/27 · 12/27 기준 전 시간대 마감",
+    "밀양아리랑파크골프장 공식 접수",
+    "https://arirangpark.co.kr/tournaments/6"
+   ],
+   [
+    "2027 밀양아리랑배 제2회 전국 포섬대회(혼성)",
+    "2027-01-13",
+    "2027-01-27",
+    "밀양아리랑파크골프장 (경남 밀양시 하남읍)",
+    "밀양아리랑파크골프장",
+    "전국규모",
+    "",
+    "예선 1/13·20 · 결승 1/27 · 정원 도달로 접수 마감",
+    "밀양아리랑파크골프장 공식 접수",
+    "https://arirangpark.co.kr/tournaments/2"
+   ],
+   [
+    "제17회 KPGF 전국파크골프 혼마지도자대회",
+    "2026-12-28",
+    "2026-12-28",
+    "대구 강변파크골프장 (북구 조야로2길)",
+    "대한파크골프연맹",
+    "전국규모",
+    "",
+    "연맹 회원 300명 · 09:00 · 구 서재 → 강변파크골프장으로 장소 변경",
+    "대한파크골프연맹 공식 공지",
+    "https://www.kpgf.kr/board/index.html?id=notices&no=40"
+   ],
+   [
+    "제1회 태국 카오야이 기가파크골프 국제오픈 파크골프대회",
+    "2027-03-14",
+    "2027-03-22",
+    "태국 카오야이 파크골프 54H",
+    "기가골프코리아·카오야이 파크골프 54H",
+    "해외",
+    "2027-02-10",
+    "본선 3/18~19 · 7박 9일 164만원 · 남녀 각 150명 선착순",
+    "대회 공식 접수 페이지",
+    "https://khaoyaigolf.com/open"
+   ],
+   [
+    "제4회 국제파크골프 한일 교류대회",
+    "2027-03-18",
+    "2027-03-20",
+    "일본 시오이가와 파크골프장 (후쿠오카·사가)",
+    "대한파크골프연맹",
+    "해외",
+    "",
+    "2박 3일 · 대구 출발 119만원 · 청주·부산 출발 112만원",
+    "대한파크골프연맹 공식 공지",
+    "https://www.kpgf.kr/board/index.html?id=notices&no=44"
    ]
   ];
 
   // v57: 대회별 링크 버튼 라벨 (PG_TOURNAMENTS[i][9] 링크에 붙는 문구)
-  const PG_TOUR_LINK_LABELS = ["📢 공식 공고", "📋 모집·요강 보도", "🌐 대회 홈페이지", "🌐 공식 대회 페이지", "📰 대회 보도", "📅 대회 일정", "📋 대회 공지 보도", "📋 모집·요강 보도", "📢 공식 공지", "📢 공식 공지", "📢 공식 공지", "🏛 협회 대회 일정", "📋 요강 보도", "📰 대회 보도", "📅 대회 일정", "📋 대회 안내 보도", "🌐 공식 접수 페이지", "📅 대회 일정", "🌐 공식 접수 페이지", "📅 대회 안내"];
+  const PG_TOUR_LINK_LABELS = ["📢 공식 공고", "📋 모집·요강 보도", "🌐 대회 홈페이지", "🌐 공식 대회 페이지", "📰 대회 보도", "📅 대회 일정", "📋 대회 공지 보도", "📋 모집·요강 보도", "📢 공식 공지", "📢 공식 공지", "📢 공식 공지", "🏛 협회 대회 일정", "📋 요강 보도", "📰 대회 보도", "📅 대회 일정", "📋 대회 안내 보도", "🌐 공식 접수 페이지", "📅 대회 일정", "🌐 공식 접수 페이지", "📅 대회 안내", "📢 공식 공지", "📢 공식 공지", "🌐 공식 접수 페이지", "🌐 공식 접수 페이지", "🌐 공식 접수 페이지", "📢 공식 공지", "🌐 공식 접수 페이지", "📢 공식 공지"];
 
   const PG_VENUE_BY_NAME = {};
   for (const v of PG_VENUE_INFO) { if (!PG_VENUE_BY_NAME[v[0]]) PG_VENUE_BY_NAME[v[0]] = v; }
@@ -7909,7 +8007,11 @@ table.sum-table {
     const box = document.getElementById('vfRegions');
     if (!box) return;
     if (vfState.tab === 'tour') {
-      const opts = [['month', '최근 한달(11/24~)'], ['upcoming', '진행·예정'], ['all', '전체']];
+      const nowM = new Date();
+      const mAgoM = new Date(nowM.getFullYear(), nowM.getMonth(), nowM.getDate());
+      mAgoM.setMonth(mAgoM.getMonth() - 1);
+      const mAgoLabel = `${String(mAgoM.getMonth() + 1).padStart(2, '0')}/${String(mAgoM.getDate()).padStart(2, '0')}`;
+      const opts = [['month', `최근 한달(${mAgoLabel}~)`], ['upcoming', '진행·예정'], ['all', '전체']];
       box.innerHTML = opts.map(([k, label]) =>
         `<button type="button" class="vf-chip${vfState.tourFilter === k ? ' active' : ''}" data-tourfilter="${k}" aria-pressed="${vfState.tourFilter === k}">${label}</button>`
       ).join('') + `<button type="button" class="vf-chip" id="vfTourSort" aria-label="대회 정렬 바꾸기">📅 ${vfState.tourSort === 'asc' ? '다가오는 순' : '최신 순'}</button>`;
@@ -7971,7 +8073,7 @@ table.sum-table {
       html = rows.map(r => vfTourCard(r.t, r.i)).join('');
       const label = vfState.tourFilter === 'month' ? `최근 한 달(${monthAgoStr.slice(5).replace('-', '/')}~)` : (vfState.tourFilter === 'upcoming' ? '진행·예정' : '전체');
       status = `전국 파크골프 대회 <b>${rows.length}건</b> · ${label} · ${vfState.tourSort === 'asc' ? '다가오는 순' : '최신 순'}`;
-      note = '기준 2026-12-25 확인 · 출처: 대한파크골프협회 대회·행사 일정 · 각 대회 공식 공지·보도 · 링크는 2026-12-25 접속 확인';
+      note = '기준 2026-12-30 확인 · 출처: 대한파크골프협회 대회·행사 일정 · 각 대회 공식 공지·보도 · 링크는 2026-12-30 접속 확인';
       empty = '조건에 맞는 대회가 없어요.<br>「전체」로 바꿔 보세요.';
     } else if (vfState.tab === 'screen') {
       const rows = [];
@@ -7997,7 +8099,7 @@ table.sum-table {
       html = rows.map(r => vfScreenCard(r.e, r.dist, r.idx)).join('');
       status = `스크린 파크골프 매장 <b>${PG_SCREEN_STORES.length}곳 중 ${rows.length}곳</b> · ${vfState.province}${q ? ` · "${vfEscape(vfState.query.trim())}" 검색` : ''}` +
         (origin ? ` · 📍 ${vfEscape(vfState.originLabel || '현재 위치')} 기준 가까운 순` : '');
-      note = '기준 2026-12-25 확인 · 스크린 매장: pgc.kr 스크린 구장 목록(2026-12-14 확인) · screenpg.kr(2026-09-30 확인) · 좌표: 카카오맵 주소 기준 · 전화번호 미확인은 비워 둠';
+      note = '기준 2026-12-30 확인 · 스크린 매장: pgc.kr 스크린 구장 목록(2026-12-30 확인) · screenpg.kr(2026-09-30 확인) · 하이파크골프 포항 장성점·부산 초량점은 2027년 1월 오픈 예정(본사 공지 2026-12-25) · 좌표: 카카오맵 주소 기준 · 전화번호 미확인은 비워 둠';
       empty = '조건에 맞는 스크린 매장이 없어요.<br>다른 지역이나 검색어(예: 레저로, 시지)로 찾아보세요.';
     } else {
       const rows = [];
@@ -8024,7 +8126,7 @@ table.sum-table {
       html = rows.map(r => vfOutdoorCard(r.e, r.dist, r.idx)).join('');
       status = `야외 구장 <b>${PG_VENUE_INFO.length}곳 중 ${rows.length}곳</b> · ${vfState.province}${vfState.certOnly ? ' · 🏅 공인만' : ''}${q ? ` · "${vfEscape(vfState.query.trim())}" 검색` : ''}` +
         (origin ? ` · 📍 ${vfEscape(vfState.originLabel || '현재 위치')} 기준 가까운 순` : '');
-      note = '기준 2026-12-25 확인 · 야외 구장: 대한파크골프협회 공인 파크골프장 목록(2026-12-02 확인) + 공공데이터포털·지자체 구장 현황(2026)의 홀수 · 예약방식은 확인된 구장만 표시';
+      note = '기준 2026-12-30 확인 · 야외 구장: 대한파크골프협회 공인 파크골프장 목록(2026-12-02 확인) + 공공데이터포털·지자체 구장 현황(2026)의 홀수 · 예약방식은 확인된 구장만 표시';
       empty = '조건에 맞는 구장이 없어요.<br>다른 지역이나 검색어(예: 수성, 팔현)로 찾아보세요.';
     }
 
@@ -8098,7 +8200,7 @@ table.sum-table {
         html += `<div class="vd-section"><h3>📋 예약·이용방법</h3>` +
           `<div class="vd-unknown">예약·이용방법: <span class="warn">현장/전화 확인 권장</span><br>이 구장은 예약 방식이 공식 안내로 확인되지 않았어요. 방문 전 운영기관(구청·시설공단)에 전화로 확인해 주세요.</div></div>`;
       }
-      html += `<div class="vd-src">${u && u.src ? vfEscape(u.src) + ' · ' : ''}확인 2026-12-25 · 전화·운영은 바뀔 수 있어 방문 전 확인 권장</div>`;
+      html += `<div class="vd-src">${u && u.src ? vfEscape(u.src) + ' · ' : ''}확인 2026-12-30 · 전화·운영은 바뀔 수 있어 방문 전 확인 권장</div>`;
       body.innerHTML = html;
       snPlaceAll(body);            // v59: 정적 앵커(네이버·카카오) 꽂기
       vfAttachStaticLinks(body);   // v59: 정적 링크 상자(prompt·웹 버전)를 길찾기 칸으로
@@ -12670,7 +12772,7 @@ table.sum-table {
     return {
       app: CONTACTS_SHARE_APP,
       kind: CONTACTS_SHARE_KIND,
-      version: 61,
+      version: 62,
       exportedAt: new Date().toISOString(),
       count: list.length,
       groups,

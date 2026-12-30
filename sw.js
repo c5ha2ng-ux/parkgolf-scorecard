@@ -1,11 +1,12 @@
-/* 파크골프 채점표 — 서비스 워커 (v3)
+/* 파크골프 채점표 — 서비스 워커 (v4)
  * 전략: 네트워크 우선(network-first). 온라인이면 항상 새 파일을 받아 쓰고,
  *       성공한 응답만 캐시에 복사해 둔다. 네트워크가 끊겼을 때만 캐시로 응답한다.
  * v2: HTML·앱 파일은 HTTP 캐시까지 건너뛰고(cache: 'no-store') 받아 늘 최신 배포를 쓴다.
  *     캐시 이름을 올려 예전 캐시(pg-scorecard-sw-v1)는 활성화 때 지운다.
  *     (v1 도 network-first 였지만, 회선이 불안정하면 옛 캐시로 폴백될 수 있어 no-store 로 보강했다.)
- * v3: v61 배포에 맞춰 캐시 이름을 올려 예전 v2 캐시를 활성화 때 지운다(전략 동일). */
-const CACHE = 'pg-scorecard-sw-v3';
+ * v3: v61 배포에 맞춰 캐시 이름을 올려 예전 v2 캐시를 활성화 때 지운다(전략 동일).
+ * v4: v62 배포(2026-12-30 대회 일정·스크린 매장 갱신)에 맞춰 캐시 이름을 올려 예전 v3 캐시를 활성화 때 지운다(전략 동일). */
+const CACHE = 'pg-scorecard-sw-v4';
 const FRESH_NAMES = ['index.html', 'sw.js', 'manifest.json', 'privacy.html'];
 
 self.addEventListener('install', () => {
