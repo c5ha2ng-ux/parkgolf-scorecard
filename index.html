@@ -8099,7 +8099,7 @@ table.sum-table {
       html = rows.map(r => vfScreenCard(r.e, r.dist, r.idx)).join('');
       status = `스크린 파크골프 매장 <b>${PG_SCREEN_STORES.length}곳 중 ${rows.length}곳</b> · ${vfState.province}${q ? ` · "${vfEscape(vfState.query.trim())}" 검색` : ''}` +
         (origin ? ` · 📍 ${vfEscape(vfState.originLabel || '현재 위치')} 기준 가까운 순` : '');
-      note = '기준 2026-12-30 확인 · 스크린 매장: pgc.kr 스크린 구장 목록(2026-12-30 확인) · screenpg.kr(2026-09-30 확인) · 하이파크골프 포항 장성점·부산 초량점은 2027년 1월 오픈 예정(본사 공지 2026-12-25) · 좌표: 카카오맵 주소 기준 · 전화번호 미확인은 비워 둠';
+      note = '기준 2026-12-30 확인 · ※하이파크 포항 장성점·부산 초량점 2027년 1월 오픈 예정(본사 공지 2026-12-25) · 스크린 매장: pgc.kr 스크린 구장 목록(2026-12-30 확인) · screenpg.kr(2026-09-30 확인) · 좌표: 카카오맵 주소 기준 · 전화번호 미확인은 비워 둠';
       empty = '조건에 맞는 스크린 매장이 없어요.<br>다른 지역이나 검색어(예: 레저로, 시지)로 찾아보세요.';
     } else {
       const rows = [];
